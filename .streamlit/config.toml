@@ -1,9 +1,9 @@
 [theme]
 base="light"
-primaryColor="#98442F"
-backgroundColor="#FAF8F2"
-secondaryBackgroundColor="#EEEAE0"
-textColor="#222D2A"
+primaryColor="#087C61"
+backgroundColor="#F9FAF7"
+secondaryBackgroundColor="#EAF0EB"
+textColor="#192623"
 font="sans serif"
 [server]
 maxUploadSize=10
