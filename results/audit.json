@@ -1,0 +1,57 @@
+{
+  "audit_date": "2026-11-15",
+  "source": "outputs_corrected with rerun QuickGELU",
+  "dataset": "CIFAKE",
+  "splits": {
+    "train": 16000,
+    "validation": 2000,
+    "testing": 4000
+  },
+  "quickgelu_corrected": true,
+  "selected_model": "clip_svm",
+  "metrics": {
+    "resnet18_logreg": {
+      "accuracy": 0.89525,
+      "macro_f1": 0.8952437080752162
+    },
+    "resnet18_svm": {
+      "accuracy": 0.89425,
+      "macro_f1": 0.8942436480091085
+    },
+    "clip_logreg": {
+      "accuracy": 0.94075,
+      "macro_f1": 0.9407499074217304
+    },
+    "clip_svm": {
+      "accuracy": 0.94025,
+      "macro_f1": 0.9402493688839588
+    }
+  },
+  "selected_validation_macro_f1": 0.9429990879854078,
+  "verified_selected_confusion_matrix": [
+    [
+      1887,
+      113
+    ],
+    [
+      126,
+      1874
+    ]
+  ],
+  "verified_selected_accuracy": 0.94025,
+  "verified_selected_macro_f1": 0.9402493688839588,
+  "verify_method": "Loaded corrected CLIP test NPZ and corrected SVM.joblib, recomputed sklearn metrics",
+  "smoke_test_8_images": {
+    "correct": 6,
+    "incorrect": 2
+  },
+  "streamlit_app_test_page_loaded": true,
+  "streamlit_browser_upload_prediction_verified": false,
+  "unverified": [
+    "visual/content hash duplicates",
+    "external generator generalization",
+    "browser screenshot",
+    "full DOI/indexing verification"
+  ],
+  "sklearn_trained_version": "1.6.1"
+}

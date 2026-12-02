@@ -1,0 +1,9 @@
+sample,true_label,predicted_label,correct
+0707 (3).jpg,0,1,False
+0711 (10).jpg,0,0,True
+0532 (4).jpg,0,0,True
+0045 (4).jpg,0,0,True
+671 (6).jpg,1,1,True
+237 (5).jpg,1,1,True
+980 (2).jpg,1,0,False
+663 (2).jpg,1,1,True

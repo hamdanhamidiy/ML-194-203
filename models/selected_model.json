@@ -1,0 +1,14 @@
+{
+  "model_key": "clip_svm",
+  "backbone": "clip",
+  "classifier": "svm",
+  "label_map": {
+    "0": "REAL",
+    "1": "FAKE"
+  },
+  "selection_rule": "best_validation_macro_f1",
+  "seed": 42,
+  "clip_variant": "corrected",
+  "experiment_id": "cifake_frozen_encoder_v2_2026_11_15",
+  "evaluation_is_corrected": true
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "0.jpg",
+    "source": "0707 (3).jpg",
+    "label": "REAL",
+    "index": 0
+  },
+  {
+    "file": "1.jpg",
+    "source": "0711 (10).jpg",
+    "label": "REAL",
+    "index": 2
+  },
+  {
+    "file": "2.jpg",
+    "source": "0532 (4).jpg",
+    "label": "REAL",
+    "index": 5
+  },
+  {
+    "file": "3.jpg",
+    "source": "0045 (4).jpg",
+    "label": "REAL",
+    "index": 6
+  },
+  {
+    "file": "4.jpg",
+    "source": "671 (6).jpg",
+    "label": "FAKE",
+    "index": 1
+  },
+  {
+    "file": "5.jpg",
+    "source": "237 (5).jpg",
+    "label": "FAKE",
+    "index": 3
+  },
+  {
+    "file": "6.jpg",
+    "source": "980 (2).jpg",
+    "label": "FAKE",
+    "index": 4
+  },
+  {
+    "file": "7.jpg",
+    "source": "663 (2).jpg",
+    "label": "FAKE",
+    "index": 10
+  }
+]

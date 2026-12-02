@@ -1,0 +1,26 @@
+{
+  "software": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "open_clip_torch": "4.2.2",
+    "scikit-learn": "1.6.1",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6",
+    "Pillow": "11.3.0",
+    "streamlit": "1.67.0",
+    "joblib": "1.6.0"
+  },
+  "python": "3.13.16",
+  "cuda_available": true,
+  "gpu": "Tesla T4",
+  "seed": 42,
+  "sample_counts": {
+    "train": 16000,
+    "val": 2000,
+    "test": 4000
+  },
+  "clip_activation": "QuickGELU (force_quick_gelu=True)",
+  "weights": "openai pretrained ViT-B/32; torchvision ResNet18_Weights.DEFAULT",
+  "note": "Reproducibility metadata from actual Colab runtime",
+  "nvidia_smi": "Tesla T4, 15360 MiB, 580.82.07"
+}
