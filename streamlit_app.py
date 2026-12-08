@@ -316,6 +316,13 @@ st.html('''<style>
 [data-testid="stIFrame"]{border:0;border-radius:0;max-width:100%}
 @media(max-width:540px){.st-key-editorial_nav{padding:9px 10px!important}}
 </style>''')
+st.html('''<style>
+.st-key-editorial_nav .rc-nav-mark{position:relative}
+.st-key-editorial_nav .rc-nav-mark::before{content:"";position:absolute;inset:5px;border:1.5px solid #fff;border-radius:3px}
+.st-key-editorial_nav .rc-nav-mark::after{content:"";position:absolute;width:7px;height:7px;border:1.5px solid #fff;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.st-key-editorial_nav .rc-nav-mark svg{display:none}
+.st-key-editorial_nav{margin-bottom:7px!important}
+</style>''')
 required = [MODELS/'selected_model.json', MODELS/'clip_svm.joblib', SAMPLES/'index.json', SAMPLES/'features.npy', RESULTS, ROOT/'vision.py']
 missing = [str(x.relative_to(ROOT)) for x in required if not x.is_file()]
 if missing:
@@ -430,31 +437,20 @@ def pipeline():
     html('<div class="rc-pipeline rc-reveal">'+''.join(f'<div class="rc-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">{icon}</svg><span class="rc-label">{n}</span><b>{title}</b><p>{description}</p></div>' for (n,title,description),icon in zip(stages,icons))+'</div>')
 
 def scroll_motion_story():
-    assets=ROOT/'assets'
-    scene=assets/'scroll_motion.html'
-    video=assets/'editorial_motion.mp4'
-    if not scene.is_file() or not video.is_file():
+    scene=ROOT/'assets'/'scroll_motion.html'
+    if not scene.is_file() or not INDEX:
         hero_motion()
         return
     cards=[]
     for j in [0,4,2,6,5,1,7,3,2,7,0,5,6,3,4,1]:
-        if not INDEX:
-            break
         item=INDEX[j % len(INDEX)]
         label=escape(item['label'])
-        cards.append(f'<figure><img src="{uri(SAMPLES/item["file"],"image/jpeg")}" alt="CIFAKE {label}"><figcaption>CIFAKE / {label}</figcaption></figure>')
-    markup=scene.read_text(encoding='utf-8').replace('__CARDS__',''.join(cards)).replace('__VIDEO__',uri(video,'video/mp4'))
-    components.html(markup,height=570,scrolling=False)
+        cards.append(f'<figure><img src="{uri(SAMPLES/item["file"],"image/jpeg")}" alt="CIFAKE {label}"><figcaption>{j+1:02d} / {label}</figcaption></figure>')
+    markup=scene.read_text(encoding='utf-8').replace('__CARDS__',''.join(cards))
+    components.html(markup,height=492,scrolling=False)
 
 def overview():
     scroll_motion_story()
-    a,b=st.columns([1.4,1],gap='large')
-    with a:
-        st.markdown('**A study of what images are made of.**  \nPerbandingan representasi visual ResNet-18 dan CLIP untuk klasifikasi citra asli dan buatan AI.')
-    with b:
-        if st.button('Buka studio analisis  ↗',type='primary',key='start_analysis',width='stretch'):
-            st.session_state.route='Analisis gambar'
-            st.rerun()
     section('01','Research in numbers')
     a,b,c=st.columns(3,gap='medium')
     with a:stat('Test accuracy',pct(chosen.test_accuracy),'Model terpilih · 4.000 gambar uji')
