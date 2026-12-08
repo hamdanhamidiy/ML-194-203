@@ -1,86 +1,32 @@
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#f6f6f8;color:#18191d;font-family:Arial,Helvetica,sans-serif}
-.scene{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);height:490px;background:#f9f9fa;border:1px solid #dedfe5;border-radius:12px;overflow:hidden}
-.visual{position:relative;isolation:isolate;overflow:hidden;min-width:0;background:#dddfe5;display:grid;place-items:center}
-.field{position:absolute;left:50%;top:50%;width:150%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;transform:translate3d(-50%,-50%,0) rotate(-15deg) scale(1.06);transform-origin:center;will-change:transform}
-.field figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:7px;background:#fafafa;color:#18191d;padding:8px;box-shadow:0 2px 8px #18191d16}
-.field figure:nth-child(4n+2){background:#2447de;color:#fff}.field figure:nth-child(4n+4){background:#202127;color:#fff}
-.field figure img{width:100%;display:block;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#d9dce2}
-.field figcaption{font:600 clamp(7px,1vw,11px)/1.2 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.field figure:nth-child(3n){transform:translateY(12px)}
-.copy{min-width:0;padding:clamp(25px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:20px}
-.eyebrow{font:10px/1.4 ui-monospace,monospace;letter-spacing:.07em;color:#626773}
-h1{font-size:clamp(40px,5.3vw,77px);font-weight:500;line-height:.94;letter-spacing:-.075em;margin:0}
-h1 em{font-style:normal;color:#2447de}
-p{max-width:370px;font-size:15px;line-height:1.55;color:#565a64;margin:0}
-.note{font-size:12px;line-height:1.5;color:#626773;max-width:260px;padding-top:12px;border-top:1px solid #dedfe5;align-self:flex-end}
-.progress{position:absolute;bottom:12px;left:12px;right:12px;height:2px;background:#18191d30;z-index:2;pointer-events:none;overflow:hidden}
-.progress i{display:block;height:100%;background:#2447de;transform:scaleX(0);transform-origin:left}
-.cursor{position:absolute;z-index:3;pointer-events:none;width:42px;height:42px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity .2s}
-.visual:hover .cursor{opacity:1}
-@media(max-width:760px){.scene{height:490px;grid-template-columns:1fr;grid-template-rows:265px 225px}.field{width:140%;gap:7px}.field figure{padding:5px;gap:5px}.copy{padding:17px 20px;gap:10px}.eyebrow{font-size:9px}h1{font-size:clamp(32px,7vw,46px);line-height:1}h1 br{display:none}p{font-size:12px;line-height:1.4}.note{font-size:10px;padding-top:7px;align-self:flex-start;max-width:none}}
-@media(max-width:360px){.scene{grid-template-rows:225px 265px}.copy{padding:15px}.field{width:160%}h1{font-size:32px}}
-@media(pointer:coarse),(prefers-reduced-motion:reduce){.cursor{display:none}}
-@media(prefers-reduced-motion:reduce){.field{will-change:auto;transition:none!important}.cursor{transition:none}}
-</style></head>
-<body><section class="scene" aria-label="Arsip visual CIFAKE">
-<div class="visual" id="visual"><div class="field" id="field">__CARDS__</div><div class="progress" aria-hidden="true"><i id="bar"></i></div><div class="cursor" id="cursor" aria-hidden="true"></div></div>
-<div class="copy"><div class="eyebrow">RUANG CITRA / VISUAL ARCHIVE</div><h1>Same pixels.<br>Different <em>origins.</em></h1><p>Dua sumber gambar, satu format. Penelitian ini membandingkan representasi visual ResNet-18 dan CLIP untuk membedakan gambar asli dan sintetis.</p><p class="note">CIFAKE · 32 × 32 piksel. Visual menggunakan sampel dataset, bukan hasil prediksi model.</p></div>
+.rc-id-scene{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:490px;border:1px solid #dedfe5;border-radius:14px;overflow:clip;background:#fafafa;isolation:isolate}
+.rc-id-visual{position:relative;min-width:0;min-height:490px;overflow:clip;background:#dddfe5;isolation:isolate}
+.rc-id-field{position:absolute;left:50%;top:50%;width:152%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;transform:translate3d(calc(-50% - 45px),calc(-50% - 75px),0) rotate(-16deg) scale(1.08);transform-origin:center;will-change:transform}
+.rc-id-field figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:7px;background:#fff;color:#151820;padding:8px;box-shadow:0 2px 8px #18191d16;transition:scale .28s ease}
+.rc-id-field figure:nth-child(4n+2){background:#2447de;color:#fff}.rc-id-field figure:nth-child(4n+4){background:#202127;color:#fff}
+.rc-id-field figure:nth-child(3n){translate:0 12px}
+.rc-id-field figure:hover{scale:1.045}
+.rc-id-field img{width:100%;display:block;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#d9dce2}
+.rc-id-field figcaption{font:600 clamp(7px,1vw,11px)/1.2 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-id-copy{min-width:0;padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:20px}
+.rc-id-copy .rc-id-eyebrow{font:10px/1.4 ui-monospace,monospace;letter-spacing:.07em;color:#626773}
+.rc-id-copy h1{font:500 clamp(38px,5.1vw,72px)/.97 Arial,Helvetica,sans-serif!important;letter-spacing:-.065em!important;margin:0!important;padding:0!important;color:#151820!important}
+.rc-id-copy h1 em{color:#2447de;font-style:normal}
+.rc-id-copy p{max-width:385px;font-size:15px;line-height:1.55;color:#565a64;margin:0!important;padding:0!important}
+.rc-id-copy .rc-id-note{font-size:12px;line-height:1.5;color:#626773;max-width:250px;padding-top:12px!important;border-top:1px solid #dedfe5;align-self:flex-end}
+.rc-id-progress{position:absolute;bottom:12px;left:12px;right:12px;height:2px;background:#ffffff70;z-index:2;pointer-events:none;overflow:clip}
+.rc-id-progress i{display:block;height:100%;background:#2447de;transform:scaleX(0);transform-origin:left}
+@supports(animation-timeline:scroll(nearest block)){
+ .rc-id-field{animation:rcIdTravel linear both;animation-timeline:scroll(nearest block);animation-range:0px 460px}
+ .rc-id-progress i{animation:rcIdProgress linear both;animation-timeline:scroll(nearest block);animation-range:0px 460px}
+ @keyframes rcIdTravel{from{transform:translate3d(calc(-50% - 45px),calc(-50% - 75px),0) rotate(-16deg) scale(1.08)}to{transform:translate3d(calc(-50% + 65px),calc(-50% + 105px),0) rotate(-9deg) scale(1.13)}}
+ @keyframes rcIdProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@media(max-width:760px){.rc-id-scene{grid-template-columns:1fr;min-height:0}.rc-id-visual{min-height:300px}.rc-id-field{width:150%;gap:7px}.rc-id-field figure{padding:5px;gap:5px}.rc-id-copy{padding:22px 20px;gap:12px}.rc-id-copy h1{font-size:clamp(34px,7vw,48px)!important}.rc-id-copy p{font-size:13px}.rc-id-copy .rc-id-note{font-size:11px;max-width:none;align-self:flex-start}}
+@media(max-width:380px){.rc-id-visual{min-height:240px}.rc-id-field{width:164%}.rc-id-copy{padding:16px}.rc-id-copy h1{font-size:32px!important}}
+@media(prefers-reduced-motion:reduce){.rc-id-field,.rc-id-progress i{animation:none!important;will-change:auto}.rc-id-field figure{transition:none!important;scale:1!important}}
+</style>
+<section class="rc-id-scene" aria-label="Arsip visual CIFAKE">
+<div class="rc-id-visual"><div class="rc-id-field">__CARDS__</div><div class="rc-id-progress" aria-hidden="true"><i></i></div></div>
+<div class="rc-id-copy"><div class="rc-id-eyebrow">RUANG CITRA / ARSIP VISUAL</div><h1>Piksel serupa.<br><em>Asal berbeda.</em></h1><p>Penelitian ini membandingkan representasi visual ResNet-18 dan CLIP untuk membedakan gambar asli dan gambar sintetis buatan AI.</p><p class="rc-id-note">CIFAKE · 32 × 32 piksel. Visual menampilkan sampel data, bukan hasil prediksi model.</p></div>
 </section>
-<script>
-(()=>{
- const field=document.getElementById('field'),visual=document.getElementById('visual'),bar=document.getElementById('bar'),cursor=document.getElementById('cursor');
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
- let p=0,target=0,x=0,y=0,tx=0,ty=0,raf=0,last=0,base=null,visible=true,outer=null,frame=null,observer=null;
- function render(){
-  const shiftX=-18+p*74+x,shiftY=-30+p*154+y,angle=-15+p*8;
-  field.style.transform='translate3d(calc(-50% + '+shiftX+'px),calc(-50% + '+shiftY+'px),0) rotate('+angle+'deg) scale(1.10)';
-  bar.style.transform='scaleX('+p+')';
-  visual.dataset.progress=String(p.toFixed(4));
- }
- function tick(t){
-  raf=0;const dt=last?Math.min(t-last,50):16.7;last=t;
-  const ease=1-Math.exp(-dt/85);
-  p+=(target-p)*ease;x+=(tx-x)*ease;y+=(ty-y)*ease;
-  if(Math.abs(target-p)<.0004)p=target;
-  if(Math.abs(tx-x)<.1)x=tx;if(Math.abs(ty-y)<.1)y=ty;
-  render();
-  if(visible&&!reduce.matches&&(Math.abs(target-p)>.0004||Math.abs(tx-x)>.1||Math.abs(ty-y)>.1))raf=requestAnimationFrame(tick);else last=0;
- }
- function schedule(){if(!raf&&visible&&!reduce.matches)raf=requestAnimationFrame(tick)}
- function offset(value){if(!Number.isFinite(value)||reduce.matches)return;if(base===null){base=value;target=0;return}target=clamp((value-base)/450);schedule()}
- // Use frame position rather than window.scrollY: Streamlit scrolls an inner container.
- function measure(){if(!frame)return;try{const r=frame.getBoundingClientRect();visible=r.bottom>0&&r.top<outer.innerHeight;offset(-r.top)}catch(_e){}}
- render();
- try{
-  outer=window.parent;frame=window.frameElement;if(outer===window||!frame)throw Error('isolated');
-  void outer.document;
-  measure();outer.addEventListener('scroll',measure,true);
-  outer.addEventListener('resize',measure,{passive:true});
- }catch(_e){
-  outer=null;frame=null;
-  // Works across iframe boundaries without accessing the parent document.
-  if('IntersectionObserver' in window){
-   observer=new IntersectionObserver(entries=>{
-    const e=entries[0];visible=e.isIntersecting;
-    if(!visible)return;
-    const clipped=Math.max(0,e.intersectionRect.top-e.boundingClientRect.top);
-    offset(clipped);
-   },{threshold:Array.from({length:201},(_,i)=>i/200)});
-   observer.observe(visual);
-  }
- }
- visual.addEventListener('pointermove',e=>{
-  if(reduce.matches||e.pointerType==='touch')return;
-  const r=visual.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
-  tx=(px/r.width-.5)*20;ty=(py/r.height-.5)*16;
-  cursor.style.left=px+'px';cursor.style.top=py+'px';schedule()
- });
- visual.addEventListener('pointerleave',()=>{tx=ty=0;schedule()});
- reduce.addEventListener('change',()=>{if(reduce.matches){target=p=x=y=tx=ty=0;if(raf)cancelAnimationFrame(raf);raf=0;render()}else{base=null;if(frame)measure()}});
- window.addEventListener('pagehide',()=>{if(outer){try{outer.removeEventListener('scroll',measure,true);outer.removeEventListener('resize',measure)}catch(_e){}}if(observer)observer.disconnect();if(raf)cancelAnimationFrame(raf)},{once:true});
-})();
-</script></body></html>
