@@ -798,16 +798,21 @@ body.rc-cursor-down #rc-cursor-dot .rc-dot-inner {
   background: var(--cobalt-soft) !important;
 }
 
-/* Full-Square Specimen Card Tile (Guaranteed 1:1 full image, never clipped!) */
+/* Full-Square Specimen Card Tile (Guaranteed 1:1 full image, clickable!) */
+.st-key-studio_library [data-testid="stColumn"] [data-testid="stVerticalBlock"] {
+  gap: 0.25rem !important;
+}
+
 .rc-spec-card {
   position: relative;
   border: 1.5px solid var(--line);
   border-radius: 11px;
-  padding: 6px;
+  padding: 5px;
   background: var(--surface);
   overflow: hidden;
-  transition: transform 0.28s var(--ease-expo), border-color 0.22s ease, box-shadow 0.28s ease;
-  margin-bottom: 5px;
+  cursor: pointer;
+  transition: transform 0.26s var(--ease-expo), border-color 0.2s ease, box-shadow 0.26s ease;
+  margin-bottom: 0;
 }
 
 .rc-spec-card:hover {
@@ -891,14 +896,14 @@ body.rc-cursor-down #rc-cursor-dot .rc-dot-inner {
   transform: translateY(-1px) !important;
 }
 
-.st-key-studio_library [data-testid="stBaseButton-primary"] {
+.st-key-studio_library [data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
   background: var(--cobalt) !important;
   border-color: var(--cobalt) !important;
   color: #FFFFFF !important;
 }
 
-.st-key-studio_library [data-testid="stBaseButton-primary"] p,
-.st-key-studio_library [data-testid="stBaseButton-primary"]:hover {
+.st-key-studio_library [data-testid="stButton"] button[data-testid="stBaseButton-primary"] p,
+.st-key-studio_library [data-testid="stButton"] button[data-testid="stBaseButton-primary"]:hover {
   color: #FFFFFF !important;
 }
 

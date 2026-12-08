@@ -419,6 +419,10 @@ def overview() -> None:
     )
 
 
+def _select_specimen(idx: int) -> None:
+    st.session_state.selected_specimen = idx
+
+
 def analysis() -> None:
     page_heading(
         "02",
@@ -436,6 +440,7 @@ def analysis() -> None:
     image = None
     name = ""
     fingerprint = None
+    i = 0
 
     with library:
         with st.container(border=True, key="studio_library"):
@@ -460,20 +465,20 @@ def analysis() -> None:
                         lbl = LABEL_ID[entry["label"]]
                         with col:
                             html(
-                                f'<div class="rc-spec-card {"active" if is_sel else ""}" data-cursor="PILIH">'
+                                f'<div class="rc-spec-card {"active" if is_sel else ""}" data-spec-idx="{idx}" role="button" tabindex="0" aria-label="Pilih spesimen {idx + 1:02d} {escape(lbl)}">'
                                 f'<div class="rc-spec-thumb">'
                                 f'<img src="{img_uri}" alt="Spesimen {idx + 1:02d} {escape(lbl)}">'
                                 f'<span class="rc-spec-badge">{idx + 1:02d}</span>'
                                 f"</div></div>"
                             )
-                            if st.button(
+                            st.button(
                                 lbl,
                                 key=f"spec_btn_{idx}",
                                 type="primary" if is_sel else "secondary",
                                 width="stretch",
-                            ):
-                                st.session_state.selected_specimen = idx
-                                st.rerun()
+                                on_click=_select_specimen,
+                                args=(idx,),
+                            )
 
                 item = INDEX[i]
                 name = item["source"]
@@ -703,7 +708,8 @@ if "route" not in st.session_state:
 
 
 def navigate():
-    st.session_state.route = st.session_state.nav or "Overview"
+    if st.session_state.nav:
+        st.session_state.route = st.session_state.nav
 
 
 if st.session_state.get("nav") != st.session_state.route:

@@ -185,6 +185,30 @@
       }
     }, sigCap);
 
+    // Click & keyboard bridge: clicking any specimen thumbnail activates its Streamlit button
+    function triggerSpecimenCard(card) {
+      const idx = card.getAttribute('data-spec-idx');
+      if (idx === null) return;
+      const byKey = D.querySelector('.st-key-spec_btn_' + idx + ' button');
+      const col = card.closest('[data-testid="stColumn"]');
+      const btn = byKey || (col && col.querySelector('button'));
+      if (btn) btn.click();
+    }
+
+    D.addEventListener('click', function (e) {
+      const card = e.target && e.target.closest && e.target.closest('.rc-spec-card[data-spec-idx]');
+      if (card) triggerSpecimenCard(card);
+    }, ac ? { signal: ac.signal } : false);
+
+    D.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target && e.target.closest && e.target.closest('.rc-spec-card[data-spec-idx]');
+      if (card) {
+        e.preventDefault();
+        triggerSpecimenCard(card);
+      }
+    }, ac ? { signal: ac.signal } : false);
+
     if (!reduceMotion && !isCoarse) {
       D.addEventListener('pointermove', function (e) {
         S.mx = e.clientX;
