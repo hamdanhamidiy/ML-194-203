@@ -98,7 +98,65 @@ html('''<style>
 @media(max-width:640px){.rc-brand{border-radius:10px}.rc-brand .rc-meta{font-size:8px}.rc-wordmark{font-size:19px}.st-key-specimen_picker [role="radiogroup"]{grid-template-columns:repeat(4,minmax(0,1fr))}.rc-pagehead h1{font-size:39px!important}.rc-pagehead p{font-size:13px}.rc-pipeline{grid-template-columns:repeat(2,1fr)}.rc-step{border-bottom:1px solid var(--line)}.rc-step:nth-child(even){border-right:0}.rc-step:nth-child(n+3){border-bottom:0}.rc-cell strong{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.rc-idle .node,.rc-idle .signal,.rc-research-graphic .edge{animation:none!important}.st-key-specimen_picker label{transition:none!important}}
 </style>''')
-html('<div class="rc-brand"><div class="rc-wordmark"><span class="rc-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/><circle cx="12" cy="12" r="4"/></svg></span>ruang.citra</div><div class="rc-meta">Visual intelligence lab / 194–203<br>Final Project · Informatika UMM</div></div>')
+html('''<style>
+/* Studio navigation: one quiet surface, compact at every viewport. */
+.block-container{max-width:1320px;padding:2.45rem clamp(.8rem,3vw,2.5rem) 2.4rem!important;min-width:0}
+.stApp,.stMain,.stMainBlockContainer{min-width:0}
+.st-key-site_header{border:1px solid #dedfe5;border-radius:14px;background:#ffffffeb;padding:9px 13px!important;box-sizing:border-box;min-width:0}
+.st-key-site_header [data-testid="stHorizontalBlock"]{gap:12px;align-items:center;flex-wrap:wrap;min-width:0}
+.st-key-site_header [data-testid="stColumn"]{min-width:0!important}
+.st-key-site_header [data-testid="stVerticalBlock"]{gap:0!important}
+.st-key-site_header [data-testid="stElementContainer"]{min-width:0}
+.rc-nav-brand{display:flex;align-items:center;gap:9px;min-width:0;white-space:nowrap;color:#151820}
+.rc-nav-mark{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:7px;background:#151820;color:white}
+.rc-nav-mark svg{width:23px;height:23px;display:block}
+.rc-nav-word{font-size:20px;line-height:1.1;font-weight:750;letter-spacing:-.065em}
+.rc-nav-brand small{display:block;font:9px/1.2 ui-monospace,monospace;letter-spacing:.05em;color:#626773;margin-top:3px}
+.st-key-site_header .st-key-nav{min-width:0}
+.st-key-site_header [data-testid="stSegmentedControl"]{margin:0!important;min-width:0;width:100%}
+.st-key-site_header [data-testid="stSegmentedControl"] [role="group"]{display:flex!important;justify-content:flex-end;flex-wrap:wrap!important;gap:4px!important;width:100%;min-width:0}
+.st-key-site_header .st-key-nav button{min-height:33px!important;max-width:100%;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;color:#454852!important;padding:5px 10px!important;box-shadow:none!important;transition:background .2s,color .2s,transform .2s}
+.st-key-site_header .st-key-nav button p{font-size:13px!important;line-height:1.25!important;font-weight:500!important;color:inherit!important;white-space:normal!important;overflow-wrap:anywhere}
+.st-key-site_header .st-key-nav button:hover{background:#eeeff3!important;color:#151820!important;transform:translateY(-1px)}
+.st-key-site_header .st-key-nav button[aria-pressed="true"],.st-key-site_header .st-key-nav button[data-testid*="Active"]{background:#151820!important;color:#fff!important;border-color:#151820!important}
+.st-key-site_header .st-key-nav button:focus-visible{outline:2px solid #2447de!important;outline-offset:2px}
+.rc-pagehead{padding:12px 0 15px;margin-bottom:0}
+.rc-pagehead h1{font-size:clamp(32px,4.5vw,62px)!important}
+.rc-kicker{margin:6px 0 8px}
+.rc-pagehead p{overflow-wrap:anywhere}
+.rc-pagehead .rc-page-index{flex-shrink:0}
+.rc-editorial-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:end;border-bottom:1px solid #dedfe5;padding:20px 0 18px}
+.rc-editorial-intro h1{font-size:clamp(40px,6.3vw,86px)!important;line-height:.95!important;font-weight:550!important;margin:0!important}
+.rc-editorial-intro h1 em{font-style:normal;color:#2447de}
+.rc-editorial-intro p{margin:0;color:#626773;line-height:1.55;font-size:15px}
+.rc-editorial-intro .rc-label{margin-bottom:10px}
+.rc-gallery figure{overflow:hidden}
+.rc-gallery img{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.rc-gallery figure:hover img{transform:scale(1.045)}
+@supports(animation-timeline:view()){
+ .rc-reveal{animation:rcEditorialReveal linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+ .rc-story .rc-gallery figure{animation:rcEditorialImage linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+ .rc-story .rc-gallery figure:nth-child(even){animation-name:rcEditorialImageAlt}
+ @keyframes rcEditorialReveal{from{transform:translateY(12px)}to{transform:none}}
+ @keyframes rcEditorialImage{from{transform:translateY(45px) rotate(-3deg);clip-path:inset(0 0 15% 0)}to{transform:none;clip-path:inset(0)}}
+ @keyframes rcEditorialImageAlt{from{transform:translateY(65px) rotate(3deg);clip-path:inset(0 0 20% 0)}to{transform:none;clip-path:inset(0)}}
+}
+@media(max-width:850px){
+ .st-key-site_header{padding:10px!important}
+ .st-key-site_header [data-testid="stHorizontalBlock"]{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+ .st-key-site_header [data-testid="stColumn"]{width:100%!important;flex:1 1 100%!important}
+ .st-key-site_header [data-testid="stSegmentedControl"] [role="group"]{justify-content:flex-start!important}
+ .st-key-site_header .st-key-nav button{padding:5px 9px!important}
+ .rc-editorial-intro{grid-template-columns:1fr;gap:12px;padding:16px 0}
+ .rc-editorial-intro p{font-size:13px}
+}
+@media(max-width:390px){
+ .st-key-site_header [data-testid="stSegmentedControl"] [role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .st-key-site_header .st-key-nav button{width:100%!important}
+ .rc-nav-brand small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.rc-gallery figure,.rc-gallery img,.rc-reveal,.st-key-site_header .st-key-nav button{animation:none!important;transition:none!important;transform:none!important;clip-path:none!important}}
+</style>''')
 required = [MODELS/'selected_model.json', MODELS/'clip_svm.joblib', SAMPLES/'index.json', SAMPLES/'features.npy', RESULTS, ROOT/'vision.py']
 missing = [str(x.relative_to(ROOT)) for x in required if not x.is_file()]
 if missing:
@@ -138,13 +196,61 @@ def classify(vec):
     return CONFIG['label_map'][str(int(clf.predict(vec)[0]))], float(clf.decision_function(vec)[0])
 
 def hero_motion():
-    positions=[(14,36,-12,.9),(37,24,12,.6),(55,39,-10,1.1),(75,33,11,.7),(5,62,-15,1.2),(30,61,8,.8),(57,63,-8,.7),(82,58,13,.9)]
-    tiles=[]
-    for i,item in enumerate(INDEX[:8]):
-        x,y,r,d=positions[i]
-        image=uri(SAMPLES/item['file'],'image/jpeg')
-        tiles.append(f'<figure class="tile" style="--left:{x}%;--top:{y}%;--r:{r}deg;--d:{d};--delay:{-i*.7}s"><div class="tile-inner"><img src="{image}" alt="CIFAKE {escape(item["label"])}"><figcaption><span>{escape(item["label"])}</span><span>{i+1:02d}</span></figcaption></div></figure>')
-    components.html('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>\n*{box-sizing:border-box}body{margin:0;color:#1d1d1f;font-family:Arial,Helvetica,sans-serif}.stage{height:520px;position:relative;isolation:isolate;overflow:hidden;background:#f5f5f7;border-radius:12px;--mx:0px;--my:0px}.overline{position:absolute;left:2%;top:4%;font:11px monospace;letter-spacing:.08em;color:#6e6e73}.headline{position:absolute;top:12%;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;font-size:clamp(55px,8.6vw,130px);font-weight:500;line-height:.91;letter-spacing:-.085em;pointer-events:none;z-index:3}.headline span:last-child{text-align:right}.headline em{font-style:normal;color:#2447de}.tile{position:absolute;left:var(--left);top:var(--top);width:clamp(62px,10.8vw,142px);margin:0;z-index:2;transform:translate(calc(var(--mx)*var(--d)),calc(var(--my)*var(--d))) rotate(var(--r));transition:transform .12s ease-out;will-change:transform}.tile-inner{padding:5px;background:white;box-shadow:0 12px 30px #16162018;animation:float 7s ease-in-out infinite alternate;animation-delay:var(--delay);transform-origin:center;}.tile img{width:100%;aspect-ratio:1;object-fit:cover;image-rendering:pixelated;display:block}.tile figcaption{display:flex;justify-content:space-between;gap:4px;font:9px monospace;padding:6px 1px 2px;color:#414148}.tile:nth-of-type(3n) .tile-inner{background:#202127;color:white}.tile:nth-of-type(3n) figcaption{color:white}.tile:hover{z-index:6;transform:translate(calc(var(--mx)*var(--d)),calc(var(--my)*var(--d))) rotate(0) scale(1.12)}.tile:hover .tile-inner{animation-play-state:paused}.footer{position:absolute;bottom:3%;left:2%;right:2%;display:flex;justify-content:space-between;align-items:center;z-index:7;gap:12px}.footer p{font-size:12px;line-height:1.4;max-width:310px;color:#6e6e73;margin:0}.pill{background:#1d1d1f;border:0;color:#fff;border-radius:100px;padding:11px 17px;font:12px Arial;cursor:pointer;transition:transform .2s,background .2s;display:flex;align-items:center;gap:10px}.pill:hover{background:#2447de;transform:scale(1.05)}.pill:focus-visible{outline:2px solid #2447de;outline-offset:3px}.cursor{position:absolute;z-index:8;pointer-events:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#1d1d1f;color:white;font:10px monospace;opacity:0;transform:translate(-50%,-50%) scale(.65);transition:opacity .18s,scale .18s}.stage:hover .cursor{opacity:1;scale:1.2}.stage.paused .tile-inner{animation-play-state:paused}@keyframes float{from{transform:translateY(-9px) rotate(-3deg)}to{transform:translateY(12px) rotate(3deg)}}@media(max-width:650px){.stage{height:520px}.headline{font-size:clamp(40px,10vw,64px);top:10%}.tile{width:clamp(58px,18vw,96px);top:calc(var(--top) + 3%)}.footer p{max-width:220px;font-size:10px}}@media(pointer:coarse),(prefers-reduced-motion:reduce){.cursor{display:none}}@media(prefers-reduced-motion:reduce){.tile-inner{animation:none}.tile,.pill{transition:none}}\n</style></head><body><main class="stage" id="stage"><div class="overline">RUANG CITRA / 01 — VISUAL SOURCE STUDY</div><div class="headline"><span>Looks<br>real.</span><span>But is it<br><em>real?</em></span></div>__TILES__<div class="footer"><p>Delapan contoh CIFAKE asli dari koleksi uji.<br>Motion study — bukan penjelasan keputusan model.</p><button class="pill" id="pause" type="button">Jeda motion <span>Ⅱ</span></button></div><div class="cursor" id="cursor" aria-hidden="true">VIEW</div></main><script>\nconst s=document.querySelector(\'#stage\'),cursor=document.querySelector(\'#cursor\'),b=document.querySelector(\'#pause\'),reduced=matchMedia(\'(prefers-reduced-motion: reduce)\');let x=0,y=0,tx=0,ty=0,raf=0,paused=reduced.matches;function paint(){x+=(tx-x)*.11;y+=(ty-y)*.11;s.style.setProperty(\'--mx\',x+\'px\');s.style.setProperty(\'--my\',y+\'px\');if(Math.abs(tx-x)+Math.abs(ty-y)>.2)raf=requestAnimationFrame(paint);else raf=0}function move(){if(!raf)raf=requestAnimationFrame(paint)}function setPause(){s.classList.toggle(\'paused\',paused);b.innerHTML=paused?\'Putar motion <span>▷</span>\':\'Jeda motion <span>Ⅱ</span>\';b.setAttribute(\'aria-pressed\',String(paused))}setPause();s.addEventListener(\'pointermove\',e=>{if(reduced.matches||e.pointerType===\'touch\'||paused)return;const r=s.getBoundingClientRect();tx=(e.clientX-r.left-r.width/2)*.10;ty=(e.clientY-r.top-r.height/2)*.10;cursor.style.left=(e.clientX-r.left)+\'px\';cursor.style.top=(e.clientY-r.top)+\'px\';move()});s.addEventListener(\'pointerleave\',()=>{tx=ty=0;move()});b.addEventListener(\'click\',()=>{paused=!paused;setPause();if(paused){tx=ty=0;move()}});document.addEventListener(\'visibilitychange\',()=>s.classList.toggle(\'paused\',paused||document.hidden));</script></body></html>\n'.replace('__TILES__',''.join(tiles)),height=525,scrolling=False)
+    real=[x for x in INDEX if x['label']=='REAL']
+    fake=[x for x in INDEX if x['label']=='FAKE']
+    count=min(len(real),len(fake))
+    if not count:
+        st.caption('Koleksi CIFAKE belum memiliki kedua kelas.')
+        return
+    frames=[]
+    for a,b in zip(real,fake):
+        frames.append([{'image':uri(SAMPLES/x['file'],'image/jpeg'),'name':x['source'],'label':x['label']} for x in (a,b)])
+    payload=json.dumps(frames,ensure_ascii=True).replace('<',r'\u003c')
+    markup='''<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#151820;background:#f6f6f8}
+.stage{position:relative;height:360px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;border-radius:10px;overflow:hidden;background:#dedfe5;isolation:isolate;--mx:0px;--my:0px}
+.frame{position:relative;overflow:hidden;background:#20242e;min-width:0;isolation:isolate}.frame:nth-child(2){background:#393d47}
+.layer{position:absolute;inset:0;display:grid;place-items:center;opacity:0;clip-path:inset(0 100% 0 0);transition:opacity .65s ease,clip-path .85s cubic-bezier(.2,.7,.15,1)}
+.frame:nth-child(2) .layer{clip-path:inset(0 0 0 100%)}.layer.on,.frame:nth-child(2) .layer.on{opacity:1;clip-path:inset(0)}
+.layer::before{content:"";position:absolute;inset:0;background:var(--texture) center/cover;filter:blur(34px) saturate(.65);transform:scale(1.25);opacity:.42}
+.layer::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#10131c45,#10131c10 55%,#10131c70);pointer-events:none}
+.layer img{display:block;width:min(65%,230px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated;position:relative;z-index:1;box-shadow:0 16px 36px #11141e40;transform:translate(var(--mx),var(--my)) scale(.97);transition:transform .65s cubic-bezier(.2,.7,.15,1)}
+.layer.on img{transform:translate(var(--mx),var(--my)) scale(1)}
+.meta{position:absolute;inset:15px 15px auto;z-index:3;display:flex;justify-content:space-between;align-items:start;gap:6px;color:white;font:10px/1.4 monospace;letter-spacing:.06em}
+.meta strong{font:500 16px Arial;letter-spacing:-.03em}.source{position:absolute;left:15px;right:15px;bottom:15px;color:white;font:10px/1.4 monospace;z-index:3;overflow-wrap:anywhere}
+.cursor{position:absolute;width:52px;height:52px;display:grid;place-items:center;border:1px solid #ffffffad;background:#151820b8;color:white;font:9px monospace;border-radius:50%;pointer-events:none;z-index:5;opacity:0;transform:translate(-50%,-50%) scale(.85);transition:opacity .2s,transform .2s}
+.stage:hover .cursor{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.controls{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dedfe5;padding:8px 2px}
+.detail{display:flex;align-items:center;gap:12px;min-width:0}.count{font:500 17px Arial;white-space:nowrap}.count small{font-size:11px;color:#626773}
+.progress{height:2px;width:clamp(24px,12vw,130px);background:#dedfe5;overflow:hidden}.progress i{display:block;height:100%;width:0;background:#2447de;transform-origin:left}
+.note{font:10px/1.35 monospace;color:#626773;max-width:260px}
+.actions{display:flex;gap:4px;align-items:center;flex-shrink:0}.actions button{border:1px solid #dedfe5;border-radius:100px;background:white;min-width:32px;height:32px;color:#151820;cursor:pointer;font:13px Arial;transition:background .2s,transform .2s;display:grid;place-items:center}
+.actions button:hover{background:#151820;color:#fff;transform:translateY(-1px)}.actions button:focus-visible{outline:2px solid #2447de;outline-offset:2px}
+@media(max-width:640px){.stage{height:360px}.layer img{width:min(78%,180px)}.meta{inset:12px 9px auto;font-size:8px}.meta strong{font-size:13px}.source{left:9px;right:9px;font-size:8px}.controls{gap:5px}.detail{gap:7px}.note{display:none}}
+@media(max-width:330px){.progress{display:none}.count{font-size:13px}.actions button{min-width:28px;height:28px}}
+@media(pointer:coarse),(prefers-reduced-motion:reduce){.cursor{display:none}}
+@media(prefers-reduced-motion:reduce){.layer,.layer img,.actions button{transition:none!important;transform:none!important}}
+</style></head><body>
+<main class="stage" id="stage" aria-label="Perbandingan sampel CIFAKE REAL dan FAKE">
+<section class="frame" id="real"><div class="meta"><strong>REAL</strong><span>01 / SOURCE</span></div><div class="source"></div></section>
+<section class="frame" id="fake"><div class="meta"><strong>FAKE</strong><span>02 / SOURCE</span></div><div class="source"></div></section>
+<div class="cursor" id="cursor" aria-hidden="true">VIEW</div></main>
+<div class="controls"><div class="detail"><span class="count" id="count" aria-live="polite"></span><div class="progress" aria-hidden="true"><i id="progress"></i></div><span class="note">CIFAKE / koleksi asli 32 × 32 px · motion ilustratif</span></div><div class="actions"><button id="prev" aria-label="Pasangan sebelumnya">←</button><button id="play" aria-label="Jeda animasi" aria-pressed="false">Ⅱ</button><button id="next" aria-label="Pasangan berikutnya">→</button></div></div>
+<script>
+const frames=__DATA__,stage=document.querySelector('#stage'),panels=[document.querySelector('#real'),document.querySelector('#fake')],count=document.querySelector('#count'),progress=document.querySelector('#progress'),play=document.querySelector('#play'),cursor=document.querySelector('#cursor'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let index=0,paused=reduce.matches,visible=true,elapsed=0,last=0;
+const duration=5200;
+function makeLayer(item){const layer=document.createElement('div');layer.className='layer';layer.style.setProperty('--texture','url("'+item.image+'")');const img=document.createElement('img');img.src=item.image;img.alt='CIFAKE '+item.label+' '+item.name;layer.append(img);return layer}
+function show(next){index=(next+frames.length)%frames.length;elapsed=0;panels.forEach((panel,i)=>{const item=frames[index][i],old=panel.querySelectorAll('.layer'),layer=makeLayer(item);old.forEach(x=>{x.classList.remove('on');setTimeout(()=>x.remove(),900)});panel.prepend(layer);panel.querySelector('.source').textContent=item.name+' · 32 × 32';requestAnimationFrame(()=>requestAnimationFrame(()=>layer.classList.add('on')))});count.textContent=String(index+1).padStart(2,'0')+' / '+String(frames.length).padStart(2,'0');progress.style.width='0%'}
+function sync(){play.textContent=paused?'▷':'Ⅱ';play.setAttribute('aria-label',paused?'Putar animasi':'Jeda animasi');play.setAttribute('aria-pressed',String(paused))}
+function loop(t){if(!last)last=t;const dt=Math.min(t-last,100);last=t;if(!paused&&visible&&!document.hidden){elapsed+=dt;if(elapsed>=duration)show(index+1);progress.style.width=(elapsed/duration*100)+'%'}requestAnimationFrame(loop)}
+document.querySelector('#prev').onclick=()=>show(index-1);document.querySelector('#next').onclick=()=>show(index+1);play.onclick=()=>{paused=!paused;sync()};reduce.addEventListener('change',e=>{paused=e.matches;sync()});if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting},{threshold:.05}).observe(stage);
+let tx=0,ty=0,x=0,y=0,raf=0;function paint(){x+=(tx-x)*.12;y+=(ty-y)*.12;stage.style.setProperty('--mx',x+'px');stage.style.setProperty('--my',y+'px');if(Math.abs(tx-x)+Math.abs(ty-y)>.1){raf=requestAnimationFrame(paint)}else{raf=0}}function schedule(){if(!raf)raf=requestAnimationFrame(paint)}
+stage.addEventListener('pointermove',e=>{if(reduce.matches||e.pointerType==='touch')return;const r=stage.getBoundingClientRect();tx=(e.clientX-r.left-r.width/2)*.028;ty=(e.clientY-r.top-r.height/2)*.045;cursor.style.left=(e.clientX-r.left)+'px';cursor.style.top=(e.clientY-r.top)+'px';schedule()});stage.addEventListener('pointerleave',()=>{tx=ty=0;schedule()});show(0);sync();requestAnimationFrame(loop);
+</script></body></html>'''
+    components.html(markup.replace('__DATA__',payload),height=425,scrolling=False)
+
 
 def gallery(indices):
     return '<div class="rc-gallery">'+''.join(f'<figure><img src="{uri(SAMPLES/INDEX[i]["file"],"image/jpeg")}" alt="CIFAKE {escape(INDEX[i]["label"])}"><figcaption>{escape(INDEX[i]["label"])} / {i+1:02d}</figcaption></figure>' for i in indices if i<len(INDEX))+'</div>'
@@ -165,6 +271,7 @@ def pipeline():
     html('<div class="rc-pipeline rc-reveal">'+''.join(f'<div class="rc-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">{icon}</svg><span class="rc-label">{n}</span><b>{title}</b><p>{description}</p></div>' for (n,title,description),icon in zip(stages,icons))+'</div>')
 
 def overview():
+    html('<div class="rc-editorial-intro"><div><div class="rc-label">RUANG CITRA / VISUAL SOURCE STUDY</div><h1>Looks real.<br>But is it <em>real?</em></h1></div><p>Eksperimen klasifikasi gambar asli dan buatan AI. Dua representasi visual, empat skenario, satu benchmark CIFAKE.</p></div>')
     hero_motion()
     a,b=st.columns([1.4,1],gap='large')
     with a:
@@ -328,6 +435,11 @@ def navigate():
     st.session_state.route=st.session_state.nav or 'Overview'
 if st.session_state.get('nav') != st.session_state.route:
     st.session_state.nav=st.session_state.route
-st.segmented_control('Navigasi',['Overview','Analisis gambar','Hasil eksperimen','Metodologi'],key='nav',on_change=navigate,label_visibility='collapsed')
+with st.container(key='site_header'):
+    brand_col, nav_col=st.columns([1,3],gap='small',vertical_alignment='center')
+    with brand_col:
+        html('<div class="rc-nav-brand"><span class="rc-nav-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/><circle cx="12" cy="12" r="4"/></svg></span><div><div class="rc-nav-word">ruang.citra</div><small>VISUAL RESEARCH / UMM</small></div></div>')
+    with nav_col:
+        st.segmented_control('Navigasi',['Overview','Analisis gambar','Hasil eksperimen','Metodologi'],key='nav',on_change=navigate,label_visibility='collapsed',width='stretch')
 {'Overview':overview,'Analisis gambar':analysis,'Hasil eksperimen':evaluation,'Metodologi':methodology}[st.session_state.route]()
 html('<div class="rc-rule"><span class="rc-meta">Ahmad Hamdan Hamidiy &amp; Asfa Ahmad<br>Final Project Pembelajaran Mesin / UMM</span><span class="rc-meta">RUANG.CITRA / 2026</span></div>')
