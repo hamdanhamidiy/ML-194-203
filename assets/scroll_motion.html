@@ -1,32 +1,67 @@
 <style>
-.rc-id-scene{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:490px;border:1px solid #dedfe5;border-radius:14px;overflow:clip;background:#fafafa;isolation:isolate}
-.rc-id-visual{position:relative;min-width:0;min-height:490px;overflow:clip;background:#dddfe5;isolation:isolate}
-.rc-id-field{position:absolute;left:50%;top:50%;width:152%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;transform:translate3d(calc(-50% - 45px),calc(-50% - 75px),0) rotate(-16deg) scale(1.08);transform-origin:center;will-change:transform}
-.rc-id-field figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:7px;background:#fff;color:#151820;padding:8px;box-shadow:0 2px 8px #18191d16;transition:scale .28s ease}
-.rc-id-field figure:nth-child(4n+2){background:#2447de;color:#fff}.rc-id-field figure:nth-child(4n+4){background:#202127;color:#fff}
-.rc-id-field figure:nth-child(3n){translate:0 12px}
-.rc-id-field figure:hover{scale:1.045}
+*{box-sizing:border-box}
+.rc-id-scene{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);min-height:510px;border:1px solid #dedfe5;border-radius:16px;overflow:clip;background:linear-gradient(180deg,#fbfbfc 0%,#f7f7f9 100%);isolation:isolate}
+.rc-id-visual{position:relative;min-width:0;min-height:510px;overflow:clip;background:#e1e4ea;isolation:isolate}
+.rc-id-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06) 0%, rgba(12,16,28,.08) 100%);pointer-events:none}
+.rc-id-field{position:absolute;left:50%;top:50%;width:156%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;transform:translate3d(calc(-50% - 42px),calc(-50% - 76px),0) rotate(-15deg) scale(1.08);transform-origin:center;will-change:transform}
+.rc-id-field figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px;background:#ffffff;color:#12151d;padding:8px;box-shadow:0 8px 24px rgba(16,22,33,.08);transition:transform .28s ease, box-shadow .28s ease;border-radius:2px}
+.rc-id-field figure:nth-child(4n+2){background:#2447de;color:#fff}.rc-id-field figure:nth-child(4n+4){background:#171a22;color:#fff}
+.rc-id-field figure:nth-child(3n){translate:0 14px}
+.rc-id-field figure:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(16,22,33,.12)}
 .rc-id-field img{width:100%;display:block;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#d9dce2}
-.rc-id-field figcaption{font:600 clamp(7px,1vw,11px)/1.2 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc-id-copy{min-width:0;padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:20px}
-.rc-id-copy .rc-id-eyebrow{font:10px/1.4 ui-monospace,monospace;letter-spacing:.07em;color:#626773}
-.rc-id-copy h1{font:500 clamp(38px,5.1vw,72px)/.97 Arial,Helvetica,sans-serif!important;letter-spacing:-.065em!important;margin:0!important;padding:0!important;color:#151820!important}
-.rc-id-copy h1 em{color:#2447de;font-style:normal}
-.rc-id-copy p{max-width:385px;font-size:15px;line-height:1.55;color:#565a64;margin:0!important;padding:0!important}
-.rc-id-copy .rc-id-note{font-size:12px;line-height:1.5;color:#626773;max-width:250px;padding-top:12px!important;border-top:1px solid #dedfe5;align-self:flex-end}
-.rc-id-progress{position:absolute;bottom:12px;left:12px;right:12px;height:2px;background:#ffffff70;z-index:2;pointer-events:none;overflow:clip}
+.rc-id-field figcaption{font:600 clamp(7px,1vw,11px)/1.25 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.rc-id-copy{min-width:0;padding:clamp(30px,4.2vw,58px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.rc-id-eyebrow{font:11px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#667085;margin:0}
+.rc-id-copy h1{font:500 clamp(40px,5.1vw,74px)/.92 Arial,Helvetica,sans-serif!important;letter-spacing:-.075em!important;margin:0!important;padding:0!important;color:#11141b!important;max-width:8.5ch}
+.rc-id-copy h1 em{color:#2447de;font-style:normal;display:block}
+.rc-id-lead{max-width:14ch;font:500 clamp(18px,2.05vw,30px)/1.12 Arial,Helvetica,sans-serif;color:#252a35;margin:0!important;letter-spacing:-.04em}
+.rc-id-desc{max-width:31ch;font-size:15px;line-height:1.62;color:#5c6270;margin:0!important}
+.rc-id-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:18px;align-items:start;padding-top:8px}
+.rc-id-card{background:#fff;border:1px solid #e4e6ed;border-radius:12px;padding:14px 15px;box-shadow:0 1px 1px rgba(20,22,30,.03)}
+.rc-id-card .label{font:10px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#667085;margin:0 0 8px}
+.rc-id-card p{margin:0;font-size:13px;line-height:1.55;color:#525866}
+.rc-id-spec{display:grid;gap:7px}
+.rc-id-spec div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eef0f4;padding-bottom:7px}
+.rc-id-spec div:last-child{border-bottom:0;padding-bottom:0}
+.rc-id-spec dt,.rc-id-spec dd{margin:0;font-size:12px;line-height:1.35}
+.rc-id-spec dt{color:#667085}.rc-id-spec dd{color:#151820;font-weight:600;text-align:right}
+.rc-id-progress{position:absolute;bottom:14px;left:14px;right:14px;height:2px;background:rgba(255,255,255,.6);z-index:2;pointer-events:none;overflow:clip}
 .rc-id-progress i{display:block;height:100%;background:#2447de;transform:scaleX(0);transform-origin:left}
 @supports(animation-timeline:scroll(nearest block)){
- .rc-id-field{animation:rcIdTravel linear both;animation-timeline:scroll(nearest block);animation-range:0px 460px}
- .rc-id-progress i{animation:rcIdProgress linear both;animation-timeline:scroll(nearest block);animation-range:0px 460px}
- @keyframes rcIdTravel{from{transform:translate3d(calc(-50% - 45px),calc(-50% - 75px),0) rotate(-16deg) scale(1.08)}to{transform:translate3d(calc(-50% + 65px),calc(-50% + 105px),0) rotate(-9deg) scale(1.13)}}
+ .rc-id-field{animation:rcIdTravel linear both;animation-timeline:scroll(nearest block);animation-range:0px 470px}
+ .rc-id-progress i{animation:rcIdProgress linear both;animation-timeline:scroll(nearest block);animation-range:0px 470px}
+ @keyframes rcIdTravel{from{transform:translate3d(calc(-50% - 42px),calc(-50% - 76px),0) rotate(-15deg) scale(1.08)}to{transform:translate3d(calc(-50% + 68px),calc(-50% + 112px),0) rotate(-8deg) scale(1.14)}}
  @keyframes rcIdProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
-@media(max-width:760px){.rc-id-scene{grid-template-columns:1fr;min-height:0}.rc-id-visual{min-height:300px}.rc-id-field{width:150%;gap:7px}.rc-id-field figure{padding:5px;gap:5px}.rc-id-copy{padding:22px 20px;gap:12px}.rc-id-copy h1{font-size:clamp(34px,7vw,48px)!important}.rc-id-copy p{font-size:13px}.rc-id-copy .rc-id-note{font-size:11px;max-width:none;align-self:flex-start}}
-@media(max-width:380px){.rc-id-visual{min-height:240px}.rc-id-field{width:164%}.rc-id-copy{padding:16px}.rc-id-copy h1{font-size:32px!important}}
-@media(prefers-reduced-motion:reduce){.rc-id-field,.rc-id-progress i{animation:none!important;will-change:auto}.rc-id-field figure{transition:none!important;scale:1!important}}
+@media(max-width:980px){.rc-id-scene{grid-template-columns:1fr}.rc-id-visual{min-height:300px}.rc-id-field{width:150%;gap:9px}.rc-id-copy{padding:24px 22px 26px}.rc-id-copy h1{max-width:none;font-size:clamp(38px,7vw,56px)!important}.rc-id-lead{max-width:none;font-size:20px}.rc-id-desc{max-width:none}.rc-id-grid{grid-template-columns:1fr 1fr;gap:12px}}
+@media(max-width:680px){.rc-id-scene{min-height:0}.rc-id-visual{min-height:250px}.rc-id-field{width:165%;gap:7px}.rc-id-field figure{padding:5px;gap:5px}.rc-id-eyebrow{font-size:9px}.rc-id-copy{padding:18px 16px 20px;gap:12px}.rc-id-copy h1{font-size:36px!important;line-height:.96!important}.rc-id-lead{font-size:18px}.rc-id-desc{font-size:13px;line-height:1.55}.rc-id-grid{grid-template-columns:1fr}.rc-id-card{padding:12px 13px}.rc-id-spec dt,.rc-id-spec dd{font-size:11px}}
+@media(max-width:390px){.rc-id-visual{min-height:220px}.rc-id-copy h1{font-size:32px!important}.rc-id-lead{font-size:16px}.rc-id-field{width:176%}}
+@media(prefers-reduced-motion:reduce){.rc-id-field,.rc-id-progress i{animation:none!important;will-change:auto}.rc-id-field figure{transition:none!important;transform:none!important}}
 </style>
 <section class="rc-id-scene" aria-label="Arsip visual CIFAKE">
-<div class="rc-id-visual"><div class="rc-id-field">__CARDS__</div><div class="rc-id-progress" aria-hidden="true"><i></i></div></div>
-<div class="rc-id-copy"><div class="rc-id-eyebrow">RUANG CITRA / ARSIP VISUAL</div><h1>Piksel serupa.<br><em>Asal berbeda.</em></h1><p>Penelitian ini membandingkan representasi visual ResNet-18 dan CLIP untuk membedakan gambar asli dan gambar sintetis buatan AI.</p><p class="rc-id-note">CIFAKE · 32 × 32 piksel. Visual menampilkan sampel data, bukan hasil prediksi model.</p></div>
+  <div class="rc-id-visual">
+    <div class="rc-id-field">__CARDS__</div>
+    <div class="rc-id-progress" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="rc-id-copy">
+    <p class="rc-id-eyebrow">Ruang Citra / Arsip Visual</p>
+    <h1>Piksel serupa.<em>Asal berbeda.</em></h1>
+    <p class="rc-id-lead">Perbandingan representasi visual ResNet-18 dan CLIP untuk klasifikasi gambar asli dan gambar sintetis buatan AI.</p>
+    <p class="rc-id-desc">Bagian pembuka ini menampilkan sampel CIFAKE beresolusi 32 × 32 piksel untuk menjelaskan konteks penelitian, yaitu membedakan citra asli dan citra sintetis menggunakan ekstraktor fitur modern dan pengklasifikasi linear.</p>
+    <div class="rc-id-grid">
+      <div class="rc-id-card">
+        <p class="label">Fokus penelitian</p>
+        <p>Menganalisis perbedaan representasi visual antara model ResNet-18 dan CLIP pada tugas klasifikasi citra asli versus citra sintetis.</p>
+      </div>
+      <div class="rc-id-card">
+        <p class="label">Ringkasan data</p>
+        <dl class="rc-id-spec">
+          <div><dt>Dataset</dt><dd>CIFAKE</dd></div>
+          <div><dt>Resolusi</dt><dd>32 × 32 piksel</dd></div>
+          <div><dt>Kelas</dt><dd>Asli / Sintetis</dd></div>
+          <div><dt>Visual</dt><dd>Sampel data</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
 </section>
