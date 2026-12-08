@@ -188,61 +188,62 @@ p, li, span, label, button {
   color: #FFFFFF;
 }
 
-/* Global Studio Custom Cursor (Studio Plato x Premotio) */
+/* Global Studio Custom Cursor (Studio Plato x Premotio — Zero-Bug Centered Architecture) */
 #rc-cursor-dot,
 #rc-cursor-ring {
   position: fixed;
   top: 0;
   left: 0;
-  pointer-events: none;
+  pointer-events: none !important;
   z-index: 99999;
   opacity: 0;
-  will-change: transform, width, height, opacity;
+  will-change: transform, opacity;
+  transition: opacity 0.18s ease;
 }
 
-#rc-cursor-dot {
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
-  margin-top: -3.5px;
+#rc-cursor-dot .rc-dot-inner {
+  display: block;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--obsidian);
-  transition: opacity 0.18s ease, transform 0.12s var(--ease-studio);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.2s var(--ease-expo), background 0.2s ease, opacity 0.18s ease;
 }
 
-#rc-cursor-ring {
-  width: 34px;
-  height: 34px;
-  margin-left: -17px;
-  margin-top: -17px;
-  border-radius: 999px;
-  border: 1px solid rgba(20, 21, 25, 0.28);
-  background: rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
+#rc-cursor-ring .rc-ring-inner {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid rgba(20, 21, 25, 0.26);
+  background: rgba(255, 255, 255, 0.12);
+  transform: translate(-50%, -50%) scale(1);
   transition:
-    opacity 0.2s ease,
-    width 0.28s var(--ease-expo),
-    height 0.28s var(--ease-expo),
-    margin 0.28s var(--ease-expo),
-    background 0.22s var(--ease-studio),
-    border-color 0.22s var(--ease-studio);
+    transform 0.24s var(--ease-expo),
+    width 0.26s var(--ease-expo),
+    height 0.26s var(--ease-expo),
+    padding 0.26s var(--ease-expo),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 #rc-cursor-ring .rc-cursor-text {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #FFFFFF;
   white-space: nowrap;
+  max-width: 0;
+  overflow: hidden;
   opacity: 0;
-  transform: scale(0.86);
-  transition: opacity 0.18s ease, transform 0.22s var(--ease-expo);
+  transition: opacity 0.16s ease, max-width 0.24s var(--ease-expo);
 }
 
 body.rc-cursor-on #rc-cursor-dot,
@@ -250,34 +251,53 @@ body.rc-cursor-on #rc-cursor-ring {
   opacity: 1;
 }
 
-body.rc-cursor-pill #rc-cursor-dot {
-  opacity: 0;
+/* Interactive UI controls (buttons, nav, radios): sleek translucent cobalt halo, NEVER blocks text! */
+body.rc-cursor-hover #rc-cursor-dot .rc-dot-inner {
+  background: var(--cobalt);
+  transform: translate(-50%, -50%) scale(1.25);
 }
 
-body.rc-cursor-pill #rc-cursor-ring {
+body.rc-cursor-hover #rc-cursor-ring .rc-ring-inner {
+  width: 40px;
+  height: 40px;
+  border-color: rgba(36, 71, 222, 0.55);
+  background: rgba(36, 71, 222, 0.08);
+}
+
+/* Rich visual media surfaces only: centered frosted obsidian/cobalt badge */
+body.rc-cursor-pill #rc-cursor-dot .rc-dot-inner {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+}
+
+body.rc-cursor-pill #rc-cursor-ring .rc-ring-inner {
   width: auto;
-  min-width: 76px;
-  height: 30px;
-  padding: 0 13px;
-  margin-left: -38px;
-  margin-top: -15px;
-  background: rgba(20, 21, 25, 0.92);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 10px 26px rgba(20, 21, 25, 0.24);
+  height: 28px;
+  padding: 0 12px;
+  background: rgba(20, 21, 25, 0.88);
+  border-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(20, 21, 25, 0.22);
 }
 
 body.rc-cursor-pill #rc-cursor-ring .rc-cursor-text {
+  max-width: 140px;
   opacity: 1;
-  transform: scale(1);
 }
 
-body.rc-cursor-accent #rc-cursor-ring {
-  background: rgba(36, 71, 222, 0.94);
-  border-color: rgba(255, 255, 255, 0.22);
+body.rc-cursor-accent #rc-cursor-ring .rc-ring-inner {
+  background: rgba(36, 71, 222, 0.92);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
-body.rc-cursor-down #rc-cursor-ring {
-  transform: scale(0.88);
+/* Click press spring feedback (applied on inner element so translate3d never breaks!) */
+body.rc-cursor-down #rc-cursor-ring .rc-ring-inner {
+  transform: translate(-50%, -50%) scale(0.84);
+}
+
+body.rc-cursor-down #rc-cursor-dot .rc-dot-inner {
+  transform: translate(-50%, -50%) scale(0.75);
 }
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {

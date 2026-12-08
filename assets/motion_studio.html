@@ -610,54 +610,106 @@ html, body {
   color: rgba(245, 245, 247, 0.78);
 }
 
-/* Internal Synchronized Smooth-Lerp Cursor */
+/* Internal Synchronized Smooth-Lerp Cursor (Zero-Bug Centered Architecture) */
 .icursor-dot,
 .icursor-ring {
   position: fixed;
   top: 0;
   left: 0;
-  pointer-events: none;
+  pointer-events: none !important;
   z-index: 9999;
   opacity: 0;
-  will-change: transform;
+  will-change: transform, opacity;
+  transition: opacity 0.16s ease;
 }
 
-.icursor-dot {
+.icursor-dot .ic-dot-inner {
+  display: block;
   width: 6px;
   height: 6px;
-  margin-left: -3px;
-  margin-top: -3px;
   border-radius: 50%;
   background: #FFFFFF;
-  transition: opacity 0.18s ease;
+  box-shadow: 0 0 0 1px rgba(20, 21, 25, 0.35);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.18s var(--ease-expo), opacity 0.16s ease, background 0.18s ease;
 }
 
-.icursor-ring {
-  min-width: 72px;
-  height: 28px;
-  padding: 0 12px;
-  margin-left: -36px;
-  margin-top: -14px;
-  border-radius: 999px;
-  background: rgba(20, 21, 25, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(10px);
-  display: flex;
+.icursor-ring .ic-ring-inner {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(20, 21, 25, 0.16);
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    transform 0.22s var(--ease-expo),
+    width 0.24s var(--ease-expo),
+    height 0.24s var(--ease-expo),
+    padding 0.24s var(--ease-expo),
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.icursor-ring .ic-text {
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #FFFFFF;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-  transition: opacity 0.18s ease, background 0.2s ease;
+  white-space: nowrap;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.14s ease, max-width 0.22s var(--ease-expo);
 }
 
-.icursor-ring.cobalt { background: rgba(36, 71, 222, 0.92); }
-body.ic-on .icursor-ring { opacity: 1; }
-body.ic-dot .icursor-dot { opacity: 1; }
+body.ic-visible .icursor-dot,
+body.ic-visible .icursor-ring { opacity: 1; }
+
+body.ic-hover .icursor-dot .ic-dot-inner {
+  background: var(--cobalt-glow);
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+body.ic-hover .icursor-ring .ic-ring-inner {
+  width: 38px;
+  height: 38px;
+  border-color: rgba(88, 120, 255, 0.75);
+  background: rgba(36, 71, 222, 0.14);
+}
+
+body.ic-pill .icursor-dot .ic-dot-inner {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+}
+
+body.ic-pill .icursor-ring .ic-ring-inner {
+  width: auto;
+  height: 28px;
+  padding: 0 12px;
+  background: rgba(16, 18, 24, 0.9);
+  border-color: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+body.ic-pill .icursor-ring .ic-text {
+  max-width: 150px;
+  opacity: 1;
+}
+
+body.ic-cobalt .icursor-ring .ic-ring-inner {
+  background: rgba(36, 71, 222, 0.92);
+}
+
+body.ic-down .icursor-ring .ic-ring-inner {
+  transform: translate(-50%, -50%) scale(0.84);
+}
 
 @media (max-width: 680px) {
   .viewport { height: 420px; }
@@ -774,8 +826,8 @@ body.ic-dot .icursor-dot { opacity: 1; }
   </div>
 </div>
 
-<div class="icursor-dot" id="icDot" aria-hidden="true"></div>
-<div class="icursor-ring" id="icRing" aria-hidden="true">INSPECT</div>
+<div class="icursor-dot" id="icDot" aria-hidden="true"><span class="ic-dot-inner"></span></div>
+<div class="icursor-ring" id="icRing" aria-hidden="true"><span class="ic-ring-inner"><span class="ic-text" id="icText"></span></span></div>
 
 <script>
 const PAIRS = __PAIRS__;
@@ -1111,27 +1163,47 @@ marqueeStage.addEventListener('pointerleave', () => { mqHover = false; });
 // -----------------------------------------
 const icDot = document.getElementById('icDot');
 const icRing = document.getElementById('icRing');
-let cx = -100, cy = -100, rx = -100, ry = -100;
+const icText = document.getElementById('icText');
+let cx = -200, cy = -200, rx = -200, ry = -200, icActive = false;
+
+function hideInternalCursor() {
+  icActive = false;
+  document.body.classList.remove('ic-visible', 'ic-hover', 'ic-pill', 'ic-cobalt', 'ic-down');
+}
 
 if (!isCoarse.matches && !reduceMotion.matches) {
   document.addEventListener('pointermove', e => {
     cx = e.clientX;
     cy = e.clientY;
-    if (rx < -50) { rx = cx; ry = cy; }
+    if (rx < -100) { rx = cx; ry = cy; }
+    icActive = true;
     icDot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    const hit = e.target.closest('[data-ic]');
-    const onBtn = e.target.closest('button') && !e.target.closest('[data-ic]');
-    if (hit && !onBtn) {
-      icRing.textContent = hit.dataset.ic;
-      icRing.classList.toggle('cobalt', hit.dataset.ic === 'NEXT PAIR →' || hit.dataset.ic === 'INSPECT' || hit.dataset.ic === 'DETAIL');
-      document.body.classList.add('ic-on');
-      document.body.classList.remove('ic-dot');
-    } else {
-      document.body.classList.remove('ic-on');
-      document.body.classList.add('ic-dot');
+    document.body.classList.add('ic-visible');
+
+    // Never cover buttons / tabs / chapter pills with an opaque pill
+    if (e.target.closest('button') || e.target.closest('.studio-bar')) {
+      document.body.classList.add('ic-hover');
+      document.body.classList.remove('ic-pill', 'ic-cobalt');
+      return;
     }
-  });
-  document.addEventListener('pointerleave', () => document.body.classList.remove('ic-on', 'ic-dot'));
+
+    const hit = e.target.closest('[data-ic]');
+    if (hit) {
+      icText.textContent = hit.dataset.ic;
+      document.body.classList.remove('ic-hover');
+      document.body.classList.add('ic-pill');
+      document.body.classList.toggle('ic-cobalt', hit.dataset.ic === 'NEXT PAIR →' || hit.dataset.ic === 'INSPECT' || hit.dataset.ic === 'DETAIL');
+    } else {
+      document.body.classList.remove('ic-hover', 'ic-pill', 'ic-cobalt');
+    }
+  }, { passive: true });
+
+  document.addEventListener('pointerdown', () => {
+    if (icActive) document.body.classList.add('ic-down');
+  }, { passive: true });
+  window.addEventListener('pointerup', () => document.body.classList.remove('ic-down'), { passive: true });
+  document.addEventListener('mouseleave', hideInternalCursor);
+  window.addEventListener('blur', hideInternalCursor);
 }
 
 // -----------------------------------------
@@ -1143,9 +1215,11 @@ function tick(t) {
   const dt = Math.min(t - lastT, 80);
   lastT = t;
 
-  rx += (cx - rx) * 0.24;
-  ry += (cy - ry) * 0.24;
-  icRing.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+  if (icActive) {
+    rx += (cx - rx) * 0.22;
+    ry += (cy - ry) * 0.22;
+    icRing.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+  }
 
   if (activeMode === 'video') {
     tiltX += (tiltTx - tiltX) * 0.1;

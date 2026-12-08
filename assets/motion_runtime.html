@@ -12,25 +12,41 @@
     const reduceMotion = P.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarse = P.matchMedia('(pointer: coarse)').matches;
 
-    // Cleanly remove any old class that could ever hide elements
     D.documentElement.classList.remove('rc-js-ready');
     D.documentElement.setAttribute('data-scroll-engine', 'js');
 
-    if (!P.__rcStudioV3) {
-      P.__rcStudioV3 = {
-        mx: -200,
-        my: -200,
-        rx: -200,
-        ry: -200,
-        scrollTarget: 0,
-        scrollSmooth: 0,
-        heroTarget: 0,
-        heroSmooth: 0,
-        activeScroller: null,
-        running: false
-      };
+    // Cleanly tear down any previous runtime version (prevents zombie loops / stale cursor nodes)
+    if (P.__rcV4Cleanup) {
+      try { P.__rcV4Cleanup(); } catch (_) {}
     }
-    const S = P.__rcStudioV3;
+    if (P.__rcStudio) P.__rcStudio.running = false;
+    if (P.__rcStudioV2) P.__rcStudioV2.running = false;
+    if (P.__rcStudioV3) P.__rcStudioV3.running = false;
+
+    const ac = typeof P.AbortController === 'function' ? new P.AbortController() : null;
+    const sigOpt = ac ? { signal: ac.signal, passive: true } : { passive: true };
+    const sigCap = ac ? { signal: ac.signal, capture: true, passive: true } : { capture: true, passive: true };
+
+    const S = {
+      mx: -300,
+      my: -300,
+      rx: -300,
+      ry: -300,
+      visible: false,
+      scrollTarget: 0,
+      scrollSmooth: 0,
+      heroTarget: 0,
+      heroSmooth: 0,
+      activeScroller: null,
+      alive: true,
+      rafId: 0
+    };
+
+    // Preserve last mouse position across Streamlit reruns so cursor doesn't jump to (-300, -300)
+    if (P.__rcLastPos && Number.isFinite(P.__rcLastPos.x)) {
+      S.mx = S.rx = P.__rcLastPos.x;
+      S.my = S.ry = P.__rcLastPos.y;
+    }
 
     // 1. Top Scroll Progress Hairline
     if (!D.getElementById('rc-scroll-bar')) {
@@ -48,102 +64,149 @@
       topBtn.type = 'button';
       topBtn.textContent = '↑ TOP';
       topBtn.setAttribute('aria-label', 'Kembali ke atas');
-      topBtn.addEventListener('click', function () {
-        const sc = findScroller();
-        if (sc && sc.scrollTo) {
-          sc.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          P.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
       D.body.appendChild(topBtn);
     }
+    topBtn.onclick = function () {
+      const sc = findScroller();
+      if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });
+      else P.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-    // 3. Global Smooth-Lerp Custom Cursor
+    // 3. Rebuild clean centered custom cursor nodes (removes any broken v1-v3 DOM)
+    const oldDot = D.getElementById('rc-cursor-dot');
+    const oldRing = D.getElementById('rc-cursor-ring');
+    if (oldDot) oldDot.remove();
+    if (oldRing) oldRing.remove();
+
+    D.body.classList.remove(
+      'rc-cursor-on',
+      'rc-cursor-hover',
+      'rc-cursor-pill',
+      'rc-cursor-accent',
+      'rc-cursor-down'
+    );
+
+    let dot = null;
+    let ring = null;
+    let ringText = null;
+
     if (!reduceMotion && !isCoarse) {
-      if (!D.getElementById('rc-cursor-dot')) {
-        const dot = D.createElement('div');
-        dot.id = 'rc-cursor-dot';
-        dot.setAttribute('aria-hidden', 'true');
-        D.body.appendChild(dot);
-      }
-      if (!D.getElementById('rc-cursor-ring')) {
-        const ring = D.createElement('div');
-        ring.id = 'rc-cursor-ring';
-        ring.setAttribute('aria-hidden', 'true');
-        ring.innerHTML = '<span class="rc-cursor-text"></span>';
-        D.body.appendChild(ring);
-      }
+      dot = D.createElement('div');
+      dot.id = 'rc-cursor-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.innerHTML = '<span class="rc-dot-inner"></span>';
+      D.body.appendChild(dot);
+
+      ring = D.createElement('div');
+      ring.id = 'rc-cursor-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      ring.innerHTML = '<span class="rc-ring-inner"><span class="rc-cursor-text"></span></span>';
+      D.body.appendChild(ring);
+      ringText = ring.querySelector('.rc-cursor-text');
     }
 
-    const dot = D.getElementById('rc-cursor-dot');
-    const ring = D.getElementById('rc-cursor-ring');
-    const ringText = ring ? ring.querySelector('.rc-cursor-text') : null;
-
-    function resolveCursorMeta(target) {
-      if (!target || !target.closest) return null;
-      if (target.closest('iframe') || target.closest('input[type="file"]')) {
-        return { hide: true };
-      }
-      const explicit = target.closest('[data-cursor]');
-      if (explicit) {
-        return {
-          label: explicit.getAttribute('data-cursor') || '',
-          accent: explicit.hasAttribute('data-cursor-accent')
-        };
-      }
-      if (target.closest('[data-testid="stBaseButton-primary"]')) {
-        return { label: 'JALANKAN ↗', accent: true };
-      }
-      if (target.closest('.rc-spec-card') || target.closest('.st-key-studio_library button')) {
-        return { label: 'PILIH', accent: true };
-      }
-      if (target.closest('.rc-stat')) return { label: 'METRIK', accent: false };
-      if (target.closest('.rc-step')) return { label: 'TAHAP', accent: false };
-      if (target.closest('.rc-gallery figure') || target.closest('.rc-viewer')) return { label: 'PRATINJAU', accent: false };
-      if (target.closest('.rc-cell')) return { label: 'MATRIKS', accent: false };
-      if (target.closest('.st-key-editorial_nav button')) return { label: 'NAV', accent: false };
-      if (target.closest('#rc-top-btn')) return { label: 'TOP ↑', accent: true };
-      return { label: '', accent: false };
+    function hideCursor() {
+      S.visible = false;
+      D.body.classList.remove(
+        'rc-cursor-on',
+        'rc-cursor-hover',
+        'rc-cursor-pill',
+        'rc-cursor-accent',
+        'rc-cursor-down'
+      );
     }
 
-    if (!S.listenersAttached) {
-      S.listenersAttached = true;
-
-      // Capture scroll events across every Streamlit container
-      D.addEventListener('scroll', function (e) {
-        const t = e.target;
-        if (t && t !== D && t.scrollHeight > t.clientHeight + 20) {
-          S.activeScroller = t;
-        }
-      }, { capture: true, passive: true });
-
-      if (!reduceMotion && !isCoarse) {
-        D.addEventListener('pointermove', function (e) {
-          S.mx = e.clientX;
-          S.my = e.clientY;
-          if (S.rx < -100) { S.rx = e.clientX; S.ry = e.clientY; }
-          const meta = resolveCursorMeta(e.target);
-          if (meta && meta.hide) {
-            D.body.classList.remove('rc-cursor-on', 'rc-cursor-pill', 'rc-cursor-accent');
-            return;
-          }
-          D.body.classList.add('rc-cursor-on');
-          if (meta && meta.label) {
-            if (ringText) ringText.textContent = meta.label;
-            D.body.classList.add('rc-cursor-pill');
-            D.body.classList.toggle('rc-cursor-accent', Boolean(meta.accent));
-          } else {
-            D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
-          }
-        }, { passive: true });
-
-        D.addEventListener('pointerdown', function () { D.body.classList.add('rc-cursor-down'); }, { passive: true });
-        D.addEventListener('pointerup', function () { D.body.classList.remove('rc-cursor-down'); }, { passive: true });
-        D.addEventListener('pointerleave', function () {
-          D.body.classList.remove('rc-cursor-on', 'rc-cursor-pill', 'rc-cursor-accent', 'rc-cursor-down');
-        });
+    function applyTargetState(target) {
+      if (!target || !target.closest) {
+        hideCursor();
+        return;
       }
+      // Hide gracefully on iframes (iframe has its own cursor) and native form inputs
+      if (
+        target.closest('iframe') ||
+        target.closest('input[type="file"]') ||
+        target.closest('textarea') ||
+        target.closest('[data-testid="stDataFrame"]')
+      ) {
+        hideCursor();
+        return;
+      }
+
+      S.visible = true;
+      D.body.classList.add('rc-cursor-on');
+
+      // 1) Interactive UI controls -> clean translucent cobalt halo (NEVER covers button/nav text!)
+      if (
+        target.closest('button') ||
+        target.closest('a') ||
+        target.closest('[role="radio"]') ||
+        target.closest('[role="tab"]') ||
+        target.closest('.st-key-editorial_nav') ||
+        target.closest('.st-key-source label') ||
+        target.closest('.st-key-eval_metric label') ||
+        target.closest('.rc-spec-card') ||
+        target.closest('#rc-top-btn')
+      ) {
+        D.body.classList.add('rc-cursor-hover');
+        D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
+        return;
+      }
+
+      // 2) Rich visual media surfaces ONLY -> centered frosted pill label
+      if (target.closest('.rc-hero-visual')) {
+        if (ringText) ringText.textContent = 'SCROLL';
+        D.body.classList.remove('rc-cursor-hover', 'rc-cursor-accent');
+        D.body.classList.add('rc-cursor-pill');
+        return;
+      }
+      if (target.closest('.rc-viewer') || target.closest('.rc-gallery figure')) {
+        if (ringText) ringText.textContent = 'PRATINJAU';
+        D.body.classList.remove('rc-cursor-hover');
+        D.body.classList.add('rc-cursor-pill', 'rc-cursor-accent');
+        return;
+      }
+
+      // 3) Subtle ring feedback on cards/stats/steps without covering text
+      if (target.closest('.rc-stat') || target.closest('.rc-step') || target.closest('.rc-cell')) {
+        D.body.classList.add('rc-cursor-hover');
+        D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
+        return;
+      }
+
+      // 4) Default quiet hairline ring + dot
+      D.body.classList.remove('rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent');
+    }
+
+    // Scroll capture across any Streamlit scroll container
+    D.addEventListener('scroll', function (e) {
+      const t = e.target;
+      if (t && t !== D && t.scrollHeight > t.clientHeight + 20) {
+        S.activeScroller = t;
+      }
+    }, sigCap);
+
+    if (!reduceMotion && !isCoarse) {
+      D.addEventListener('pointermove', function (e) {
+        S.mx = e.clientX;
+        S.my = e.clientY;
+        P.__rcLastPos = { x: S.mx, y: S.my };
+        if (S.rx < -100) { S.rx = S.mx; S.ry = S.my; }
+        applyTargetState(e.target);
+      }, sigOpt);
+
+      D.addEventListener('pointerdown', function () {
+        if (S.visible) D.body.classList.add('rc-cursor-down');
+      }, sigOpt);
+
+      P.addEventListener('pointerup', function () {
+        D.body.classList.remove('rc-cursor-down');
+      }, sigOpt);
+
+      P.addEventListener('blur', hideCursor, sigOpt);
+      D.addEventListener('mouseleave', hideCursor, sigOpt);
+      D.addEventListener('visibilitychange', function () {
+        if (D.hidden) hideCursor();
+      }, sigOpt);
     }
 
     function findScroller() {
@@ -154,7 +217,6 @@
         D.querySelector('section.main'),
         D.scrollingElement || D.documentElement
       ].filter(Boolean);
-
       for (const el of candidates) {
         if (el.scrollHeight - el.clientHeight > 20) return el;
       }
@@ -171,67 +233,81 @@
       return { top: top, max: max, ratio: Math.max(0, Math.min(1, top / max)) };
     }
 
-    if (!S.running) {
-      S.running = true;
-      let lastBroadcast = -1;
+    let lastBroadcast = -1;
+    let lastHoverSync = 0;
 
-      function frame() {
-        if (dot && ring) {
-          dot.style.transform = `translate3d(${S.mx}px, ${S.my}px, 0)`;
-          S.rx += (S.mx - S.rx) * 0.24;
-          S.ry += (S.my - S.ry) * 0.24;
-          ring.style.transform = `translate3d(${S.rx.toFixed(2)}px, ${S.ry.toFixed(2)}px, 0)`;
+    function frame(now) {
+      if (!S.alive) return;
+
+      // Smooth 60fps cursor interpolation
+      if (dot && ring && S.visible) {
+        dot.style.transform = `translate3d(${S.mx.toFixed(1)}px, ${S.my.toFixed(1)}px, 0)`;
+        S.rx += (S.mx - S.rx) * 0.22;
+        S.ry += (S.my - S.ry) * 0.22;
+        ring.style.transform = `translate3d(${S.rx.toFixed(1)}px, ${S.ry.toFixed(1)}px, 0)`;
+
+        // Periodically resync element under stationary cursor (prevents stuck pills after Streamlit reruns/scroll)
+        if (now - lastHoverSync > 140) {
+          lastHoverSync = now;
+          const under = D.elementFromPoint(S.mx, S.my);
+          if (under) applyTargetState(under);
         }
-
-        const m = getScrollMetrics();
-        S.scrollTarget = m.ratio;
-        S.scrollSmooth += (S.scrollTarget - S.scrollSmooth) * 0.16;
-        D.documentElement.style.setProperty('--rc-scroll', S.scrollSmooth.toFixed(4));
-
-        if (topBtn) {
-          topBtn.classList.toggle('show', m.top > 320);
-        }
-
-        // Hero kinetic 3-column scroll motion
-        const hero = D.querySelector('[data-scroll-scene="hero"]');
-        if (hero) {
-          const rect = hero.getBoundingClientRect();
-          const vh = P.innerHeight || 800;
-          const rawP = Math.max(0, Math.min(1, (vh * 0.18 - rect.top) / Math.max(240, rect.height * 0.85)));
-          const fallbackP = Math.max(0, Math.min(1, m.top / 560));
-          S.heroTarget = Math.max(rawP, fallbackP);
-          S.heroSmooth += (S.heroTarget - S.heroSmooth) * 0.14;
-          hero.style.setProperty('--rc-hero-p', S.heroSmooth.toFixed(4));
-          const pctEl = hero.querySelector('[data-hero-pct]');
-          if (pctEl) {
-            pctEl.textContent = 'SCROLL · ' + String(Math.round(S.heroSmooth * 100)).padStart(2, '0') + '%';
-          }
-        }
-
-        // Broadcast scroll progress to Motion Cinema iframe
-        if (Math.abs(S.scrollSmooth - lastBroadcast) > 0.0004) {
-          lastBroadcast = S.scrollSmooth;
-          const vh = P.innerHeight || 800;
-          D.querySelectorAll('iframe').forEach(function (ifr) {
-            try {
-              const r = ifr.getBoundingClientRect();
-              if (r.height < 120) return;
-              const sp = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height * 0.55)));
-              if (ifr.contentWindow) {
-                ifr.contentWindow.postMessage({
-                  type: 'rc-scroll',
-                  pageProgress: S.scrollSmooth,
-                  sectionProgress: sp
-                }, '*');
-              }
-            } catch (_) {}
-          });
-        }
-
-        P.requestAnimationFrame(frame);
       }
-      P.requestAnimationFrame(frame);
+
+      // Scroll metrics + smooth damping
+      const m = getScrollMetrics();
+      S.scrollTarget = m.ratio;
+      S.scrollSmooth += (S.scrollTarget - S.scrollSmooth) * 0.16;
+      D.documentElement.style.setProperty('--rc-scroll', S.scrollSmooth.toFixed(4));
+
+      if (topBtn) topBtn.classList.toggle('show', m.top > 320);
+
+      // Hero 3-column counter-scroll progress
+      const hero = D.querySelector('[data-scroll-scene="hero"]');
+      if (hero) {
+        const rect = hero.getBoundingClientRect();
+        const vh = P.innerHeight || 800;
+        const rawP = Math.max(0, Math.min(1, (vh * 0.18 - rect.top) / Math.max(240, rect.height * 0.85)));
+        const fallbackP = Math.max(0, Math.min(1, m.top / 560));
+        S.heroTarget = Math.max(rawP, fallbackP);
+        S.heroSmooth += (S.heroTarget - S.heroSmooth) * 0.14;
+        hero.style.setProperty('--rc-hero-p', S.heroSmooth.toFixed(4));
+        const pctEl = hero.querySelector('[data-hero-pct]');
+        if (pctEl) {
+          pctEl.textContent = 'SCROLL · ' + String(Math.round(S.heroSmooth * 100)).padStart(2, '0') + '%';
+        }
+      }
+
+      // Broadcast scroll progress to Motion Cinema iframe
+      if (Math.abs(S.scrollSmooth - lastBroadcast) > 0.0004) {
+        lastBroadcast = S.scrollSmooth;
+        const vh = P.innerHeight || 800;
+        D.querySelectorAll('iframe').forEach(function (ifr) {
+          try {
+            const r = ifr.getBoundingClientRect();
+            if (r.height < 120) return;
+            const sp = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height * 0.55)));
+            if (ifr.contentWindow) {
+              ifr.contentWindow.postMessage({
+                type: 'rc-scroll',
+                pageProgress: S.scrollSmooth,
+                sectionProgress: sp
+              }, '*');
+            }
+          } catch (_) {}
+        });
+      }
+
+      S.rafId = P.requestAnimationFrame(frame);
     }
+
+    S.rafId = P.requestAnimationFrame(frame);
+
+    P.__rcV4Cleanup = function () {
+      S.alive = false;
+      if (S.rafId) P.cancelAnimationFrame(S.rafId);
+      if (ac) ac.abort();
+    };
   } catch (_) {}
 })();
 </script>
