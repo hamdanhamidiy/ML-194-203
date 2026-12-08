@@ -303,6 +303,19 @@ st.html('''<style>
 }
 @media(prefers-reduced-motion:reduce){.rc-motion-field,.rc-motion-progress i{animation:none!important;will-change:auto}.st-key-editorial_nav *{transition:none!important}}
 </style>''')
+st.html('''<style>
+/* Motion edition: a tighter page rhythm and quieter controls. */
+[data-testid="stMainBlockContainer"],.block-container{max-width:1320px!important;padding-inline:clamp(16px,3vw,44px)!important}
+.st-key-editorial_nav{padding:7px 10px 7px 16px!important;box-shadow:0 4px 16px #1518200b!important}
+.st-key-editorial_nav .rc-nav-brand{gap:8px}
+.st-key-editorial_nav .st-key-nav button{font-weight:500!important}
+.st-key-editorial_nav .st-key-nav button:hover{background:#e8e9ef!important}
+.rc-rule{margin:20px 0 10px}
+.rc-stat strong{font-variant-numeric:tabular-nums;letter-spacing:-.065em}
+.rc-stat{padding-top:15px}
+[data-testid="stIFrame"]{border:0;border-radius:0;max-width:100%}
+@media(max-width:540px){.st-key-editorial_nav{padding:9px 10px!important}}
+</style>''')
 required = [MODELS/'selected_model.json', MODELS/'clip_svm.joblib', SAMPLES/'index.json', SAMPLES/'features.npy', RESULTS, ROOT/'vision.py']
 missing = [str(x.relative_to(ROOT)) for x in required if not x.is_file()]
 if missing:
@@ -417,21 +430,24 @@ def pipeline():
     html('<div class="rc-pipeline rc-reveal">'+''.join(f'<div class="rc-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">{icon}</svg><span class="rc-label">{n}</span><b>{title}</b><p>{description}</p></div>' for (n,title,description),icon in zip(stages,icons))+'</div>')
 
 def scroll_motion_story():
-    # Editorial media cards reuse the actual dataset files; no generated replacement for specimens.
-    if not INDEX:
+    assets=ROOT/'assets'
+    scene=assets/'scroll_motion.html'
+    video=assets/'editorial_motion.mp4'
+    if not scene.is_file() or not video.is_file():
+        hero_motion()
         return
     cards=[]
-    order=[0,4,2,6,5,1,7,3,2,7,0,5,6,3,4,1]
-    for position,j in enumerate(order):
+    for j in [0,4,2,6,5,1,7,3,2,7,0,5,6,3,4,1]:
+        if not INDEX:
+            break
         item=INDEX[j % len(INDEX)]
         label=escape(item['label'])
-        cards.append(f'<figure class="rc-motion-tile"><figcaption><span>{j+1:02d}</span><span>CIFAKE</span></figcaption><img src="{uri(SAMPLES/item["file"],"image/jpeg")}" alt="CIFAKE {label}"><div class="rc-motion-type">{label}.</div></figure>')
-    markup='<section class="rc-motion-story"><div class="rc-motion-media"><div class="rc-motion-field">'+''.join(cards)+'</div><div class="rc-motion-overlay"><span>01 / SPECIMEN LIBRARY · SCROLL MOTION</span><span class="rc-motion-progress" aria-hidden="true"><i></i></span></div></div><div class="rc-motion-copy"><div class="rc-label">CIFAKE / VISUAL ARCHIVE</div><h2 class="rc-motion-heading">Same pixels.<br>Different<br>origins.</h2><p>Gambar asli dan sintetis hadir dalam format yang sama. Penelitian ini membandingkan bagaimana ResNet-18 dan CLIP merepresentasikan keduanya.</p><p class="rc-motion-secondary">32 × 32 piksel · dua kelas · empat skenario. Motion menggunakan gambar uji asli, bukan hasil generasi baru.</p><span class="rc-motion-link">SCROLL TO EXPLORE ↓</span></div></section>'
-    st.html(markup)
+        cards.append(f'<figure><img src="{uri(SAMPLES/item["file"],"image/jpeg")}" alt="CIFAKE {label}"><figcaption>CIFAKE / {label}</figcaption></figure>')
+    markup=scene.read_text(encoding='utf-8').replace('__CARDS__',''.join(cards)).replace('__VIDEO__',uri(video,'video/mp4'))
+    components.html(markup,height=570,scrolling=False)
 
 def overview():
-    html('<div class="rc-editorial-intro"><div><div class="rc-label">RUANG CITRA / VISUAL SOURCE STUDY</div><h1>Looks real.<br>But is it <em>real?</em></h1></div><p>Eksperimen klasifikasi gambar asli dan buatan AI. Dua representasi visual, empat skenario, satu benchmark CIFAKE.</p></div>')
-    hero_motion()
+    scroll_motion_story()
     a,b=st.columns([1.4,1],gap='large')
     with a:
         st.markdown('**A study of what images are made of.**  \nPerbandingan representasi visual ResNet-18 dan CLIP untuk klasifikasi citra asli dan buatan AI.')
@@ -444,8 +460,8 @@ def overview():
     with a:stat('Test accuracy',pct(chosen.test_accuracy),'Model terpilih · 4.000 gambar uji')
     with b:stat('Validation macro-F1',pct(chosen.val_macro_f1),'Dasar pemilihan model')
     with c:stat('Dataset subset','22.000','16.000 latih / 2.000 val / 4.000 uji')
-    section('02','A closer look')
-    scroll_motion_story()
+    section('02','A closer look — REAL / FAKE')
+    hero_motion()
     section('03','From pixels to prediction');pipeline()
     section('04','Research scope')
     st.markdown('**Mengapa CLIP?** Pada eksperimen ini, pergantian encoder dari ResNet-18 ke CLIP memberi selisih Macro-F1 sekitar 4,55–4,60 poin persentase. Bobot encoder dibekukan; hanya classifier linear yang dilatih.')
