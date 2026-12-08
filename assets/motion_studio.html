@@ -121,7 +121,7 @@ html, body {
 /* Main Stage Viewport */
 .viewport {
   position: relative;
-  height: 432px;
+  height: 458px;
   background: var(--obsidian);
   overflow: hidden;
   isolation: isolate;
@@ -151,7 +151,7 @@ html, body {
   height: 100%;
   display: grid;
   place-items: center;
-  padding: 18px 22px 62px;
+  padding: 16px 22px 66px;
   background:
     radial-gradient(600px circle at 50% 45%, rgba(36, 71, 222, 0.14), transparent 65%),
     linear-gradient(180deg, #121318 0%, #0D0E12 100%);
@@ -160,7 +160,8 @@ html, body {
 
 .video-frame {
   position: relative;
-  width: min(100%, 668px);
+  width: min(100%, 662px);
+  max-height: 368px;
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
@@ -1071,9 +1072,9 @@ function tick(t) {
   const dt = Math.min(t - lastT, 80);
   lastT = t;
 
-  // Smooth cursor ring lerp
-  rx += (cx - rx) * 0.16;
-  ry += (cy - ry) * 0.16;
+  // Smooth cursor ring lerp (matched with parent 0.24 inertia)
+  rx += (cx - rx) * 0.24;
+  ry += (cy - ry) * 0.24;
   icRing.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
 
   // Video tilt + scroll-scrub smooth interpolation

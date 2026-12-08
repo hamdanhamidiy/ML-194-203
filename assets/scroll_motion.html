@@ -294,17 +294,17 @@
 
 /* Native CSS Scroll-Timeline progressive fallback if JS scroll isn't attached */
 @supports (animation-timeline: scroll(nearest block)) {
-  html:not(.rc-js-ready) .rc-k-col.col-a {
+  html:not([data-scroll-engine="js"]) .rc-k-col.col-a {
     animation: rcColUp linear both;
     animation-timeline: scroll(nearest block);
     animation-range: 0px 520px;
   }
-  html:not(.rc-js-ready) .rc-k-col.col-b {
+  html:not([data-scroll-engine="js"]) .rc-k-col.col-b {
     animation: rcColDown linear both;
     animation-timeline: scroll(nearest block);
     animation-range: 0px 520px;
   }
-  html:not(.rc-js-ready) .rc-k-col.col-c {
+  html:not([data-scroll-engine="js"]) .rc-k-col.col-c {
     animation: rcColUp linear both;
     animation-timeline: scroll(nearest block);
     animation-range: 0px 520px;

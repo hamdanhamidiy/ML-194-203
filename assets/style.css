@@ -307,26 +307,39 @@ body.rc-cursor-down #rc-cursor-ring {
 }
 
 .rc-nav-mark {
-  display: grid;
-  place-items: center;
+  position: relative;
+  display: inline-block;
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
   border-radius: 9px;
   background: var(--obsidian);
-  color: #FFFFFF;
   transition: transform 0.35s var(--ease-expo), background 0.25s ease;
+}
+
+.rc-nav-mark::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.6px solid #FFFFFF;
+  border-radius: 3.5px;
+}
+
+.rc-nav-mark::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1.6px solid #FFFFFF;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .rc-nav-brand:hover .rc-nav-mark {
   transform: rotate(90deg);
   background: var(--cobalt);
-}
-
-.rc-nav-mark svg {
-  width: 17px;
-  height: 17px;
-  display: block;
 }
 
 .rc-nav-word {
@@ -736,75 +749,83 @@ body.rc-cursor-down #rc-cursor-ring {
 /* Specimen Picker Grid */
 .st-key-specimen_picker [role="radiogroup"] {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 8px !important;
-  width: 100%;
+  width: 100% !important;
 }
 
 .st-key-specimen_picker [role="radiogroup"] label {
-  min-width: 0;
+  min-width: 0 !important;
+  height: auto !important;
   margin: 0 !important;
   padding: 6px !important;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  position: relative;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  background: var(--surface) !important;
+  position: relative !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
   gap: 0 !important;
   cursor: pointer;
+  overflow: visible !important;
   transition: transform 0.26s var(--ease-expo), border-color 0.2s ease, box-shadow 0.26s ease, background 0.2s ease;
 }
 
 .st-key-specimen_picker [role="radiogroup"] label:hover {
   transform: translateY(-3px);
-  border-color: rgba(36, 71, 222, 0.4);
+  border-color: rgba(36, 71, 222, 0.45) !important;
   box-shadow: 0 8px 18px rgba(20, 21, 25, 0.08);
 }
 
 .st-key-specimen_picker [role="radiogroup"] label:has(input:checked) {
-  border: 2px solid var(--cobalt);
+  border: 2px solid var(--cobalt) !important;
   padding: 5px !important;
-  background: var(--cobalt-soft);
+  background: var(--cobalt-soft) !important;
   box-shadow: 0 0 0 3px rgba(36, 71, 222, 0.12);
 }
 
 .st-key-specimen_picker label > div:first-child {
   position: absolute !important;
-  top: 7px;
-  right: 7px;
-  z-index: 1;
-  transform: scale(0.7);
+  top: 7px !important;
+  right: 7px !important;
+  z-index: 2 !important;
+  transform: scale(0.72);
   transform-origin: top right;
 }
 
-.st-key-specimen_picker label [data-testid="stMarkdownContainer"] {
-  width: 100%;
-  min-width: 0;
+.st-key-specimen_picker label [data-testid="stMarkdownContainer"],
+.st-key-specimen_picker label > div:last-child {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
 }
 
-.st-key-specimen_picker label img {
+.st-key-specimen_picker label img,
+.st-key-specimen_picker label p img {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
   height: auto !important;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 6px;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  border-radius: 6px !important;
   image-rendering: pixelated;
-  margin-bottom: 6px;
+  margin: 0 0 6px 0 !important;
 }
 
 .st-key-specimen_picker label p {
   font-family: var(--font-mono) !important;
   font-size: 9.5px !important;
   font-weight: 600 !important;
-  line-height: 1.3 !important;
-  text-align: center;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
   margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Optical Preview Frame */
@@ -1217,16 +1238,64 @@ body.rc-cursor-down #rc-cursor-ring {
   justify-content: space-between;
 }
 
-/* Studio Plato Scroll-Reveal Choreography */
-html.rc-js-ready .rc-reveal {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.72s var(--ease-studio), transform 0.78s var(--ease-expo);
+/* Studio Plato Staggered Entrance Choreography (Guaranteed Always Visible — Never Stuck Invisible!) */
+@keyframes rcStudioArrive {
+  from {
+    opacity: 0.01;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-html.rc-js-ready .rc-reveal.rc-in {
-  opacity: 1;
-  transform: translateY(0);
+.rc-reveal {
+  animation: rcStudioArrive 0.65s var(--ease-expo) both;
+}
+
+/* Smooth CSS scroll-linked subtle elevation where supported (never drops opacity to 0!) */
+@supports (animation-timeline: view()) {
+  .rc-scroll-card {
+    animation: rcScrollGlide linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 65%;
+  }
+  @keyframes rcScrollGlide {
+    from {
+      opacity: 0.55;
+      transform: translateY(22px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Clean pill styling for horizontal source & metric radios */
+.st-key-source [role="radiogroup"],
+.st-key-eval_metric [role="radiogroup"] {
+  display: inline-flex !important;
+  gap: 6px !important;
+  background: rgba(20, 21, 25, 0.045);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 4px;
+}
+
+.st-key-source [role="radiogroup"] label,
+.st-key-eval_metric [role="radiogroup"] label {
+  padding: 6px 14px !important;
+  border-radius: var(--radius-pill) !important;
+  margin: 0 !important;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.st-key-source [role="radiogroup"] label:has(input:checked),
+.st-key-eval_metric [role="radiogroup"] label:has(input:checked) {
+  background: var(--surface) !important;
+  box-shadow: 0 2px 8px rgba(20, 21, 25, 0.08);
 }
 
 /* Studio Footer */
@@ -1324,7 +1393,8 @@ html.rc-js-ready .rc-reveal.rc-in {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  html.rc-js-ready .rc-reveal {
+  .rc-reveal,
+  .rc-scroll-card {
     opacity: 1 !important;
     transform: none !important;
   }

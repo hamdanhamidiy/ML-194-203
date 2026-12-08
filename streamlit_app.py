@@ -225,7 +225,7 @@ def motion_studio() -> None:
         .replace("__VIDEO__", video_uri)
         .replace("__POSTER__", poster_uri)
     )
-    components.html(markup, height=505, scrolling=False)
+    components.html(markup, height=530, scrolling=False)
 
 
 def gallery(indices) -> str:
@@ -241,12 +241,12 @@ def gallery(indices) -> str:
                 f"<figcaption><span>{i + 1:02d} / {label.upper()}</span><span>{escape(item['source'])}</span></figcaption>"
                 f"</figure>"
             )
-    return '<div class="rc-gallery rc-reveal">' + "".join(cards) + "</div>"
+    return '<div class="rc-gallery rc-reveal rc-scroll-card">' + "".join(cards) + "</div>"
 
 
 def stat(label: str, value: str, note: str) -> None:
     html(
-        f'<div class="rc-stat rc-reveal" data-cursor="METRIK">'
+        f'<div class="rc-stat rc-reveal rc-scroll-card" data-cursor="METRIK">'
         f'<div class="rc-label">{label}</div>'
         f"<strong>{value}</strong>"
         f"<small>{note}</small>"
@@ -287,7 +287,7 @@ def pipeline() -> None:
         f"</div>"
         for (n, title, desc), icon in zip(stages, icons)
     )
-    html(f'<div class="rc-pipeline rc-reveal">{cards}</div>')
+    html(f'<div class="rc-pipeline rc-reveal rc-scroll-card">{cards}</div>')
 
 
 def page_heading(number: str, title: str, description: str) -> None:
@@ -394,7 +394,7 @@ def idle_visual() -> None:
 
 def comparison_visual() -> None:
     html(
-        """<figure class="rc-research-graphic rc-reveal"><svg viewBox="0 0 680 214" role="img" aria-label="Dua ekstraktor fitur berbobot tetap, masing-masing dua pengklasifikasi linear, empat skenario">
+        """<figure class="rc-research-graphic rc-reveal rc-scroll-card"><svg viewBox="0 0 680 214" role="img" aria-label="Dua ekstraktor fitur berbobot tetap, masing-masing dua pengklasifikasi linear, empat skenario">
     <g fill="none" stroke="#B0B7CC" stroke-width="1.6" stroke-linecap="round"><path class="edge" d="M130 107h35V52h40M165 107v55h40M350 52h30v-22h50M380 52v24h50M350 162h30v-24h50M380 162v24h50"/></g>
     <g fill="#F5F5F7" stroke="#DCDFE8"><rect x="12" y="75" width="118" height="64" rx="9"/><rect x="205" y="21" width="145" height="62" rx="9"/><rect x="205" y="131" width="145" height="62" rx="9"/><rect x="430" y="8" width="170" height="43" rx="9"/><rect x="430" y="55" width="170" height="43" rx="9"/><rect x="430" y="116" width="170" height="43" rx="9"/></g>
     <rect x="430" y="163" width="170" height="43" rx="9" fill="#EEF1FF" stroke="#2447DE" stroke-width="1.5"/>
@@ -423,7 +423,7 @@ def overview() -> None:
 
     section("04", "Ruang lingkup penelitian", "Catatan Ilmiah")
     html(
-        '<div class="rc-editorial-note rc-reveal">'
+        '<div class="rc-editorial-note rc-reveal rc-scroll-card">'
         "<div>"
         '<div class="rc-label" style="margin-bottom:8px">TEMUAN UTAMA</div>'
         "<h3>Mengapa representasi visual CLIP unggul?</h3>"
@@ -584,6 +584,7 @@ def evaluation() -> None:
         "Metrik",
         ["Macro-F1 uji", "Macro-F1 validasi", "Akurasi uji"],
         horizontal=True,
+        key="eval_metric",
     )
     field = {
         "Macro-F1 uji": "test_macro_f1",
@@ -601,7 +602,7 @@ def evaluation() -> None:
             f'<div class="rc-track"><div class="rc-fill {"clip" if r.backbone == "clip" else ""}" style="width:{100 * v:.3f}%"></div></div>'
             f"</div>"
         )
-    html(f'<div class="rc-bars-card rc-reveal">{"".join(bars)}</div>')
+    html(f'<div class="rc-bars-card rc-reveal rc-scroll-card">{"".join(bars)}</div>')
     st.caption(
         "Skala 0–100%. CLIP + LR mendapat Macro-F1 uji tertinggi (94,07%); CLIP + SVM menang pada validasi (94,30%)."
     )
@@ -629,7 +630,7 @@ def evaluation() -> None:
             ("Aktual sintetis → Prediksi sintetis", chosen.tp, False),
         ]
         html(
-            '<div class="rc-matrix rc-reveal">'
+            '<div class="rc-matrix rc-reveal rc-scroll-card">'
             + "".join(
                 f'<div class="rc-cell {"err" if err else ""}"><strong>{int(v):,}</strong><span>{label}</span></div>'
                 for label, v, err in cells
@@ -638,7 +639,7 @@ def evaluation() -> None:
         )
     with b:
         html(
-            f'<div class="rc-editorial-note rc-reveal" style="grid-template-columns:1fr;height:100%">'
+            f'<div class="rc-editorial-note rc-reveal rc-scroll-card" style="grid-template-columns:1fr;height:100%">'
             f'<div><div class="rc-label" style="margin-bottom:10px">ANALISIS KESALAHAN</div>'
             f"<p><strong>{int(chosen.fp)} positif palsu</strong> — gambar asli yang diprediksi sebagai sintetis.</p>"
             f'<p style="margin-top:10px"><strong>{int(chosen.fn)} negatif palsu</strong> — gambar sintetis yang diprediksi sebagai asli.</p>'
@@ -687,7 +688,7 @@ def methodology() -> None:
 
     section("03", "Keterbatasan", "Ruang Evaluasi")
     html(
-        '<div class="rc-editorial-note rc-reveal" style="grid-template-columns:1fr">'
+        '<div class="rc-editorial-note rc-reveal rc-scroll-card" style="grid-template-columns:1fr">'
         "<div>"
         "<p>Evaluasi dilakukan pada satu kumpulan data (CIFAKE) dan satu benih acak (seed 42). Penelitian ini belum mencakup pengujian lintas generator gambar lain, audit duplikasi konten menyeluruh, kalibrasi probabilitas, maupun benchmark latensi lintas perangkat.</p>"
         "</div>"
@@ -718,11 +719,7 @@ with st.container(
 ):
     st.html(
         '<div class="rc-nav-brand">'
-        '<span class="rc-nav-mark">'
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'
-        '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3.2"/>'
-        "</svg>"
-        "</span>"
+        '<span class="rc-nav-mark" aria-hidden="true"></span>'
         '<span class="rc-nav-word">ruang.citra</span>'
         '<span class="rc-nav-sub">VISUAL RESEARCH · UMM</span>'
         "</div>",
