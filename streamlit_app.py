@@ -236,6 +236,73 @@ st.html('''<style>
 @media(max-width:375px){.st-key-editorial_nav .st-key-nav button{padding:6px 6px!important}.rc-pagehead h1{font-size:32px!important}}
 @media(prefers-reduced-motion:reduce){.st-key-editorial_nav .st-key-nav button,.st-key-editorial_nav .st-key-nav button::after{transition:none!important;animation:none!important}}
 </style>''')
+st.html('''<style>
+/* Floating editorial navigation, with native Streamlit controls. */
+.st-key-editorial_nav{background:rgba(250,250,252,.82)!important;border:1px solid rgba(145,148,159,.25)!important;border-radius:100px!important;padding:7px 10px 7px 17px!important;min-height:54px;box-shadow:0 5px 22px #191b2510;backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);position:relative;z-index:20}
+[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]:has(>.st-key-editorial_nav){position:sticky;top:3.75rem;z-index:30;overflow:visible!important}
+[data-testid="stVerticalBlock"]>.st-key-editorial_nav{position:sticky;top:3.75rem;z-index:30}
+.st-key-editorial_nav [data-testid="stHorizontalBlock"],.st-key-editorial_nav[data-testid="stHorizontalBlock"]{gap:5px 14px!important;align-items:center!important;justify-content:space-between!important}
+.st-key-editorial_nav .rc-nav-brand{min-height:30px;gap:7px}
+.st-key-editorial_nav .rc-nav-mark{width:26px;height:26px;flex-basis:26px;border-radius:6px}
+.st-key-editorial_nav .rc-nav-mark svg{width:18px;height:18px}
+.st-key-editorial_nav .rc-nav-word{font-size:19px!important;letter-spacing:-.065em}
+.st-key-editorial_nav .rc-nav-brand small{display:none}
+.st-key-editorial_nav .st-key-nav [role="group"]{gap:2px!important}
+.st-key-editorial_nav .st-key-nav button{padding:8px 11px!important;min-height:34px!important;border-radius:100px!important}
+.st-key-editorial_nav .st-key-nav button p,.st-key-editorial_nav .st-key-nav button span{font-size:13px!important}
+.st-key-editorial_nav .st-key-nav button[aria-pressed="true"],.st-key-editorial_nav .st-key-nav button[aria-selected="true"],.st-key-editorial_nav .st-key-nav button[data-testid*="Active"]{color:#151820!important;background:#e5e6eb9e!important}
+.st-key-editorial_nav .st-key-nav button::after{display:none!important}
+.st-key-editorial_nav .st-key-nav_launch button{border-radius:100px!important;min-height:37px!important;padding:8px 15px!important;width:auto!important;white-space:nowrap;box-shadow:none!important}
+.st-key-editorial_nav .st-key-nav_launch button p{font-size:12px!important;line-height:1.2!important}
+.st-key-editorial_nav .st-key-nav_launch button:hover{transform:none!important;background:#2447de!important;border-color:#2447de!important}
+.st-key-editorial_nav .st-key-nav_launch button:focus-visible{outline:2px solid #2447de;outline-offset:2px}
+.rc-motion-story{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);min-height:480px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #dedfe5;align-items:stretch;margin:6px 0 12px}
+.rc-motion-media{position:relative;isolation:isolate;height:480px;min-height:0;overflow:hidden;background:#e6e7eb;display:grid;place-items:center;view-timeline-name:--rcMedia;view-timeline-axis:block}
+.rc-motion-field{position:absolute;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:145%;max-width:900px;transform:rotate(-17deg) translateY(0) scale(1.02);transform-origin:center;will-change:transform}
+.rc-motion-tile{min-width:0;aspect-ratio:.77;background:#fff;padding:7px;margin:0;box-shadow:0 3px 10px #1618201a;overflow:hidden;display:flex;flex-direction:column;gap:7px}
+.rc-motion-tile:nth-child(4n+2){background:#2447de;color:white}
+.rc-motion-tile:nth-child(4n+4){background:#20232c;color:white}
+.rc-motion-tile:nth-child(3n){transform:translateY(18px)}
+.rc-motion-tile img{display:block;aspect-ratio:1;width:100%;object-fit:contain;image-rendering:pixelated;background:#e5e7ed}
+.rc-motion-tile figcaption{font:600 10px/1.15 ui-monospace,monospace;display:flex;justify-content:space-between;gap:4px;color:inherit;white-space:nowrap;overflow:hidden}
+.rc-motion-tile .rc-motion-type{font:650 clamp(17px,2.6vw,36px)/.92 Arial,sans-serif;letter-spacing:-.07em;margin:auto 0 1px}
+.rc-motion-overlay{position:absolute;z-index:2;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;background:#151820dd;border-radius:5px;padding:9px 12px;font:10px/1.4 ui-monospace,monospace;pointer-events:none}
+.rc-motion-progress{height:2px;width:55px;background:#ffffff40;display:block;flex-shrink:0}
+.rc-motion-progress i{display:block;width:100%;height:2px;background:#fff;transform-origin:left}
+.rc-motion-copy{padding:clamp(24px,4.2vw,60px);display:flex;flex-direction:column;justify-content:center;gap:20px;min-width:0}
+.rc-motion-copy .rc-motion-heading{font:550 clamp(37px,4.9vw,76px)/.98 Arial,sans-serif;letter-spacing:-.075em;color:#151820;margin:0}
+.rc-motion-copy p{font-size:15px;line-height:1.5;color:#626773;margin:0;max-width:370px}
+.rc-motion-copy .rc-motion-secondary{align-self:flex-end;max-width:220px;border-top:1px solid #dedfe5;padding-top:10px;font-size:13px}
+.rc-motion-link{display:inline-flex;align-items:center;gap:8px;font:500 12px/1.4 ui-monospace,monospace;color:#2447de}
+@supports(animation-timeline:view()){
+ .rc-motion-field{animation:rcMediaTravel linear both;animation-timeline:--rcMedia;animation-range:entry 0% exit 100%}
+ .rc-motion-progress i{animation:rcMediaProgress linear both;animation-timeline:--rcMedia;animation-range:entry 0% exit 100%}
+ @keyframes rcMediaTravel{from{transform:rotate(-17deg) translate(-6%,-15%) scale(1.08)}to{transform:rotate(-9deg) translate(5%,16%) scale(1.03)}}
+ @keyframes rcMediaProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@media(max-width:850px){
+ .st-key-editorial_nav{border-radius:18px!important;padding:9px 12px!important}
+ .st-key-editorial_nav [data-testid="stHorizontalBlock"],.st-key-editorial_nav[data-testid="stHorizontalBlock"]{gap:6px 10px!important}
+ .st-key-editorial_nav .st-key-nav button{padding:6px 8px!important}
+ .rc-motion-story{grid-template-columns:1fr;min-height:0}
+ .rc-motion-media{height:340px}
+ .rc-motion-copy{padding:26px;gap:14px}
+ .rc-motion-copy .rc-motion-secondary{align-self:flex-start}
+}
+@media(max-width:540px){
+ .st-key-editorial_nav{border-radius:13px!important}
+ [data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]:has(>.st-key-editorial_nav),[data-testid="stVerticalBlock"]>.st-key-editorial_nav{position:relative;top:auto}
+ .st-key-editorial_nav .st-key-nav button{padding:5px 7px!important}
+ .st-key-editorial_nav .st-key-nav button p,.st-key-editorial_nav .st-key-nav button span{font-size:11px!important}
+ .st-key-editorial_nav .st-key-nav_launch button{min-height:32px!important;padding:6px 10px!important}
+ .rc-motion-media{height:285px}
+ .rc-motion-field{width:153%;gap:6px}
+ .rc-motion-tile{padding:5px;gap:4px}
+ .rc-motion-tile figcaption{font-size:8px}
+ .rc-motion-copy{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){.rc-motion-field,.rc-motion-progress i{animation:none!important;will-change:auto}.st-key-editorial_nav *{transition:none!important}}
+</style>''')
 required = [MODELS/'selected_model.json', MODELS/'clip_svm.joblib', SAMPLES/'index.json', SAMPLES/'features.npy', RESULTS, ROOT/'vision.py']
 missing = [str(x.relative_to(ROOT)) for x in required if not x.is_file()]
 if missing:
@@ -349,6 +416,19 @@ def pipeline():
     stages=[('01','Input image','CIFAKE / JPG & PNG'),('02','Visual encoder','CLIP ViT-B/32 · frozen'),('03','Embedding','512 fitur · StandardScaler'),('04','Linear SVM','REAL / FAKE · C = 1')]
     html('<div class="rc-pipeline rc-reveal">'+''.join(f'<div class="rc-step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">{icon}</svg><span class="rc-label">{n}</span><b>{title}</b><p>{description}</p></div>' for (n,title,description),icon in zip(stages,icons))+'</div>')
 
+def scroll_motion_story():
+    # Editorial media cards reuse the actual dataset files; no generated replacement for specimens.
+    if not INDEX:
+        return
+    cards=[]
+    order=[0,4,2,6,5,1,7,3,2,7,0,5,6,3,4,1]
+    for position,j in enumerate(order):
+        item=INDEX[j % len(INDEX)]
+        label=escape(item['label'])
+        cards.append(f'<figure class="rc-motion-tile"><figcaption><span>{j+1:02d}</span><span>CIFAKE</span></figcaption><img src="{uri(SAMPLES/item["file"],"image/jpeg")}" alt="CIFAKE {label}"><div class="rc-motion-type">{label}.</div></figure>')
+    markup='<section class="rc-motion-story"><div class="rc-motion-media"><div class="rc-motion-field">'+''.join(cards)+'</div><div class="rc-motion-overlay"><span>01 / SPECIMEN LIBRARY · SCROLL MOTION</span><span class="rc-motion-progress" aria-hidden="true"><i></i></span></div></div><div class="rc-motion-copy"><div class="rc-label">CIFAKE / VISUAL ARCHIVE</div><h2 class="rc-motion-heading">Same pixels.<br>Different<br>origins.</h2><p>Gambar asli dan sintetis hadir dalam format yang sama. Penelitian ini membandingkan bagaimana ResNet-18 dan CLIP merepresentasikan keduanya.</p><p class="rc-motion-secondary">32 × 32 piksel · dua kelas · empat skenario. Motion menggunakan gambar uji asli, bukan hasil generasi baru.</p><span class="rc-motion-link">SCROLL TO EXPLORE ↓</span></div></section>'
+    st.html(markup)
+
 def overview():
     html('<div class="rc-editorial-intro"><div><div class="rc-label">RUANG CITRA / VISUAL SOURCE STUDY</div><h1>Looks real.<br>But is it <em>real?</em></h1></div><p>Eksperimen klasifikasi gambar asli dan buatan AI. Dua representasi visual, empat skenario, satu benchmark CIFAKE.</p></div>')
     hero_motion()
@@ -365,7 +445,7 @@ def overview():
     with b:stat('Validation macro-F1',pct(chosen.val_macro_f1),'Dasar pemilihan model')
     with c:stat('Dataset subset','22.000','16.000 latih / 2.000 val / 4.000 uji')
     section('02','A closer look')
-    html('<section class="rc-story"><div class="rc-label" style="color:#b6b6bd">CIFAKE / SPECIMEN ARCHIVE</div><h2>Same format.<br>Different sources.</h2><p>Gambar beresolusi asli 32 × 32. Label mengikuti dataset, bukan sertifikasi asal gambar.</p>'+gallery([0,4,1,5])+'</section>')
+    scroll_motion_story()
     section('03','From pixels to prediction');pipeline()
     section('04','Research scope')
     st.markdown('**Mengapa CLIP?** Pada eksperimen ini, pergantian encoder dari ResNet-18 ke CLIP memberi selisih Macro-F1 sekitar 4,55–4,60 poin persentase. Bobot encoder dibekukan; hanya classifier linear yang dilatih.')
@@ -517,5 +597,6 @@ if st.session_state.get('nav') != st.session_state.route:
 with st.container(key='editorial_nav',horizontal=True,horizontal_alignment='distribute',vertical_alignment='center',gap='small'):
     st.html('<div class="rc-nav-brand"><span class="rc-nav-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/><circle cx="12" cy="12" r="4"/></svg></span><div><div class="rc-nav-word">ruang.citra</div><small>VISUAL RESEARCH / UMM</small></div></div>',width='content')
     st.segmented_control('Navigasi',['Overview','Analisis gambar','Hasil eksperimen','Metodologi'],format_func=lambda name:{'Overview':'Overview','Analisis gambar':'Analisis','Hasil eksperimen':'Eksperimen','Metodologi':'Metodologi'}[name],key='nav',on_change=navigate,label_visibility='collapsed',width='content')
+    st.button('Buka analisis ↗',type='primary',key='nav_launch',width='content',on_click=lambda: st.session_state.update(route='Analisis gambar'))
 {'Overview':overview,'Analisis gambar':analysis,'Hasil eksperimen':evaluation,'Metodologi':methodology}[st.session_state.route]()
 html('<div class="rc-rule"><span class="rc-meta">Ahmad Hamdan Hamidiy &amp; Asfa Ahmad<br>Final Project Pembelajaran Mesin / UMM</span><span class="rc-meta">RUANG.CITRA / 2026</span></div>')
