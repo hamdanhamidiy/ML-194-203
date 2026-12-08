@@ -186,36 +186,10 @@ def scroll_motion_hero() -> None:
 
 
 def motion_studio() -> None:
-    """Interactive Premotio × Studio Plato video reel, scroll-scrub cinema, diptych & 3D deck."""
+    """Scroll-driven & cursor-reactive HD video motion showcase for the CIFAKE research demo."""
     studio_path = ASSETS / "motion_studio.html"
     if not studio_path.is_file():
         return
-
-    reals = [x for x in INDEX if x["label"] == "REAL"]
-    fakes = [x for x in INDEX if x["label"] == "FAKE"]
-    pairs = []
-    for a, b in zip(reals, fakes):
-        pairs.append(
-            [
-                {
-                    "image": data_uri(f"samples/{x['file']}", "image/jpeg"),
-                    "name": x["source"],
-                    "label": LABEL_ID[x["label"]],
-                }
-                for x in (a, b)
-            ]
-        )
-
-    items = [
-        {
-            "num": f"{idx + 1:02d}",
-            "image": data_uri(f"samples/{x['file']}", "image/jpeg"),
-            "name": x["source"],
-            "label": LABEL_ID[x["label"]],
-            "raw_label": x["label"],
-        }
-        for idx, x in enumerate(INDEX)
-    ]
 
     video_uri = (
         data_uri("assets/editorial_motion.mp4", "video/mp4")
@@ -228,17 +202,12 @@ def motion_studio() -> None:
         else ""
     )
 
-    pairs_json = json.dumps(pairs, ensure_ascii=True).replace("<", r"\u003c")
-    items_json = json.dumps(items, ensure_ascii=True).replace("<", r"\u003c")
-
     markup = (
         read_text_asset("assets/motion_studio.html")
-        .replace("__PAIRS__", pairs_json)
-        .replace("__ITEMS__", items_json)
         .replace("__VIDEO__", video_uri)
         .replace("__POSTER__", poster_uri)
     )
-    components.html(markup, height=562, scrolling=False)
+    components.html(markup, height=524, scrolling=False)
 
 
 def gallery(indices) -> str:
@@ -428,7 +397,7 @@ def overview() -> None:
     with c:
         stat("Jumlah data penelitian", "22.000", "16.000 latih · 2.000 validasi · 4.000 pengujian")
 
-    section("02", "Studio video & motion interaktif", "Video Reel · Diptych · 3D Deck")
+    section("02", "Perbandingan citra asli dan sintetis", "CIFAKE · 32 × 32 Piksel")
     motion_studio()
 
     section("03", "Dari piksel ke prediksi", "Arsitektur Inferensi")
@@ -789,7 +758,7 @@ with st.container(
 html(
     '<footer class="rc-footer">'
     '<span class="rc-meta">Ahmad Hamdan Hamidiy &amp; Asfa Ahmad<br>Proyek Akhir Pembelajaran Mesin · Informatika UMM</span>'
-    '<span class="rc-meta" style="text-align:right">RUANG.CITRA / STUDIO EDITION · 2026<br>CLIP ViT-B/32 + LINEAR SVM</span>'
+    '<span class="rc-meta" style="text-align:right">RUANG.CITRA / 2026<br>CLIP ViT-B/32 + LINEAR SVM</span>'
     "</footer>"
 )
 

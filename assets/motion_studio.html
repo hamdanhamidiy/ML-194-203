@@ -4,23 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  --bg: #F5F5F7;
-  --surface: #FFFFFF;
   --obsidian: #111217;
-  --obsidian-2: #1A1C24;
   --ink: #141519;
-  --muted: #767A88;
-  --line: rgba(20, 21, 25, 0.1);
   --cobalt: #2447DE;
-  --cobalt-glow: #5878FF;
-  --coral: #D65638;
+  --cobalt-glow: #6684FF;
   --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * { box-sizing: border-box; }
@@ -29,590 +22,136 @@ html, body {
   padding: 0;
   background: transparent;
   font-family: var(--font-sans);
-  color: var(--ink);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-.studio-shell {
+.motion-stage {
   position: relative;
+  width: 100%;
+  height: 516px;
   border-radius: 20px;
-  border: 1px solid var(--line);
-  background: var(--surface);
   overflow: hidden;
-  box-shadow: 0 2px 6px rgba(20, 21, 25, 0.04), 0 20px 52px rgba(20, 21, 25, 0.07);
-}
-
-/* Top Premotio Preset Bar */
-.studio-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.96);
-  flex-wrap: wrap;
-}
-
-.preset-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: #EFEFF3;
-  padding: 3px;
-  border-radius: 999px;
-  flex-wrap: wrap;
-}
-
-.preset-btn {
-  border: 0;
-  background: transparent;
-  color: #545866;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 7px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.24s var(--ease-studio), color 0.2s ease, box-shadow 0.24s ease;
-}
-
-.preset-btn:hover { color: var(--ink); }
-
-.preset-btn.active {
-  background: var(--obsidian);
-  color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(20, 21, 25, 0.18);
-}
-
-.status-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #FAFAFC;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cobalt);
-  box-shadow: 0 0 0 3px rgba(36, 71, 222, 0.2);
-}
-
-/* Main Stage Viewport */
-.viewport {
-  position: relative;
-  height: 492px;
-  background: var(--obsidian);
-  overflow: hidden;
+  background:
+    radial-gradient(640px circle at var(--gx, 50%) var(--gy, 45%), rgba(36, 71, 222, 0.22), transparent 60%),
+    #111217;
+  border: 1px solid rgba(20, 21, 25, 0.12);
+  box-shadow: 0 2px 6px rgba(20, 21, 25, 0.05), 0 22px 54px rgba(20, 21, 25, 0.1);
+  display: grid;
+  place-items: center;
+  padding: 20px 24px 52px;
+  perspective: 1200px;
   isolation: isolate;
 }
 
-.mode-panel {
+/* Subtle cursor-reactive sheen across the stage */
+.motion-stage::before {
+  content: "";
   position: absolute;
   inset: 0;
-  opacity: 0;
   pointer-events: none;
-  transform: scale(0.985);
-  transition: opacity 0.45s var(--ease-studio), transform 0.55s var(--ease-expo);
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.075), transparent 65%);
+  transition: opacity 0.45s ease;
 }
 
-.mode-panel.active {
+.motion-stage.hovered::before {
   opacity: 1;
-  pointer-events: auto;
-  transform: scale(1);
 }
 
-/* =========================================
-   MODE 1: HD VIDEO MOTION & SCROLL SCRUBBER
-   ========================================= */
-.cinema-wrap {
+.video-shell {
   position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 16px 22px 68px;
-  background:
-    radial-gradient(620px circle at 50% 42%, rgba(36, 71, 222, 0.22), transparent 64%),
-    linear-gradient(180deg, #13151C 0%, #0C0D12 100%);
-  perspective: 1100px;
-}
-
-.chapter-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  z-index: 4;
-}
-
-.chapter-pill {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(245, 245, 247, 0.72);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.chapter-pill:hover {
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.chapter-pill.active {
-  background: rgba(36, 71, 222, 0.9);
-  border-color: rgba(124, 150, 255, 0.55);
-  color: #FFFFFF;
-}
-
-.video-frame {
-  position: relative;
-  width: min(100%, 668px);
-  max-height: 360px;
+  width: min(100%, 784px);
+  max-height: 440px;
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 28px 66px rgba(0, 0, 0, 0.6),
-    0 0 42px rgba(36, 71, 222, 0.18);
+  background: #0E0F14;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
   transform-style: preserve-3d;
   will-change: transform;
-  background: #0F1015;
   cursor: pointer;
 }
 
-.video-frame video {
+.video-shell video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.video-overlay-tag {
+/* Luminous glass border highlight when hovered */
+.video-shell::after {
+  content: "";
   position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: box-shadow 0.4s ease;
+}
+
+.motion-stage.hovered .video-shell::after {
+  box-shadow: inset 0 0 0 1px rgba(102, 132, 255, 0.42);
+}
+
+/* Minimal architectural bottom caption bar (no editor/tutorial clutter) */
+.stage-footer {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 16px;
+  z-index: 4;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   pointer-events: none;
 }
 
-.v-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(16, 17, 22, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  color: rgba(245, 245, 247, 0.9);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.v-pill.cobalt {
-  background: rgba(36, 71, 222, 0.88);
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-.cinema-dock {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: rgba(22, 24, 32, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  backdrop-filter: blur(16px);
-  color: #F5F5F7;
-  z-index: 5;
-}
-
-.dock-btn {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.07);
-  color: #FFFFFF;
-  height: 30px;
-  min-width: 30px;
-  padding: 0 11px;
-  border-radius: 999px;
+.stage-caption {
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-expo);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.72);
+  white-space: nowrap;
 }
 
-.dock-btn:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
-.dock-btn.active { background: var(--cobalt); border-color: var(--cobalt-glow); }
-
-.scrubber {
-  position: relative;
+.stage-line {
   flex: 1 1 auto;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.scrubber-rail {
-  position: relative;
-  width: 100%;
-  height: 4px;
+  max-width: 240px;
+  height: 2px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
-.scrubber-fill {
+.stage-line i {
+  display: block;
   height: 100%;
-  width: 0%;
+  width: 100%;
   background: linear-gradient(90deg, #FFFFFF 0%, var(--cobalt-glow) 100%);
-  border-radius: 99px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
-.scrubber-thumb {
-  position: absolute;
-  top: 50%;
-  left: 0%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  border: 2px solid var(--cobalt);
-  transform: translate(-50%, -50%) scale(0.85);
-  transition: transform 0.2s var(--ease-expo);
-  pointer-events: none;
-}
-
-.scrubber:hover .scrubber-thumb { transform: translate(-50%, -50%) scale(1.22); }
-
-.timecode {
+.stage-phase {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: rgba(245, 245, 247, 0.8);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.85);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* =========================================
-   MODE 2: STUDIO PLATO ARCHITECTURAL DIPTYCH
-   ========================================= */
-.diptych-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1px;
-  background: rgba(36, 71, 222, 0.45);
-  cursor: pointer;
-  --px: 0px;
-  --py: 0px;
-}
-
-.dip-pane {
-  position: relative;
-  overflow: hidden;
-  background: #141519;
-  isolation: isolate;
-}
-
-.dip-pane.right { background: #F5F5F7; }
-
-.dip-layer {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  clip-path: inset(0 100% 0 0);
-  transition: opacity 0.65s var(--ease-studio), clip-path 0.85s var(--ease-expo);
-}
-
-.dip-pane.right .dip-layer { clip-path: inset(0 0 0 100%); }
-.dip-layer.on, .dip-pane.right .dip-layer.on { opacity: 1; clip-path: inset(0); }
-
-.dip-layer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--tex) center / cover;
-  filter: blur(42px) saturate(0.75);
-  transform: scale(1.3);
-  opacity: 0.26;
-}
-
-.dip-card {
-  position: relative;
-  z-index: 2;
-  padding: 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36);
-  transform: translate3d(var(--px), var(--py), 0) scale(0.95);
-  transition: transform 0.7s var(--ease-expo);
-}
-
-.dip-pane.right .dip-card {
-  background: #141519;
-  box-shadow: 0 22px 48px rgba(20, 21, 25, 0.18);
-}
-
-.dip-layer.on .dip-card { transform: translate3d(var(--px), var(--py), 0) scale(1); }
-
-.dip-card img {
-  display: block;
-  width: min(46vw, 224px);
-  aspect-ratio: 1;
-  object-fit: contain;
-  image-rendering: pixelated;
-  border-radius: 8px;
-  background: #E8EBF1;
-}
-
-.dip-meta {
-  position: absolute;
-  top: 16px;
-  left: 18px;
-  right: 18px;
-  z-index: 4;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: rgba(245, 245, 247, 0.85);
-  pointer-events: none;
-}
-
-.dip-pane.right .dip-meta { color: #464A57; }
-.dip-meta strong { font-family: var(--font-sans); font-size: 15px; font-weight: 600; }
-
-.dip-source {
-  position: absolute;
-  bottom: 60px;
-  left: 18px;
-  right: 18px;
-  z-index: 4;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: rgba(245, 245, 247, 0.75);
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-.dip-pane.right .dip-source { color: #6E7280; }
-
-.dip-controls {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 14px;
-  z-index: 6;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(18, 19, 24, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(14px);
-  color: #FFFFFF;
-}
-
-.dip-prog { width: 96px; height: 2.5px; background: rgba(255, 255, 255, 0.2); border-radius: 99px; overflow: hidden; }
-.dip-prog i { display: block; height: 100%; width: 0%; background: #FFFFFF; }
-
-/* =========================================
-   MODE 3: PREMOTIO 3D KINETIC PAPER DECK
-   ========================================= */
-.deck-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background:
-    radial-gradient(560px circle at 50% 45%, rgba(36, 71, 222, 0.18), transparent 65%),
-    linear-gradient(180deg, #141519 0%, #0E0F14 100%);
-  perspective: 1200px;
-  overflow: hidden;
-}
-
-.deck-plane {
-  position: relative;
-  width: min(94%, 780px);
-  height: 310px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.deck-card {
-  position: absolute;
-  width: 170px;
-  padding: 10px;
-  border-radius: 14px;
-  background: #FFFFFF;
-  color: #141519;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
-  cursor: pointer;
-  transform-style: preserve-3d;
-  transition: transform 0.65s var(--ease-expo), box-shadow 0.45s ease, opacity 0.4s ease;
-  user-select: none;
-}
-
-.deck-card.is-fake { background: #1C1E26; color: #F5F5F7; border-color: rgba(214, 86, 56, 0.45); }
-.deck-card.is-active { z-index: 20 !important; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.62), 0 0 0 2px var(--cobalt-glow); }
-.deck-card.is-fake.is-active { box-shadow: 0 28px 60px rgba(0, 0, 0, 0.62), 0 0 0 2px var(--coral); }
-
-.deck-card img {
-  width: 100%;
-  aspect-ratio: 1;
-  display: block;
-  object-fit: contain;
-  image-rendering: pixelated;
-  border-radius: 8px;
-  background: #E6E8EF;
-  margin-bottom: 8px;
-}
-
-.deck-card-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; }
-.deck-card-src { margin-top: 3px; font-family: var(--font-mono); font-size: 9px; opacity: 0.68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.deck-caption {
-  position: absolute;
-  bottom: 16px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(245, 245, 247, 0.78);
-}
-
-/* =========================================
-   MODE 4: PREMOTIO INFINITE MARQUEE REEL
-   ========================================= */
-.marquee-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  padding: 20px 0 54px;
-  background:
-    radial-gradient(640px circle at 50% 50%, rgba(36, 71, 222, 0.14), transparent 70%),
-    #121319;
-  overflow: hidden;
-}
-
-.mq-row {
-  display: flex;
-  width: max-content;
-  gap: 14px;
-  will-change: transform;
-}
-
-.mq-card {
-  width: 158px;
-  flex: 0 0 158px;
-  padding: 9px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  color: #141519;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-  transition: transform 0.35s var(--ease-expo);
-  cursor: pointer;
-}
-
-.mq-card.dark { background: #1D2029; color: #F5F5F7; border: 1px solid rgba(255, 255, 255, 0.1); }
-.mq-card.cobalt { background: #2447DE; color: #FFFFFF; }
-.mq-card:hover { transform: translateY(-6px) scale(1.04); }
-
-.mq-card img {
-  width: 100%;
-  aspect-ratio: 1;
-  display: block;
-  object-fit: cover;
-  image-rendering: pixelated;
-  border-radius: 7px;
-  margin-bottom: 7px;
-}
-
-.mq-card-lbl {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-}
-
-.mq-hud {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(245, 245, 247, 0.78);
-}
-
-/* Internal Synchronized Smooth-Lerp Cursor (Zero-Bug Centered Architecture) */
-.icursor-dot,
-.icursor-ring {
+/* Subtle centered custom cursor inside stage (never intrusive) */
+.ic-dot,
+.ic-ring {
   position: fixed;
   top: 0;
   left: 0;
@@ -620,647 +159,240 @@ html, body {
   z-index: 9999;
   opacity: 0;
   will-change: transform, opacity;
-  transition: opacity 0.16s ease;
+  transition: opacity 0.18s ease;
 }
 
-.icursor-dot .ic-dot-inner {
+.ic-dot i {
   display: block;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 0 0 1px rgba(20, 21, 25, 0.35);
+  transform: translate(-50%, -50%);
+}
+
+.ic-ring i {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(36, 71, 222, 0.12);
+  backdrop-filter: blur(4px);
   transform: translate(-50%, -50%) scale(1);
-  transition: transform 0.18s var(--ease-expo), opacity 0.16s ease, background 0.18s ease;
+  transition: transform 0.25s var(--ease-expo), border-color 0.25s ease;
 }
 
-.icursor-ring .ic-ring-inner {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  background: rgba(20, 21, 25, 0.16);
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    transform 0.22s var(--ease-expo),
-    width 0.24s var(--ease-expo),
-    height 0.24s var(--ease-expo),
-    padding 0.24s var(--ease-expo),
-    background 0.2s ease,
-    border-color 0.2s ease;
+body.ic-on .ic-dot,
+body.ic-on .ic-ring { opacity: 1; }
+
+body.ic-down .ic-ring i {
+  transform: translate(-50%, -50%) scale(0.82);
+  border-color: var(--cobalt-glow);
 }
 
-.icursor-ring .ic-text {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #FFFFFF;
-  white-space: nowrap;
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.14s ease, max-width 0.22s var(--ease-expo);
-}
-
-body.ic-visible .icursor-dot,
-body.ic-visible .icursor-ring { opacity: 1; }
-
-body.ic-hover .icursor-dot .ic-dot-inner {
-  background: var(--cobalt-glow);
-  transform: translate(-50%, -50%) scale(1.2);
-}
-
-body.ic-hover .icursor-ring .ic-ring-inner {
-  width: 38px;
-  height: 38px;
-  border-color: rgba(88, 120, 255, 0.75);
-  background: rgba(36, 71, 222, 0.14);
-}
-
-body.ic-pill .icursor-dot .ic-dot-inner {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.4);
-}
-
-body.ic-pill .icursor-ring .ic-ring-inner {
-  width: auto;
-  height: 28px;
-  padding: 0 12px;
-  background: rgba(16, 18, 24, 0.9);
-  border-color: rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-}
-
-body.ic-pill .icursor-ring .ic-text {
-  max-width: 150px;
-  opacity: 1;
-}
-
-body.ic-cobalt .icursor-ring .ic-ring-inner {
-  background: rgba(36, 71, 222, 0.92);
-}
-
-body.ic-down .icursor-ring .ic-ring-inner {
-  transform: translate(-50%, -50%) scale(0.84);
-}
-
-@media (max-width: 680px) {
-  .viewport { height: 420px; }
-  .status-chip { display: none; }
-  .preset-btn { padding: 6px 9px; font-size: 9px; }
-  .dip-card img { width: min(38vw, 150px); }
-  .deck-card { width: 132px; }
-  .chapter-bar { flex-wrap: wrap; justify-content: center; }
+@media (max-width: 720px) {
+  .motion-stage {
+    height: 330px;
+    padding: 14px 14px 44px;
+  }
+  .stage-line { display: none; }
+  .stage-caption, .stage-phase { font-size: 9px; }
 }
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .icursor-dot, .icursor-ring { display: none !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mode-panel, .dip-layer, .dip-card, .deck-card, .mq-card { transition: none !important; }
+  .ic-dot, .ic-ring { display: none !important; }
 }
 </style>
 </head>
 <body>
-<div class="studio-shell">
-  <div class="studio-bar">
-    <div class="preset-group" role="tablist" aria-label="Mode tampilan motion">
-      <button class="preset-btn active" data-mode="video" role="tab" aria-selected="true">01 · Video Motion</button>
-      <button class="preset-btn" data-mode="diptych" role="tab" aria-selected="false">02 · Diptych Split</button>
-      <button class="preset-btn" data-mode="deck" role="tab" aria-selected="false">03 · Kinetic Deck</button>
-      <button class="preset-btn" data-mode="marquee" role="tab" aria-selected="false">04 · Marquee Reel</button>
-    </div>
-    <span class="status-chip"><i class="status-dot"></i><span id="modeStatus">HD 1280×720 · AUTO LOOP</span></span>
+<section class="motion-stage" id="stage" aria-label="Visualisasi motion perbandingan citra CIFAKE asli dan sintetis">
+  <div class="video-shell" id="shell">
+    <video id="reel" muted playsinline loop preload="auto" poster="__POSTER__">
+      <source src="__VIDEO__" type="video/mp4">
+    </video>
   </div>
 
-  <div class="viewport">
-    <!-- MODE 1: HD VIDEO MOTION & SCROLL SCRUBBER -->
-    <section class="mode-panel active" id="panel-video" aria-label="Pemutar video motion studi CIFAKE">
-      <div class="cinema-wrap" id="cinemaWrap">
-        <div class="chapter-bar" id="chapterBar">
-          <button class="chapter-pill active" data-sec="0.2">01 · Diptych</button>
-          <button class="chapter-pill" data-sec="3.1">02 · Kinetic Strip</button>
-          <button class="chapter-pill" data-sec="5.9">03 · 512-D Space</button>
-        </div>
-
-        <div class="video-frame" id="videoFrame" data-ic="PLAY / PAUSE">
-          <video id="reelVideo" muted playsinline loop preload="auto" poster="__POSTER__">
-            <source src="__VIDEO__" type="video/mp4">
-          </video>
-          <div class="video-overlay-tag">
-            <span class="v-pill">RUANG.CITRA · MOTION REEL</span>
-            <span class="v-pill cobalt" id="playbackBadge">AUTO CINEMA</span>
-          </div>
-        </div>
-
-        <div class="cinema-dock">
-          <button class="dock-btn" id="btnPlay" aria-label="Putar atau jeda video">⏸</button>
-          <button class="dock-btn" id="btnScrollMode" title="Sinkronkan frame video dengan scroll halaman" data-ic="TOGGLE SCRUB">SCROLL SCRUB</button>
-          <div class="scrubber" id="scrubber" data-ic="DRAG SCRUB">
-            <div class="scrubber-rail"><div class="scrubber-fill" id="scrubFill"></div></div>
-            <div class="scrubber-thumb" id="scrubThumb"></div>
-          </div>
-          <span class="timecode" id="timecode">00:00.0 / 00:08.0</span>
-          <button class="dock-btn" id="btnSpeed" title="Ubah kecepatan putar">1.0×</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODE 2: STUDIO PLATO DIPTYCH SPLIT -->
-    <section class="mode-panel" id="panel-diptych" aria-label="Perbandingan diptych citra asli dan sintetis">
-      <div class="diptych-stage" id="dipStage" data-ic="NEXT PAIR →">
-        <div class="dip-pane left" id="dipReal">
-          <div class="dip-meta"><strong>ASLI</strong><span>01 / CIFAR-10</span></div>
-          <div class="dip-source"><span id="realSrc"></span><span>32 × 32 PX</span></div>
-        </div>
-        <div class="dip-pane right" id="dipFake">
-          <div class="dip-meta"><strong>SINTETIS</strong><span>02 / STABLE DIFFUSION</span></div>
-          <div class="dip-source"><span id="fakeSrc"></span><span>32 × 32 PX</span></div>
-        </div>
-        <div class="dip-controls" id="dipControls">
-          <div style="display:flex;align-items:center;gap:10px">
-            <span class="timecode" id="dipCount">01 / 04</span>
-            <div class="dip-prog"><i id="dipProg"></i></div>
-          </div>
-          <div style="display:flex;gap:5px">
-            <button class="dock-btn" id="dipPrev" aria-label="Pasangan sebelumnya">←</button>
-            <button class="dock-btn" id="dipToggle" aria-label="Jeda atau putar diptych">⏸</button>
-            <button class="dock-btn" id="dipNext" aria-label="Pasangan berikutnya">→</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODE 3: PREMOTIO 3D KINETIC PAPER DECK -->
-    <section class="mode-panel" id="panel-deck" aria-label="Galeri kartu kinetik 3D spesimen CIFAKE">
-      <div class="deck-stage" id="deckStage" data-ic="TILT 3D">
-        <div class="deck-plane" id="deckPlane"></div>
-        <div class="deck-caption">
-          <span id="deckFocus">PILIH KARTU UNTUK FOKUS</span>
-          <div style="display:flex;gap:6px">
-            <button class="dock-btn" id="deckPrev" aria-label="Kartu sebelumnya">←</button>
-            <button class="dock-btn" id="deckNext" aria-label="Kartu berikutnya">→</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODE 4: PREMOTIO INFINITE MARQUEE REEL -->
-    <section class="mode-panel" id="panel-marquee" aria-label="Pita kinetik tak terbatas spesimen CIFAKE">
-      <div class="marquee-stage" id="marqueeStage" data-ic="HOVER SLOW">
-        <div class="mq-row" id="mqTop"></div>
-        <div class="mq-row" id="mqBot"></div>
-        <div class="mq-hud">
-          <span id="mqInfo">ARAHKAN KURSOR UNTUK MELAMBATKAN · KLIK KARTU UNTUK DETAIL</span>
-          <span>60 FPS DUAL RIBBON</span>
-        </div>
-      </div>
-    </section>
+  <div class="stage-footer">
+    <span class="stage-caption">CIFAKE · ASLI VS SINTETIS · ILUSTRASI VISUAL</span>
+    <span class="stage-line" aria-hidden="true"><i id="progBar"></i></span>
+    <span class="stage-phase" id="phaseText">01 / DIPTYCH</span>
   </div>
-</div>
+</section>
 
-<div class="icursor-dot" id="icDot" aria-hidden="true"><span class="ic-dot-inner"></span></div>
-<div class="icursor-ring" id="icRing" aria-hidden="true"><span class="ic-ring-inner"><span class="ic-text" id="icText"></span></span></div>
+<div class="ic-dot" id="icDot" aria-hidden="true"><i></i></div>
+<div class="ic-ring" id="icRing" aria-hidden="true"><i></i></div>
 
 <script>
-const PAIRS = __PAIRS__;
-const ITEMS = __ITEMS__;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const isCoarse = matchMedia('(pointer: coarse)');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isCoarse = matchMedia('(pointer: coarse)').matches;
 
-// -----------------------------------------
-// 1. Mode Switcher
-// -----------------------------------------
-let activeMode = 'video';
-const modeStatus = document.getElementById('modeStatus');
-const presetBtns = document.querySelectorAll('.preset-btn');
-const panels = {
-  video: document.getElementById('panel-video'),
-  diptych: document.getElementById('panel-diptych'),
-  deck: document.getElementById('panel-deck'),
-  marquee: document.getElementById('panel-marquee')
-};
-
-function setMode(mode) {
-  activeMode = mode;
-  presetBtns.forEach(b => {
-    const on = b.dataset.mode === mode;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', String(on));
-  });
-  Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === mode));
-  if (mode === 'video') {
-    modeStatus.textContent = scrollScrub ? 'HD 1280×720 · SCROLL SCRUB' : 'HD 1280×720 · AUTO LOOP';
-    if (!scrollScrub && !videoPaused && !reduceMotion.matches) video.play().catch(() => {});
-  } else if (mode === 'diptych') {
-    modeStatus.textContent = 'STUDIO DIPTYCH · WIPE TRANSITION';
-    video.pause();
-  } else if (mode === 'deck') {
-    modeStatus.textContent = '3D KINETIC DECK · SPRING PHYSICS';
-    video.pause();
-  } else {
-    modeStatus.textContent = 'PREMOTIO MARQUEE · 60 FPS RIBBON';
-    video.pause();
-  }
-}
-presetBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-
-// -----------------------------------------
-// 2. Video Cinema + Chapters + Scroll-Scrub
-// -----------------------------------------
-const video = document.getElementById('reelVideo');
-const videoFrame = document.getElementById('videoFrame');
-const cinemaWrap = document.getElementById('cinemaWrap');
-const btnPlay = document.getElementById('btnPlay');
-const btnScrollMode = document.getElementById('btnScrollMode');
-const btnSpeed = document.getElementById('btnSpeed');
-const scrubber = document.getElementById('scrubber');
-const scrubFill = document.getElementById('scrubFill');
-const scrubThumb = document.getElementById('scrubThumb');
-const timecode = document.getElementById('timecode');
-const playbackBadge = document.getElementById('playbackBadge');
-const chapterPills = document.querySelectorAll('.chapter-pill');
-
-let videoPaused = reduceMotion.matches;
-let scrollScrub = false;
-let speeds = [0.5, 1.0, 1.5];
-let speedIdx = 1;
-let isDraggingScrub = false;
-let targetVideoTime = 0;
-let smoothVideoTime = 0;
-let tiltTx = 0, tiltTy = 0, tiltX = 0, tiltY = 0;
-
-function fmtTime(sec) {
-  const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
-  const mins = Math.floor(s / 60);
-  const rem = (s % 60).toFixed(1).padStart(4, '0');
-  return String(mins).padStart(2, '0') + ':' + rem;
-}
-
-function updateVideoUI() {
-  const dur = video.duration || 8.0;
-  const cur = video.currentTime || 0;
-  const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
-  scrubFill.style.width = pct + '%';
-  scrubThumb.style.left = pct + '%';
-  timecode.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
-  btnPlay.textContent = video.paused ? '▶' : '⏸';
-  const chIdx = cur < 2.8 ? 0 : (cur < 5.6 ? 1 : 2);
-  chapterPills.forEach((p, idx) => p.classList.toggle('active', idx === chIdx));
-}
-
-function toggleVideoPlay() {
-  if (scrollScrub) setScrollScrub(false);
-  if (video.paused) {
-    videoPaused = false;
-    video.play().catch(() => {});
-  } else {
-    videoPaused = true;
-    video.pause();
-  }
-  updateVideoUI();
-}
-
-function setScrollScrub(on) {
-  scrollScrub = on;
-  btnScrollMode.classList.toggle('active', on);
-  playbackBadge.textContent = on ? 'SCROLL-DRIVEN' : 'AUTO CINEMA';
-  modeStatus.textContent = on ? 'HD 1280×720 · SCROLL SCRUB' : 'HD 1280×720 · AUTO LOOP';
-  videoFrame.dataset.ic = on ? 'SCROLL PAGE' : 'PLAY / PAUSE';
-  if (on) {
-    video.pause();
-    smoothVideoTime = video.currentTime || 0;
-  } else if (!videoPaused && !reduceMotion.matches) {
-    video.play().catch(() => {});
-  }
-  updateVideoUI();
-}
-
-chapterPills.forEach(p => {
-  p.addEventListener('click', () => {
-    const sec = parseFloat(p.dataset.sec || '0');
-    video.currentTime = sec;
-    targetVideoTime = sec;
-    smoothVideoTime = sec;
-    updateVideoUI();
-  });
-});
-
-videoFrame.addEventListener('click', toggleVideoPlay);
-btnPlay.addEventListener('click', e => { e.stopPropagation(); toggleVideoPlay(); });
-btnScrollMode.addEventListener('click', e => { e.stopPropagation(); setScrollScrub(!scrollScrub); });
-btnSpeed.addEventListener('click', e => {
-  e.stopPropagation();
-  speedIdx = (speedIdx + 1) % speeds.length;
-  video.playbackRate = speeds[speedIdx];
-  btnSpeed.textContent = speeds[speedIdx].toFixed(1) + '×';
-});
-
-function seekFromClientX(clientX) {
-  const rect = scrubber.getBoundingClientRect();
-  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-  const dur = video.duration || 8.0;
-  video.currentTime = ratio * dur;
-  targetVideoTime = video.currentTime;
-  smoothVideoTime = video.currentTime;
-  updateVideoUI();
-}
-
-scrubber.addEventListener('pointerdown', e => {
-  isDraggingScrub = true;
-  scrubber.setPointerCapture(e.pointerId);
-  seekFromClientX(e.clientX);
-});
-scrubber.addEventListener('pointermove', e => { if (isDraggingScrub) seekFromClientX(e.clientX); });
-scrubber.addEventListener('pointerup', () => { isDraggingScrub = false; });
-
-cinemaWrap.addEventListener('wheel', e => {
-  if (!scrollScrub) return;
-  const dur = video.duration || 8.0;
-  targetVideoTime = ((targetVideoTime + e.deltaY * 0.004) % dur + dur) % dur;
-}, { passive: true });
-
-cinemaWrap.addEventListener('pointermove', e => {
-  if (reduceMotion.matches || isCoarse.matches) return;
-  const r = cinemaWrap.getBoundingClientRect();
-  tiltTx = -((e.clientY - r.top) / r.height - 0.5) * 7;
-  tiltTy = ((e.clientX - r.left) / r.width - 0.5) * 9;
-});
-cinemaWrap.addEventListener('pointerleave', () => { tiltTx = 0; tiltTy = 0; });
-
-window.addEventListener('message', ev => {
-  if (!ev.data || ev.data.type !== 'rc-scroll') return;
-  const dur = video.duration || 8.0;
-  const p = Math.max(0, Math.min(1, ev.data.sectionProgress ?? ev.data.pageProgress ?? 0));
-  if (scrollScrub && activeMode === 'video' && !isDraggingScrub) {
-    targetVideoTime = p * Math.max(0.1, dur - 0.05);
-  }
-  const scale = 0.96 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 0.04;
-  videoFrame.dataset.scrollScale = scale.toFixed(4);
-});
-
-if (!reduceMotion.matches) video.play().catch(() => {});
-
-// -----------------------------------------
-// 3. Studio Plato Split Diptych
-// -----------------------------------------
-const dipStage = document.getElementById('dipStage');
-const dipReal = document.getElementById('dipReal');
-const dipFake = document.getElementById('dipFake');
-const realSrc = document.getElementById('realSrc');
-const fakeSrc = document.getElementById('fakeSrc');
-const dipCount = document.getElementById('dipCount');
-const dipProg = document.getElementById('dipProg');
-const dipToggle = document.getElementById('dipToggle');
-
-let dipIdx = 0, dipPaused = reduceMotion.matches, dipElapsed = 0;
-const DIP_DUR = 4800;
-
-function makeDipLayer(item) {
-  const el = document.createElement('div');
-  el.className = 'dip-layer';
-  el.style.setProperty('--tex', 'url("' + item.image + '")');
-  const card = document.createElement('div');
-  card.className = 'dip-card';
-  const img = document.createElement('img');
-  img.src = item.image;
-  img.alt = 'CIFAKE ' + item.label + ' ' + item.name;
-  card.appendChild(img);
-  el.appendChild(card);
-  return el;
-}
-
-function showDip(next) {
-  if (!PAIRS.length) return;
-  dipIdx = (next + PAIRS.length) % PAIRS.length;
-  dipElapsed = 0;
-  const [a, b] = PAIRS[dipIdx];
-  [[dipReal, a, realSrc], [dipFake, b, fakeSrc]].forEach(([pane, item, srcEl]) => {
-    const old = pane.querySelectorAll('.dip-layer');
-    const layer = makeDipLayer(item);
-    old.forEach(x => { x.classList.remove('on'); setTimeout(() => x.remove(), 900); });
-    pane.prepend(layer);
-    srcEl.textContent = item.name;
-    requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
-  });
-  dipCount.textContent = String(dipIdx + 1).padStart(2, '0') + ' / ' + String(PAIRS.length).padStart(2, '0');
-  dipProg.style.width = '0%';
-}
-
-dipStage.addEventListener('click', e => { if (!e.target.closest('#dipControls')) showDip(dipIdx + 1); });
-document.getElementById('dipPrev').addEventListener('click', e => { e.stopPropagation(); showDip(dipIdx - 1); });
-document.getElementById('dipNext').addEventListener('click', e => { e.stopPropagation(); showDip(dipIdx + 1); });
-dipToggle.addEventListener('click', e => {
-  e.stopPropagation();
-  dipPaused = !dipPaused;
-  dipToggle.textContent = dipPaused ? '▶' : '⏸';
-});
-
-let dpx = 0, dpy = 0, dtx = 0, dty = 0;
-dipStage.addEventListener('pointermove', e => {
-  if (reduceMotion.matches || isCoarse.matches) return;
-  const r = dipStage.getBoundingClientRect();
-  dtx = ((e.clientX - r.left) / r.width - 0.5) * 18;
-  dty = ((e.clientY - r.top) / r.height - 0.5) * 14;
-});
-dipStage.addEventListener('pointerleave', () => { dtx = 0; dty = 0; });
-showDip(0);
-
-// -----------------------------------------
-// 4. Premotio 3D Kinetic Paper Deck
-// -----------------------------------------
-const deckStage = document.getElementById('deckStage');
-const deckPlane = document.getElementById('deckPlane');
-const deckFocus = document.getElementById('deckFocus');
-let activeDeckIdx = 1, deckRx = 0, deckRy = 0, deckTrx = 0, deckTry = 0;
-
-function buildDeck() {
-  deckPlane.innerHTML = '';
-  ITEMS.forEach((item, idx) => {
-    const card = document.createElement('div');
-    card.className = 'deck-card' + (item.raw_label === 'FAKE' ? ' is-fake' : '');
-    card.dataset.ic = 'INSPECT';
-    card.innerHTML =
-      '<img src="' + item.image + '" alt="CIFAKE ' + item.label + '">' +
-      '<div class="deck-card-meta"><span>' + item.num + '</span><span>' + item.label + '</span></div>' +
-      '<div class="deck-card-src">' + item.name + '</div>';
-    card.addEventListener('click', () => { activeDeckIdx = idx; layoutDeck(); });
-    deckPlane.appendChild(card);
-  });
-  layoutDeck();
-}
-
-function layoutDeck() {
-  const cards = deckPlane.querySelectorAll('.deck-card');
-  cards.forEach((card, i) => {
-    const offset = i - activeDeckIdx;
-    const abs = Math.abs(offset);
-    const isAct = i === activeDeckIdx;
-    card.classList.toggle('is-active', isAct);
-    card.style.transform = `translate3d(${offset * 90}px, ${abs * 10 - (isAct ? 14 : 0)}px, ${isAct ? 96 : -abs * 42}px) rotateY(${offset * -9}deg) rotateZ(${offset * 4.5}deg)`;
-    card.style.zIndex = String(15 - abs);
-    card.style.opacity = String(Math.max(0.45, 1 - abs * 0.14));
-  });
-  const sel = ITEMS[activeDeckIdx];
-  if (sel) deckFocus.textContent = `FOKUS: ${sel.num} / ${sel.label} · ${sel.name}`;
-}
-
-document.getElementById('deckPrev').addEventListener('click', () => { activeDeckIdx = (activeDeckIdx - 1 + ITEMS.length) % ITEMS.length; layoutDeck(); });
-document.getElementById('deckNext').addEventListener('click', () => { activeDeckIdx = (activeDeckIdx + 1) % ITEMS.length; layoutDeck(); });
-deckStage.addEventListener('pointermove', e => {
-  if (reduceMotion.matches || isCoarse.matches) return;
-  const r = deckStage.getBoundingClientRect();
-  deckTrx = -((e.clientY - r.top) / r.height - 0.5) * 14;
-  deckTry = ((e.clientX - r.left) / r.width - 0.5) * 18;
-});
-deckStage.addEventListener('pointerleave', () => { deckTrx = 0; deckTry = 0; });
-buildDeck();
-
-// -----------------------------------------
-// 5. Premotio Infinite Marquee Reel (60fps)
-// -----------------------------------------
-const marqueeStage = document.getElementById('marqueeStage');
-const mqTop = document.getElementById('mqTop');
-const mqBot = document.getElementById('mqBot');
-const mqInfo = document.getElementById('mqInfo');
-let mqHover = false, mqSpeed = 1, mqX1 = 0, mqX2 = 0;
-
-function fillRibbon(el, list, themes) {
-  const full = list.concat(list, list);
-  el.innerHTML = '';
-  full.forEach((item, idx) => {
-    const t = themes[idx % themes.length];
-    const div = document.createElement('div');
-    div.className = 'mq-card ' + t;
-    div.dataset.ic = 'DETAIL';
-    div.innerHTML =
-      '<img src="' + item.image + '" alt="CIFAKE ' + item.label + '">' +
-      '<div class="mq-card-lbl"><span>' + item.num + '</span><span>' + item.label.toUpperCase() + '</span></div>';
-    div.addEventListener('click', () => {
-      mqInfo.textContent = `SPESIMEN ${item.num} · ${item.label.toUpperCase()} · ${item.name} · CIFAKE 32×32`;
-    });
-    el.appendChild(div);
-  });
-}
-
-if (ITEMS.length) {
-  fillRibbon(mqTop, ITEMS, ['', 'dark', 'cobalt', '']);
-  fillRibbon(mqBot, [...ITEMS].reverse(), ['dark', '', 'cobalt', 'dark']);
-}
-
-marqueeStage.addEventListener('pointerenter', () => { mqHover = true; });
-marqueeStage.addEventListener('pointerleave', () => { mqHover = false; });
-
-// -----------------------------------------
-// 6. Internal Smooth-Lerp Custom Cursor
-// -----------------------------------------
+const stage = document.getElementById('stage');
+const shell = document.getElementById('shell');
+const video = document.getElementById('reel');
+const progBar = document.getElementById('progBar');
+const phaseText = document.getElementById('phaseText');
 const icDot = document.getElementById('icDot');
 const icRing = document.getElementById('icRing');
-const icText = document.getElementById('icText');
-let cx = -200, cy = -200, rx = -200, ry = -200, icActive = false;
 
-function hideInternalCursor() {
-  icActive = false;
-  document.body.classList.remove('ic-visible', 'ic-hover', 'ic-pill', 'ic-cobalt', 'ic-down');
+let hovered = false;
+let manualPlay = false;
+let lastScrollTime = 0;
+
+// Scroll-scrub state (smooth silk lerp)
+let scrollProgress = 0.06;
+let targetTime = 0.4;
+let smoothTime = 0.4;
+let scrollScale = 0.965;
+let targetScale = 0.965;
+
+// Cursor 3D tilt & spotlight state
+let tiltTx = 0, tiltTy = 0, tiltX = 0, tiltY = 0;
+let gx = 50, gy = 45, tgx = 50, tgy = 45;
+let cx = -200, cy = -200, rx = -200, ry = -200, icVisible = false;
+
+function updatePhaseLabel(t) {
+  const dur = video.duration || 8.0;
+  const ratio = Math.max(0, Math.min(1, t / dur));
+  progBar.style.transform = `scaleX(${Math.max(0.03, ratio).toFixed(4)})`;
+  if (t < 2.8) {
+    phaseText.textContent = '01 / PERBANDINGAN CITRA';
+  } else if (t < 5.6) {
+    phaseText.textContent = '02 / KOLEKSI SPESIMEN';
+  } else {
+    phaseText.textContent = '03 / REPRESENTASI 512-D';
+  }
 }
 
-if (!isCoarse.matches && !reduceMotion.matches) {
-  document.addEventListener('pointermove', e => {
-    cx = e.clientX;
-    cy = e.clientY;
-    if (rx < -100) { rx = cx; ry = cy; }
-    icActive = true;
-    icDot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    document.body.classList.add('ic-visible');
+// 1. Receive smooth scroll progress from parent Streamlit page
+window.addEventListener('message', ev => {
+  if (!ev.data || ev.data.type !== 'rc-scroll') return;
+  const sp = Math.max(0, Math.min(1, ev.data.sectionProgress ?? ev.data.pageProgress ?? 0));
+  if (Math.abs(sp - scrollProgress) > 0.001) {
+    scrollProgress = sp;
+    lastScrollTime = performance.now();
+    const dur = video.duration || 8.0;
+    targetTime = sp * Math.max(0.1, dur - 0.08);
+    // Subtle Studio Plato entrance scale as section glides into center of viewport
+    targetScale = 0.955 + Math.sin(Math.min(1, sp * 1.35) * Math.PI * 0.5) * 0.045;
+  }
+});
 
-    // Never cover buttons / tabs / chapter pills with an opaque pill
-    if (e.target.closest('button') || e.target.closest('.studio-bar')) {
-      document.body.classList.add('ic-hover');
-      document.body.classList.remove('ic-pill', 'ic-cobalt');
-      return;
-    }
+// 2. Cursor touch / hover activates smooth live playback + subtle 3D parallax + spotlight
+stage.addEventListener('pointerenter', () => {
+  hovered = true;
+  stage.classList.add('hovered');
+  targetScale = 1.008;
+  if (!reduceMotion && video.paused) {
+    video.play().catch(() => {});
+  }
+});
 
-    const hit = e.target.closest('[data-ic]');
-    if (hit) {
-      icText.textContent = hit.dataset.ic;
-      document.body.classList.remove('ic-hover');
-      document.body.classList.add('ic-pill');
-      document.body.classList.toggle('ic-cobalt', hit.dataset.ic === 'NEXT PAIR →' || hit.dataset.ic === 'INSPECT' || hit.dataset.ic === 'DETAIL');
-    } else {
-      document.body.classList.remove('ic-hover', 'ic-pill', 'ic-cobalt');
-    }
-  }, { passive: true });
+stage.addEventListener('pointerleave', () => {
+  hovered = false;
+  stage.classList.remove('hovered');
+  tiltTx = 0;
+  tiltTy = 0;
+  tgx = 50;
+  tgy = 45;
+  icVisible = false;
+  document.body.classList.remove('ic-on', 'ic-down');
+  if (!manualPlay) {
+    smoothTime = video.currentTime || smoothTime;
+    targetTime = smoothTime;
+    video.pause();
+  }
+});
 
-  document.addEventListener('pointerdown', () => {
-    if (icActive) document.body.classList.add('ic-down');
-  }, { passive: true });
-  window.addEventListener('pointerup', () => document.body.classList.remove('ic-down'), { passive: true });
-  document.addEventListener('mouseleave', hideInternalCursor);
-  window.addEventListener('blur', hideInternalCursor);
-}
+stage.addEventListener('pointermove', e => {
+  if (reduceMotion || isCoarse) return;
+  const r = stage.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width;
+  const ny = (e.clientY - r.top) / r.height;
+  tgx = nx * 100;
+  tgy = ny * 100;
+  tiltTx = -(ny - 0.5) * 6.5;
+  tiltTy = (nx - 0.5) * 8.0;
 
-// -----------------------------------------
-// 7. Unified 60fps Animation Loop
-// -----------------------------------------
-let lastT = 0;
-function tick(t) {
-  if (!lastT) lastT = t;
-  const dt = Math.min(t - lastT, 80);
-  lastT = t;
+  cx = e.clientX;
+  cy = e.clientY;
+  if (rx < -100) { rx = cx; ry = cy; }
+  icVisible = true;
+  icDot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+  document.body.classList.add('ic-on');
+}, { passive: true });
 
-  if (icActive) {
+shell.addEventListener('click', () => {
+  manualPlay = !manualPlay;
+  if (manualPlay && !reduceMotion) {
+    video.play().catch(() => {});
+  } else if (!hovered) {
+    video.pause();
+  }
+});
+
+document.addEventListener('pointerdown', () => {
+  if (icVisible) document.body.classList.add('ic-down');
+}, { passive: true });
+window.addEventListener('pointerup', () => document.body.classList.remove('ic-down'), { passive: true });
+window.addEventListener('blur', () => {
+  icVisible = false;
+  document.body.classList.remove('ic-on', 'ic-down');
+});
+
+// Ensure crisp initial frame on metadata load
+video.addEventListener('loadedmetadata', () => {
+  if (!hovered && !manualPlay) {
+    video.currentTime = 0.4;
+    smoothTime = 0.4;
+    targetTime = 0.4;
+    video.pause();
+  }
+  updatePhaseLabel(video.currentTime || 0.4);
+});
+
+// 3. Unified 60fps inertial motion loop
+function tick(now) {
+  // Smooth cursor ring
+  if (icVisible) {
     rx += (cx - rx) * 0.22;
     ry += (cy - ry) * 0.22;
     icRing.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
   }
 
-  if (activeMode === 'video') {
-    tiltX += (tiltTx - tiltX) * 0.1;
-    tiltY += (tiltTy - tiltY) * 0.1;
-    const sc = Number(videoFrame.dataset.scrollScale || 1);
-    videoFrame.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${sc})`;
-    if (scrollScrub && !isDraggingScrub && video.readyState >= 2) {
-      smoothVideoTime += (targetVideoTime - smoothVideoTime) * 0.14;
-      if (Math.abs(video.currentTime - smoothVideoTime) > 0.015) {
-        video.currentTime = smoothVideoTime;
+  // Smooth spotlight & 3D tilt + scroll entrance scale
+  gx += (tgx - gx) * 0.1;
+  gy += (tgy - gy) * 0.1;
+  stage.style.setProperty('--gx', gx.toFixed(1) + '%');
+  stage.style.setProperty('--gy', gy.toFixed(1) + '%');
+
+  tiltX += (tiltTx - tiltX) * 0.1;
+  tiltY += (tiltTy - tiltY) * 0.1;
+  scrollScale += (targetScale - scrollScale) * 0.1;
+  shell.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${scrollScale.toFixed(4)})`;
+
+  // Priority: active page scroll smoothly scrubs video; hover plays organically
+  const isActivelyScrolling = (now - lastScrollTime) < 420;
+  if (!reduceMotion && video.readyState >= 2) {
+    if (isActivelyScrolling && !manualPlay) {
+      if (!video.paused) video.pause();
+      smoothTime += (targetTime - smoothTime) * 0.16;
+      if (Math.abs(video.currentTime - smoothTime) > 0.014) {
+        video.currentTime = smoothTime;
       }
+      updatePhaseLabel(smoothTime);
+    } else if (hovered || manualPlay) {
+      if (video.paused) video.play().catch(() => {});
+      smoothTime = video.currentTime;
+      updatePhaseLabel(video.currentTime);
+    } else {
+      // Gently finish scroll scrub deceleration
+      smoothTime += (targetTime - smoothTime) * 0.14;
+      if (Math.abs(video.currentTime - smoothTime) > 0.016) {
+        video.currentTime = smoothTime;
+      }
+      updatePhaseLabel(smoothTime);
     }
-    updateVideoUI();
-  }
-
-  if (activeMode === 'diptych') {
-    dpx += (dtx - dpx) * 0.12;
-    dpy += (dty - dpy) * 0.12;
-    dipStage.style.setProperty('--px', dpx.toFixed(2) + 'px');
-    dipStage.style.setProperty('--py', dpy.toFixed(2) + 'px');
-    if (!dipPaused && !document.hidden) {
-      dipElapsed += dt;
-      if (dipElapsed >= DIP_DUR) showDip(dipIdx + 1);
-      dipProg.style.width = (dipElapsed / DIP_DUR * 100) + '%';
-    }
-  }
-
-  if (activeMode === 'deck') {
-    deckRx += (deckTrx - deckRx) * 0.12;
-    deckRy += (deckTry - deckRy) * 0.12;
-    deckPlane.style.transform = `rotateX(${deckRx.toFixed(2)}deg) rotateY(${deckRy.toFixed(2)}deg)`;
-  }
-
-  if (activeMode === 'marquee' && !reduceMotion.matches) {
-    const targetSpd = mqHover ? 0.22 : 1.0;
-    mqSpeed += (targetSpd - mqSpeed) * 0.08;
-    const half = (ITEMS.length * 172) || 1200;
-    mqX1 = (mqX1 + dt * 0.055 * mqSpeed) % half;
-    mqX2 = (mqX2 + dt * 0.048 * mqSpeed) % half;
-    mqTop.style.transform = `translate3d(${-mqX1.toFixed(2)}px, 0, 0)`;
-    mqBot.style.transform = `translate3d(${(mqX2 - half).toFixed(2)}px, 0, 0)`;
   }
 
   requestAnimationFrame(tick);
