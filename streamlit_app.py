@@ -43,15 +43,28 @@ def html(markup: str) -> None:
     st.markdown(markup, unsafe_allow_html=True)
 
 
+def _file_sig(rel_path: str) -> tuple[int, int]:
+    st_info = (ROOT / rel_path).stat()
+    return (st_info.st_mtime_ns, st_info.st_size)
+
+
 @st.cache_data(show_spinner=False)
-def read_text_asset(rel_path: str) -> str:
+def _read_text_cached(rel_path: str, sig: tuple[int, int]) -> str:
     return (ROOT / rel_path).read_text(encoding="utf-8")
 
 
+def read_text_asset(rel_path: str) -> str:
+    return _read_text_cached(rel_path, _file_sig(rel_path))
+
+
 @st.cache_data(show_spinner=False)
-def data_uri(rel_path: str, mime: str) -> str:
+def _data_uri_cached(rel_path: str, mime: str, sig: tuple[int, int]) -> str:
     raw = (ROOT / rel_path).read_bytes()
     return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
+
+
+def data_uri(rel_path: str, mime: str) -> str:
+    return _data_uri_cached(rel_path, mime, _file_sig(rel_path))
 
 
 # Load unified Studio Plato x Premotio stylesheet once
@@ -225,7 +238,7 @@ def motion_studio() -> None:
         .replace("__VIDEO__", video_uri)
         .replace("__POSTER__", poster_uri)
     )
-    components.html(markup, height=530, scrolling=False)
+    components.html(markup, height=562, scrolling=False)
 
 
 def gallery(indices) -> str:
@@ -462,20 +475,37 @@ def analysis() -> None:
                 "01 / MASUKAN",
             )
             if source == "Koleksi CIFAKE":
-                def specimen_label(j):
-                    entry = INDEX[j]
-                    img_uri = data_uri(f"samples/{entry['file']}", "image/jpeg")
-                    return f"![Sampel {j + 1}]({img_uri}) {j + 1:02d} · {LABEL_ID[entry['label']]}"
+                if "selected_specimen" not in st.session_state:
+                    st.session_state.selected_specimen = min(1, len(INDEX) - 1)
+                i = int(st.session_state.selected_specimen) % len(INDEX)
 
-                i = st.radio(
-                    "Pilih spesimen",
-                    list(range(len(INDEX))),
-                    index=min(1, len(INDEX) - 1),
-                    format_func=specimen_label,
-                    key="specimen_picker",
-                    horizontal=True,
-                    label_visibility="collapsed",
-                )
+                for row_start in range(0, len(INDEX), 4):
+                    row_cols = st.columns(4, gap="small")
+                    for offset, col in enumerate(row_cols):
+                        idx = row_start + offset
+                        if idx >= len(INDEX):
+                            continue
+                        entry = INDEX[idx]
+                        is_sel = idx == i
+                        img_uri = data_uri(f"samples/{entry['file']}", "image/jpeg")
+                        lbl = LABEL_ID[entry["label"]]
+                        with col:
+                            html(
+                                f'<div class="rc-spec-card {"active" if is_sel else ""}" data-cursor="PILIH">'
+                                f'<div class="rc-spec-thumb">'
+                                f'<img src="{img_uri}" alt="Spesimen {idx + 1:02d} {escape(lbl)}">'
+                                f'<span class="rc-spec-badge">{idx + 1:02d}</span>'
+                                f"</div></div>"
+                            )
+                            if st.button(
+                                lbl,
+                                key=f"spec_btn_{idx}",
+                                type="primary" if is_sel else "secondary",
+                                width="stretch",
+                            ):
+                                st.session_state.selected_specimen = idx
+                                st.rerun()
+
                 item = INDEX[i]
                 name = item["source"]
                 fingerprint = f"cifake:{i}"

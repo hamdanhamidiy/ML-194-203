@@ -12,8 +12,12 @@
     const reduceMotion = P.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarse = P.matchMedia('(pointer: coarse)').matches;
 
-    if (!P.__rcStudioV2) {
-      P.__rcStudioV2 = {
+    // Cleanly remove any old class that could ever hide elements
+    D.documentElement.classList.remove('rc-js-ready');
+    D.documentElement.setAttribute('data-scroll-engine', 'js');
+
+    if (!P.__rcStudioV3) {
+      P.__rcStudioV3 = {
         mx: -200,
         my: -200,
         rx: -200,
@@ -26,13 +30,9 @@
         running: false
       };
     }
-    const S = P.__rcStudioV2;
+    const S = P.__rcStudioV3;
 
-    // Clean up any legacy class from v1 and mark JS scroll engine active
-    D.documentElement.classList.remove('rc-js-ready');
-    D.documentElement.setAttribute('data-scroll-engine', 'js');
-
-    // 1. Ensure top scroll progress hairline exists
+    // 1. Top Scroll Progress Hairline
     if (!D.getElementById('rc-scroll-bar')) {
       const bar = D.createElement('div');
       bar.id = 'rc-scroll-bar';
@@ -40,7 +40,26 @@
       D.body.appendChild(bar);
     }
 
-    // 2. Ensure global smooth-lerp custom cursor exists (desktop fine pointer only)
+    // 2. Floating Back-to-Top Studio Pill
+    let topBtn = D.getElementById('rc-top-btn');
+    if (!topBtn) {
+      topBtn = D.createElement('button');
+      topBtn.id = 'rc-top-btn';
+      topBtn.type = 'button';
+      topBtn.textContent = '↑ TOP';
+      topBtn.setAttribute('aria-label', 'Kembali ke atas');
+      topBtn.addEventListener('click', function () {
+        const sc = findScroller();
+        if (sc && sc.scrollTo) {
+          sc.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          P.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+      D.body.appendChild(topBtn);
+    }
+
+    // 3. Global Smooth-Lerp Custom Cursor
     if (!reduceMotion && !isCoarse) {
       if (!D.getElementById('rc-cursor-dot')) {
         const dot = D.createElement('div');
@@ -76,31 +95,22 @@
       if (target.closest('[data-testid="stBaseButton-primary"]')) {
         return { label: 'JALANKAN ↗', accent: true };
       }
-      if (target.closest('.st-key-specimen_picker label')) {
+      if (target.closest('.rc-spec-card') || target.closest('.st-key-studio_library button')) {
         return { label: 'PILIH', accent: true };
       }
-      if (target.closest('.rc-stat')) {
-        return { label: 'METRIK', accent: false };
-      }
-      if (target.closest('.rc-step')) {
-        return { label: 'TAHAP', accent: false };
-      }
-      if (target.closest('.rc-gallery figure') || target.closest('.rc-viewer')) {
-        return { label: 'PRATINJAU', accent: false };
-      }
-      if (target.closest('.rc-cell')) {
-        return { label: 'MATRIKS', accent: false };
-      }
-      if (target.closest('.st-key-editorial_nav button')) {
-        return { label: 'NAV', accent: false };
-      }
+      if (target.closest('.rc-stat')) return { label: 'METRIK', accent: false };
+      if (target.closest('.rc-step')) return { label: 'TAHAP', accent: false };
+      if (target.closest('.rc-gallery figure') || target.closest('.rc-viewer')) return { label: 'PRATINJAU', accent: false };
+      if (target.closest('.rc-cell')) return { label: 'MATRIKS', accent: false };
+      if (target.closest('.st-key-editorial_nav button')) return { label: 'NAV', accent: false };
+      if (target.closest('#rc-top-btn')) return { label: 'TOP ↑', accent: true };
       return { label: '', accent: false };
     }
 
     if (!S.listenersAttached) {
       S.listenersAttached = true;
 
-      // Capture scroll events on ANY Streamlit container (works in v1.50 and v1.57+)
+      // Capture scroll events across every Streamlit container
       D.addEventListener('scroll', function (e) {
         const t = e.target;
         if (t && t !== D && t.scrollHeight > t.clientHeight + 20) {
@@ -112,10 +122,7 @@
         D.addEventListener('pointermove', function (e) {
           S.mx = e.clientX;
           S.my = e.clientY;
-          if (S.rx < -100) {
-            S.rx = e.clientX;
-            S.ry = e.clientY;
-          }
+          if (S.rx < -100) { S.rx = e.clientX; S.ry = e.clientY; }
           const meta = resolveCursorMeta(e.target);
           if (meta && meta.hide) {
             D.body.classList.remove('rc-cursor-on', 'rc-cursor-pill', 'rc-cursor-accent');
@@ -131,21 +138,15 @@
           }
         }, { passive: true });
 
-        D.addEventListener('pointerdown', function () {
-          D.body.classList.add('rc-cursor-down');
-        }, { passive: true });
-
-        D.addEventListener('pointerup', function () {
-          D.body.classList.remove('rc-cursor-down');
-        }, { passive: true });
-
+        D.addEventListener('pointerdown', function () { D.body.classList.add('rc-cursor-down'); }, { passive: true });
+        D.addEventListener('pointerup', function () { D.body.classList.remove('rc-cursor-down'); }, { passive: true });
         D.addEventListener('pointerleave', function () {
           D.body.classList.remove('rc-cursor-on', 'rc-cursor-pill', 'rc-cursor-accent', 'rc-cursor-down');
         });
       }
     }
 
-    function getScrollMetrics() {
+    function findScroller() {
       const candidates = [
         S.activeScroller,
         D.querySelector('[data-testid="stAppViewContainer"]'),
@@ -154,13 +155,14 @@
         D.scrollingElement || D.documentElement
       ].filter(Boolean);
 
-      let scroller = null;
       for (const el of candidates) {
-        if (el.scrollHeight - el.clientHeight > 20) {
-          scroller = el;
-          break;
-        }
+        if (el.scrollHeight - el.clientHeight > 20) return el;
       }
+      return candidates[0] || D.documentElement;
+    }
+
+    function getScrollMetrics() {
+      const scroller = findScroller();
       if (!scroller) return { top: 0, max: 1, ratio: 0 };
       const top = (scroller === D.documentElement || scroller === D.body)
         ? (P.scrollY || scroller.scrollTop || 0)
@@ -174,7 +176,6 @@
       let lastBroadcast = -1;
 
       function frame() {
-        // Snappy smooth-lerp cursor (0.24 inertia: fluid yet crisp)
         if (dot && ring) {
           dot.style.transform = `translate3d(${S.mx}px, ${S.my}px, 0)`;
           S.rx += (S.mx - S.rx) * 0.24;
@@ -182,11 +183,14 @@
           ring.style.transform = `translate3d(${S.rx.toFixed(2)}px, ${S.ry.toFixed(2)}px, 0)`;
         }
 
-        // Scroll metrics + smooth damping
         const m = getScrollMetrics();
         S.scrollTarget = m.ratio;
         S.scrollSmooth += (S.scrollTarget - S.scrollSmooth) * 0.16;
         D.documentElement.style.setProperty('--rc-scroll', S.scrollSmooth.toFixed(4));
+
+        if (topBtn) {
+          topBtn.classList.toggle('show', m.top > 320);
+        }
 
         // Hero kinetic 3-column scroll motion
         const hero = D.querySelector('[data-scroll-scene="hero"]');
@@ -204,12 +208,11 @@
           }
         }
 
-        // Broadcast scroll progress to Motion Cinema iframe for Scroll-Scrub Video Motion
+        // Broadcast scroll progress to Motion Cinema iframe
         if (Math.abs(S.scrollSmooth - lastBroadcast) > 0.0004) {
           lastBroadcast = S.scrollSmooth;
           const vh = P.innerHeight || 800;
-          const iframes = D.querySelectorAll('iframe');
-          iframes.forEach(function (ifr) {
+          D.querySelectorAll('iframe').forEach(function (ifr) {
             try {
               const r = ifr.getBoundingClientRect();
               if (r.height < 120) return;
