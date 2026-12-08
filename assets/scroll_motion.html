@@ -1,45 +1,411 @@
 <style>
- .rc-id-scene,.rc-id-scene *{box-sizing:border-box}
-.rc-id-scene{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);min-height:440px;border:1px solid #dedfe5;border-radius:12px;overflow:clip;background:#fafafa;isolation:isolate}
-.rc-id-visual{position:relative;min-width:0;min-height:440px;overflow:clip;background:#e1e4ea;isolation:isolate}
-.rc-id-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06) 0%, rgba(12,16,28,.08) 100%);pointer-events:none}
-.rc-id-field{position:absolute;left:50%;top:50%;width:150%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;transform:translate3d(calc(-50% - 42px),calc(-50% - 76px),0) rotate(-15deg) scale(1.08);transform-origin:center;will-change:transform}
-.rc-id-field figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px;background:#ffffff;color:#12151d;padding:8px;box-shadow:0 8px 24px rgba(16,22,33,.08);transition:transform .28s ease, box-shadow .28s ease;border-radius:2px}
-.rc-id-field figure:nth-child(4n+2){background:#2447de;color:#fff}.rc-id-field figure:nth-child(4n+4){background:#171a22;color:#fff}
-.rc-id-field figure:nth-child(3n){translate:0 14px}
-.rc-id-field figure:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(16,22,33,.12)}
-.rc-id-field img{width:100%;display:block;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#d9dce2}
-.rc-id-field figcaption{font:600 clamp(7px,1vw,11px)/1.25 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.rc-hero-scene, .rc-hero-scene * { box-sizing: border-box; }
 
-.rc-id-copy{min-width:0;padding:clamp(25px,3.6vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px}
-.rc-id-copy .rc-id-eyebrow{font:500 10px/1.4 ui-monospace,monospace;letter-spacing:.075em;color:#626773;margin:0!important;padding:0!important}
-.rc-id-copy h1{font:550 clamp(32px,4.15vw,59px)/1.04 Arial,Helvetica,sans-serif!important;letter-spacing:-.055em!important;margin:0!important;padding:0!important;color:#151820!important;max-width:none;overflow-wrap:normal}
-.rc-id-copy h1 em{color:#2447de;font-style:normal;display:block}
-.rc-id-copy .rc-id-desc{max-width:49ch;font-size:clamp(14px,1.15vw,16px);line-height:1.55;color:#484e59;margin:0!important;padding:0!important}
-.rc-id-copy .rc-id-note{font:500 11px/1.5 ui-monospace,monospace;letter-spacing:0;color:#626773;margin:3px 0 0!important;padding:10px 0 0!important;border-top:1px solid #dedfe5;max-width:none}
-.rc-id-progress{position:absolute;bottom:14px;left:14px;right:14px;height:2px;background:rgba(255,255,255,.6);z-index:2;pointer-events:none;overflow:clip}
-.rc-id-progress i{display:block;height:100%;background:#2447de;transform:scaleX(0);transform-origin:left}
-@supports(animation-timeline:scroll(nearest block)){
- .rc-id-field{animation:rcIdTravel linear both;animation-timeline:scroll(nearest block);animation-range:0px 470px}
- .rc-id-progress i{animation:rcIdProgress linear both;animation-timeline:scroll(nearest block);animation-range:0px 470px}
- @keyframes rcIdTravel{from{transform:translate3d(calc(-50% - 42px),calc(-50% - 76px),0) rotate(-15deg) scale(1.08)}to{transform:translate3d(calc(-50% + 68px),calc(-50% + 112px),0) rotate(-8deg) scale(1.14)}}
- @keyframes rcIdProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rc-hero-scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  min-height: 510px;
+  border: 1px solid rgba(20, 21, 25, 0.09);
+  border-radius: 20px;
+  overflow: clip;
+  background: #FFFFFF;
+  box-shadow: 0 2px 4px rgba(20, 21, 25, 0.03), 0 18px 48px rgba(20, 21, 25, 0.06);
+  isolation: isolate;
+  --rc-hero-p: 0;
 }
 
-@media(max-width:950px) and (min-width:761px){.rc-id-scene,.rc-id-visual{min-height:400px}.rc-id-copy{padding:24px;gap:14px}.rc-id-copy h1{font-size:clamp(31px,4.2vw,43px)!important}}
-@media(max-width:760px){.rc-id-scene{grid-template-columns:1fr;min-height:0}.rc-id-visual{min-height:clamp(220px,48vw,320px)}.rc-id-field{width:150%;gap:8px}.rc-id-field figure{padding:5px;gap:5px}.rc-id-copy{padding:23px 20px;gap:13px}.rc-id-copy h1{font-size:clamp(32px,6.8vw,46px)!important}.rc-id-copy .rc-id-desc{font-size:14px;max-width:60ch}}
-@media(max-width:380px){.rc-id-visual{min-height:205px}.rc-id-copy{padding:18px 15px}.rc-id-copy h1{font-size:30px!important}.rc-id-field{width:164%}}
-@media(prefers-reduced-motion:reduce){.rc-id-field,.rc-id-progress i{animation:none!important;will-change:auto}.rc-id-field figure{transition:none!important;transform:none!important}}
+.rc-hero-copy {
+  min-width: 0;
+  padding: clamp(28px, 4vw, 54px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  background:
+    radial-gradient(640px circle at 12% 10%, rgba(36, 71, 222, 0.055), transparent 62%),
+    #FFFFFF;
+}
+
+.rc-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rc-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 21, 25, 0.1);
+  background: #F5F5F7;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #464A57;
+}
+
+.rc-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2447DE;
+  box-shadow: 0 0 0 3px rgba(36, 71, 222, 0.18);
+  animation: rcDotPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes rcDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.65; }
+}
+
+.rc-hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rc-hero-scene h1 {
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: clamp(2.45rem, 4.5vw, 4.35rem) !important;
+  font-weight: 500 !important;
+  line-height: 0.96 !important;
+  letter-spacing: -0.045em !important;
+  color: #141519 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.rc-hero-scene h1 em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #2447DE;
+  letter-spacing: -0.015em;
+  display: inline-block;
+}
+
+.rc-hero-desc {
+  max-width: 46ch;
+  font-size: clamp(14.5px, 1.15vw, 16px);
+  line-height: 1.62;
+  color: #464A57;
+  margin: 0 !important;
+}
+
+.rc-hero-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(20, 21, 25, 0.09);
+}
+
+.rc-hero-spec span {
+  display: block;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #767A88;
+  margin-bottom: 4px;
+}
+
+.rc-hero-spec b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #141519;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Right Column: Premotio 3D Kinetic Scroll Field */
+.rc-hero-visual {
+  position: relative;
+  min-width: 0;
+  min-height: 510px;
+  overflow: clip;
+  background: #141519;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  isolation: isolate;
+}
+
+.rc-hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(20, 21, 25, 0.72) 0%, transparent 18%, transparent 80%, rgba(20, 21, 25, 0.86) 100%),
+    radial-gradient(460px circle at 50% 50%, transparent 45%, rgba(12, 13, 18, 0.55) 100%);
+}
+
+.rc-hero-hud-top,
+.rc-hero-hud-bot {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.78);
+  pointer-events: none;
+}
+
+.rc-hero-hud-top { top: 16px; }
+.rc-hero-hud-bot { bottom: 16px; flex-direction: column; align-items: stretch; gap: 8px; }
+
+.rc-hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.rc-hud-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(20, 21, 25, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.rc-hero-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.rc-hero-track i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #FFFFFF 0%, #4E72FF 100%);
+  transform-origin: left center;
+  transform: scaleX(calc(0.12 + var(--rc-hero-p, 0) * 0.88));
+  will-change: transform;
+}
+
+/* 3 Counter-Moving Kinetic Columns */
+.rc-kinetic-stage {
+  position: absolute;
+  inset: -40px -24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  transform: rotate(-11deg) scale(1.06);
+  transform-origin: center;
+  z-index: 1;
+}
+
+.rc-k-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  will-change: transform;
+}
+
+.rc-k-col.col-a {
+  transform: translate3d(0, calc(-28px - var(--rc-hero-p, 0) * 110px), 0);
+}
+
+.rc-k-col.col-b {
+  transform: translate3d(0, calc(-110px + var(--rc-hero-p, 0) * 125px), 0);
+}
+
+.rc-k-col.col-c {
+  transform: translate3d(0, calc(-16px - var(--rc-hero-p, 0) * 95px), 0);
+}
+
+.rc-k-card {
+  margin: 0;
+  background: #FFFFFF;
+  color: #141519;
+  padding: 8px;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.rc-k-card.dark {
+  background: #1D2028;
+  color: #F5F5F7;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.rc-k-card.cobalt {
+  background: #2447DE;
+  color: #FFFFFF;
+}
+
+.rc-k-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.rc-k-card img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 6px;
+  background: #E6E8EE;
+}
+
+.rc-k-card.dark img {
+  background: #2A2E39;
+}
+
+.rc-k-card figcaption {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0.9;
+}
+
+/* Native CSS Scroll-Timeline progressive fallback if JS scroll isn't attached */
+@supports (animation-timeline: scroll(nearest block)) {
+  html:not(.rc-js-ready) .rc-k-col.col-a {
+    animation: rcColUp linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0px 520px;
+  }
+  html:not(.rc-js-ready) .rc-k-col.col-b {
+    animation: rcColDown linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0px 520px;
+  }
+  html:not(.rc-js-ready) .rc-k-col.col-c {
+    animation: rcColUp linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0px 520px;
+  }
+  @keyframes rcColUp {
+    from { transform: translate3d(0, -18px, 0); }
+    to { transform: translate3d(0, -120px, 0); }
+  }
+  @keyframes rcColDown {
+    from { transform: translate3d(0, -110px, 0); }
+    to { transform: translate3d(0, 15px, 0); }
+  }
+}
+
+@media (max-width: 960px) {
+  .rc-hero-scene {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .rc-hero-visual {
+    min-height: 360px;
+  }
+  .rc-kinetic-stage {
+    inset: -32px -18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .rc-hero-copy {
+    padding: 22px 18px;
+    gap: 18px;
+  }
+  .rc-hero-specs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rc-hero-specs .rc-hero-spec:last-child {
+    grid-column: span 2;
+  }
+  .rc-hero-visual {
+    min-height: 290px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-pill-dot,
+  .rc-k-col {
+    animation: none !important;
+    transform: none !important;
+  }
+  .rc-k-card {
+    transition: none !important;
+  }
+}
 </style>
-<section class="rc-id-scene" aria-label="Klasifikasi gambar asli dan buatan AI">
-  <div class="rc-id-visual">
-    <div class="rc-id-field">__CARDS__</div>
-    <div class="rc-id-progress" aria-hidden="true"><i></i></div>
+
+<section class="rc-hero-scene" data-scroll-scene="hero" data-cursor="EXPLORE" aria-label="Ruang Citra — Klasifikasi gambar asli dan buatan AI">
+  <div class="rc-hero-copy">
+    <div class="rc-hero-top">
+      <span class="rc-pill-tag"><i class="rc-pill-dot" aria-hidden="true"></i>PROYEK AKHIR ML · UMM 2026</span>
+      <span class="rc-meta">CIFAKE · 32 × 32 PX</span>
+    </div>
+
+    <div class="rc-hero-main">
+      <h1>Gambar asli atau <em>buatan AI?</em></h1>
+      <p class="rc-hero-desc">Studi perbandingan representasi visual <strong>ResNet-18</strong> dan <strong>CLIP ViT-B/32</strong> berbobot tetap dengan regresi logistik serta SVM linear untuk membedakan citra fotografi asli dan citra sintetis.</p>
+    </div>
+
+    <div class="rc-hero-specs">
+      <div class="rc-hero-spec">
+        <span>Model terpilih</span>
+        <b>CLIP + SVM</b>
+      </div>
+      <div class="rc-hero-spec">
+        <span>Macro-F1 Validasi</span>
+        <b>94,30%</b>
+      </div>
+      <div class="rc-hero-spec">
+        <span>Akurasi Uji</span>
+        <b>94,03%</b>
+      </div>
+    </div>
   </div>
-  <div class="rc-id-copy">
-    <p class="rc-id-eyebrow">PROYEK AKHIR PEMBELAJARAN MESIN</p>
-    <h1>Gambar asli atau <em>buatan AI?</em></h1>
-    <p class="rc-id-desc">Penelitian ini membandingkan fitur visual ResNet-18 dan CLIP untuk klasifikasi gambar asli dan buatan AI menggunakan regresi logistik dan SVM linear.</p>
-    <p class="rc-id-note">Contoh gambar CIFAKE · 32 × 32 piksel</p>
+
+  <div class="rc-hero-visual" data-cursor="SCROLL MOTION">
+    <div class="rc-hero-hud-top">
+      <span class="rc-hud-pill">KINETIC SPECIMEN FIELD</span>
+      <span class="rc-hud-pill" data-hero-pct>SCROLL · 00%</span>
+    </div>
+
+    <div class="rc-kinetic-stage" aria-hidden="true">
+      <div class="rc-k-col col-a">__COL_A__</div>
+      <div class="rc-k-col col-b">__COL_B__</div>
+      <div class="rc-k-col col-c">__COL_C__</div>
+    </div>
+
+    <div class="rc-hero-hud-bot">
+      <div class="rc-hud-row">
+        <span>ARCHIVAL SPECIMENS · 01–08</span>
+        <span>FROZEN 512-D FEATURES</span>
+      </div>
+      <div class="rc-hero-track" aria-hidden="true"><i></i></div>
+    </div>
   </div>
 </section>

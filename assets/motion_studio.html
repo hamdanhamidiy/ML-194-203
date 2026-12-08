@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --obsidian: #121318;
+  --obsidian-2: #1B1D25;
+  --ink: #141519;
+  --muted: #767A88;
+  --line: rgba(20, 21, 25, 0.1);
+  --line-dark: rgba(255, 255, 255, 0.11);
+  --cobalt: #2447DE;
+  --cobalt-glow: #5878FF;
+  --coral: #D65638;
+  --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.studio-shell {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(20, 21, 25, 0.03), 0 18px 46px rgba(20, 21, 25, 0.06);
+}
+
+/* Top Premotio Preset Bar */
+.studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+  flex-wrap: wrap;
+}
+
+.preset-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #EFEFF3;
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.preset-btn {
+  border: 0;
+  background: transparent;
+  color: #545866;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.25s var(--ease-studio), color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.preset-btn:hover {
+  color: var(--ink);
+}
+
+.preset-btn.active {
+  background: var(--obsidian);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(20, 21, 25, 0.16);
+}
+
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #FAFAFC;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cobalt);
+}
+
+/* Main Stage Viewport */
+.viewport {
+  position: relative;
+  height: 432px;
+  background: var(--obsidian);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.mode-panel {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.985);
+  transition: opacity 0.45s var(--ease-studio), transform 0.55s var(--ease-expo);
+}
+
+.mode-panel.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+/* =========================================
+   MODE 1: HD VIDEO MOTION & SCROLL SCRUBBER
+   ========================================= */
+.cinema-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 18px 22px 62px;
+  background:
+    radial-gradient(600px circle at 50% 45%, rgba(36, 71, 222, 0.14), transparent 65%),
+    linear-gradient(180deg, #121318 0%, #0D0E12 100%);
+  perspective: 1100px;
+}
+
+.video-frame {
+  position: relative;
+  width: min(100%, 668px);
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  transform-style: preserve-3d;
+  will-change: transform;
+  background: #0F1015;
+  cursor: pointer;
+}
+
+.video-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-overlay-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.v-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(18, 19, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(245, 245, 247, 0.88);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.v-pill.cobalt {
+  background: rgba(36, 71, 222, 0.85);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Cinema Bottom Control Dock */
+.cinema-dock {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(24, 26, 33, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #F5F5F7;
+  z-index: 5;
+}
+
+.dock-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-expo);
+}
+
+.dock-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.dock-btn.active {
+  background: var(--cobalt);
+  border-color: var(--cobalt-glow);
+}
+
+.scrubber {
+  position: relative;
+  flex: 1 1 auto;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.scrubber-rail {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.scrubber-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #FFFFFF 0%, var(--cobalt-glow) 100%);
+  border-radius: 99px;
+}
+
+.scrubber-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid var(--cobalt);
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: transform 0.2s var(--ease-expo);
+  pointer-events: none;
+}
+
+.scrubber:hover .scrubber-thumb {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.timecode {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: rgba(245, 245, 247, 0.78);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* =========================================
+   MODE 2: STUDIO PLATO ARCHITECTURAL DIPTYCH
+   ========================================= */
+.diptych-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  --px: 0px;
+  --py: 0px;
+}
+
+.dip-pane {
+  position: relative;
+  overflow: hidden;
+  background: #141519;
+  isolation: isolate;
+}
+
+.dip-pane.right {
+  background: #F5F5F7;
+}
+
+.dip-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: opacity 0.65s var(--ease-studio), clip-path 0.85s var(--ease-expo);
+}
+
+.dip-pane.right .dip-layer {
+  clip-path: inset(0 0 0 100%);
+}
+
+.dip-layer.on,
+.dip-pane.right .dip-layer.on {
+  opacity: 1;
+  clip-path: inset(0);
+}
+
+.dip-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tex) center / cover;
+  filter: blur(42px) saturate(0.75);
+  transform: scale(1.3);
+  opacity: 0.26;
+}
+
+.dip-card {
+  position: relative;
+  z-index: 2;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36);
+  transform: translate3d(var(--px), var(--py), 0) scale(0.95);
+  transition: transform 0.7s var(--ease-expo);
+}
+
+.dip-pane.right .dip-card {
+  background: #141519;
+  box-shadow: 0 22px 48px rgba(20, 21, 25, 0.18);
+}
+
+.dip-layer.on .dip-card {
+  transform: translate3d(var(--px), var(--py), 0) scale(1);
+}
+
+.dip-card img {
+  display: block;
+  width: min(50vw, 204px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  background: #E8EBF1;
+}
+
+.dip-meta {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(245, 245, 247, 0.85);
+  pointer-events: none;
+}
+
+.dip-pane.right .dip-meta {
+  color: #464A57;
+}
+
+.dip-meta strong {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.dip-source {
+  position: absolute;
+  bottom: 58px;
+  left: 18px;
+  right: 18px;
+  z-index: 4;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: rgba(245, 245, 247, 0.75);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.dip-pane.right .dip-source {
+  color: #6E7280;
+}
+
+.dip-controls {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(18, 19, 24, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  color: #FFFFFF;
+}
+
+.dip-prog {
+  width: 96px;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.dip-prog i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: #FFFFFF;
+}
+
+/* =========================================
+   MODE 3: PREMOTIO 3D KINETIC PAPER DECK
+   ========================================= */
+.deck-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(560px circle at 50% 45%, rgba(36, 71, 222, 0.16), transparent 65%),
+    linear-gradient(180deg, #141519 0%, #101116 100%);
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.deck-plane {
+  position: relative;
+  width: min(94%, 760px);
+  height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.deck-card {
+  position: absolute;
+  width: 162px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: #141519;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.65s var(--ease-expo), box-shadow 0.45s ease, opacity 0.4s ease;
+  user-select: none;
+}
+
+.deck-card.is-fake {
+  background: #1C1E26;
+  color: #F5F5F7;
+  border-color: rgba(214, 86, 56, 0.42);
+}
+
+.deck-card.is-active {
+  z-index: 20 !important;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.62), 0 0 0 2px var(--cobalt-glow);
+}
+
+.deck-card.is-fake.is-active {
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.62), 0 0 0 2px var(--coral);
+}
+
+.deck-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  background: #E6E8EF;
+  margin-bottom: 8px;
+}
+
+.deck-card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.deck-card-src {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  opacity: 0.68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deck-caption {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.72);
+}
+
+/* Internal Synchronized Smooth-Lerp Cursor */
+.icursor-dot,
+.icursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform;
+}
+
+.icursor-dot {
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: opacity 0.2s ease;
+}
+
+.icursor-ring {
+  min-width: 72px;
+  height: 28px;
+  padding: 0 12px;
+  margin-left: -36px;
+  margin-top: -14px;
+  border-radius: 999px;
+  background: rgba(20, 21, 25, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.icursor-ring.cobalt {
+  background: rgba(36, 71, 222, 0.92);
+}
+
+body.ic-on .icursor-ring { opacity: 1; }
+body.ic-dot .icursor-dot { opacity: 1; }
+
+@media (max-width: 640px) {
+  .viewport { height: 372px; }
+  .bar-right { display: none; }
+  .preset-btn { padding: 6px 10px; font-size: 9.5px; }
+  .dip-card img { width: min(38vw, 150px); }
+  .deck-card { width: 132px; }
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .icursor-dot, .icursor-ring { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-panel, .dip-layer, .dip-card, .deck-card { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="studio-shell" id="shell">
+  <div class="studio-bar">
+    <div class="preset-group" role="tablist" aria-label="Mode tampilan motion">
+      <button class="preset-btn active" data-mode="video" role="tab" aria-selected="true">01 · Video Motion</button>
+      <button class="preset-btn" data-mode="diptych" role="tab" aria-selected="false">02 · Diptych Split</button>
+      <button class="preset-btn" data-mode="deck" role="tab" aria-selected="false">03 · Kinetic Deck</button>
+    </div>
+    <div class="bar-right">
+      <span class="status-chip"><i class="status-dot"></i><span id="modeStatus">HD 1280×720 · AUTO LOOP</span></span>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <!-- MODE 1: HD VIDEO MOTION & SCROLL-SCRUB -->
+    <section class="mode-panel active" id="panel-video" aria-label="Pemutar video motion studi CIFAKE">
+      <div class="cinema-wrap" id="cinemaWrap">
+        <div class="video-frame" id="videoFrame" data-ic="PLAY / PAUSE">
+          <video id="reelVideo" muted playsinline loop preload="auto" poster="__POSTER__">
+            <source src="__VIDEO__" type="video/mp4">
+          </video>
+          <div class="video-overlay-tag">
+            <span class="v-pill">RUANG.CITRA · MOTION REEL</span>
+            <span class="v-pill cobalt" id="playbackBadge">AUTO CINEMA</span>
+          </div>
+        </div>
+
+        <div class="cinema-dock">
+          <button class="dock-btn" id="btnPlay" aria-label="Putar atau jeda video">⏸</button>
+          <button class="dock-btn" id="btnScrollMode" title="Sinkronkan frame video dengan scroll halaman" data-ic="TOGGLE SCRUB">SCROLL SCRUB</button>
+          <div class="scrubber" id="scrubber" data-ic="DRAG SCRUB">
+            <div class="scrubber-rail"><div class="scrubber-fill" id="scrubFill"></div></div>
+            <div class="scrubber-thumb" id="scrubThumb"></div>
+          </div>
+          <span class="timecode" id="timecode">00:00.0 / 00:08.0</span>
+          <button class="dock-btn" id="btnSpeed" title="Ubah kecepatan putar">1.0×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: STUDIO PLATO DIPTYCH SPLIT -->
+    <section class="mode-panel" id="panel-diptych" aria-label="Perbandingan diptych citra asli dan sintetis">
+      <div class="diptych-stage" id="dipStage" data-ic="NEXT PAIR →">
+        <div class="dip-pane left" id="dipReal">
+          <div class="dip-meta"><strong>ASLI</strong><span>01 / CIFAR-10</span></div>
+          <div class="dip-source"><span id="realSrc"></span><span>32 × 32 PX</span></div>
+        </div>
+        <div class="dip-pane right" id="dipFake">
+          <div class="dip-meta"><strong>SINTETIS</strong><span>02 / STABLE DIFFUSION</span></div>
+          <div class="dip-source"><span id="fakeSrc"></span><span>32 × 32 PX</span></div>
+        </div>
+        <div class="dip-controls" id="dipControls">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="timecode" id="dipCount">01 / 04</span>
+            <div class="dip-prog"><i id="dipProg"></i></div>
+          </div>
+          <div style="display:flex;gap:5px">
+            <button class="dock-btn" id="dipPrev" aria-label="Pasangan sebelumnya">←</button>
+            <button class="dock-btn" id="dipToggle" aria-label="Jeda atau putar diptych">⏸</button>
+            <button class="dock-btn" id="dipNext" aria-label="Pasangan berikutnya">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: PREMOTIO 3D KINETIC PAPER DECK -->
+    <section class="mode-panel" id="panel-deck" aria-label="Galeri kartu kinetik 3D spesimen CIFAKE">
+      <div class="deck-stage" id="deckStage" data-ic="TILT 3D">
+        <div class="deck-plane" id="deckPlane"></div>
+        <div class="deck-caption">
+          <span id="deckFocus">PILIH KARTU UNTUK FOKUS</span>
+          <span>MOUSE 3D TILT · 8 SPESIMEN CIFAKE</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="icursor-dot" id="icDot" aria-hidden="true"></div>
+<div class="icursor-ring" id="icRing" aria-hidden="true">INSPECT</div>
+
+<script>
+const PAIRS = __PAIRS__;
+const ITEMS = __ITEMS__;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const isCoarse = matchMedia('(pointer: coarse)');
+
+// -----------------------------------------
+// 1. Mode Switcher (Premotio Preset Switch)
+// -----------------------------------------
+let activeMode = 'video';
+const modeStatus = document.getElementById('modeStatus');
+const presetBtns = document.querySelectorAll('.preset-btn');
+const panels = {
+  video: document.getElementById('panel-video'),
+  diptych: document.getElementById('panel-diptych'),
+  deck: document.getElementById('panel-deck')
+};
+
+function setMode(mode) {
+  activeMode = mode;
+  presetBtns.forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === mode));
+  if (mode === 'video') {
+    modeStatus.textContent = scrollScrub ? 'HD 1280×720 · SCROLL SCRUB' : 'HD 1280×720 · AUTO LOOP';
+    if (!scrollScrub && !videoPaused && !reduceMotion.matches) video.play().catch(() => {});
+  } else if (mode === 'diptych') {
+    modeStatus.textContent = 'STUDIO DIPTYCH · WIPE TRANSITION';
+    video.pause();
+  } else {
+    modeStatus.textContent = '3D KINETIC DECK · SPRING PHYSICS';
+    video.pause();
+  }
+}
+
+presetBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+// -----------------------------------------
+// 2. Video Cinema + Scroll-Scrub Engine
+// -----------------------------------------
+const video = document.getElementById('reelVideo');
+const videoFrame = document.getElementById('videoFrame');
+const cinemaWrap = document.getElementById('cinemaWrap');
+const btnPlay = document.getElementById('btnPlay');
+const btnScrollMode = document.getElementById('btnScrollMode');
+const btnSpeed = document.getElementById('btnSpeed');
+const scrubber = document.getElementById('scrubber');
+const scrubFill = document.getElementById('scrubFill');
+const scrubThumb = document.getElementById('scrubThumb');
+const timecode = document.getElementById('timecode');
+const playbackBadge = document.getElementById('playbackBadge');
+
+let videoPaused = reduceMotion.matches;
+let scrollScrub = false;
+let speeds = [0.5, 1.0, 1.5];
+let speedIdx = 1;
+let isDraggingScrub = false;
+let targetVideoTime = 0;
+let smoothVideoTime = 0;
+let tiltTx = 0, tiltTy = 0, tiltX = 0, tiltY = 0;
+
+function fmtTime(sec) {
+  const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
+  const mins = Math.floor(s / 60);
+  const rem = (s % 60).toFixed(1).padStart(4, '0');
+  return String(mins).padStart(2, '0') + ':' + rem;
+}
+
+function updateVideoUI() {
+  const dur = video.duration || 8.0;
+  const cur = video.currentTime || 0;
+  const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+  scrubFill.style.width = pct + '%';
+  scrubThumb.style.left = pct + '%';
+  timecode.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+  btnPlay.textContent = video.paused ? '▶' : '⏸';
+}
+
+function toggleVideoPlay() {
+  if (scrollScrub) {
+    setScrollScrub(false);
+  }
+  if (video.paused) {
+    videoPaused = false;
+    video.play().catch(() => {});
+  } else {
+    videoPaused = true;
+    video.pause();
+  }
+  updateVideoUI();
+}
+
+function setScrollScrub(on) {
+  scrollScrub = on;
+  btnScrollMode.classList.toggle('active', on);
+  playbackBadge.textContent = on ? 'SCROLL-DRIVEN' : 'AUTO CINEMA';
+  modeStatus.textContent = on ? 'HD 1280×720 · SCROLL SCRUB' : 'HD 1280×720 · AUTO LOOP';
+  videoFrame.dataset.ic = on ? 'SCROLL PAGE' : 'PLAY / PAUSE';
+  if (on) {
+    video.pause();
+    smoothVideoTime = video.currentTime || 0;
+  } else if (!videoPaused && !reduceMotion.matches) {
+    video.play().catch(() => {});
+  }
+  updateVideoUI();
+}
+
+videoFrame.addEventListener('click', toggleVideoPlay);
+btnPlay.addEventListener('click', e => { e.stopPropagation(); toggleVideoPlay(); });
+btnScrollMode.addEventListener('click', e => { e.stopPropagation(); setScrollScrub(!scrollScrub); });
+btnSpeed.addEventListener('click', e => {
+  e.stopPropagation();
+  speedIdx = (speedIdx + 1) % speeds.length;
+  video.playbackRate = speeds[speedIdx];
+  btnSpeed.textContent = speeds[speedIdx].toFixed(1) + '×';
+});
+
+function seekFromClientX(clientX) {
+  const rect = scrubber.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  const dur = video.duration || 8.0;
+  video.currentTime = ratio * dur;
+  targetVideoTime = video.currentTime;
+  smoothVideoTime = video.currentTime;
+  updateVideoUI();
+}
+
+scrubber.addEventListener('pointerdown', e => {
+  isDraggingScrub = true;
+  scrubber.setPointerCapture(e.pointerId);
+  seekFromClientX(e.clientX);
+});
+scrubber.addEventListener('pointermove', e => {
+  if (isDraggingScrub) seekFromClientX(e.clientX);
+});
+scrubber.addEventListener('pointerup', () => { isDraggingScrub = false; });
+
+// Wheel scrubbing when in Scroll-Scrub mode (works even without parent scroll)
+cinemaWrap.addEventListener('wheel', e => {
+  if (!scrollScrub) return;
+  const dur = video.duration || 8.0;
+  targetVideoTime = ((targetVideoTime + e.deltaY * 0.004) % dur + dur) % dur;
+}, { passive: true });
+
+cinemaWrap.addEventListener('pointermove', e => {
+  if (reduceMotion.matches || isCoarse.matches) return;
+  const r = cinemaWrap.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width - 0.5;
+  const ny = (e.clientY - r.top) / r.height - 0.5;
+  tiltTx = -ny * 7.5;
+  tiltTy = nx * 9.5;
+});
+cinemaWrap.addEventListener('pointerleave', () => { tiltTx = 0; tiltTy = 0; });
+
+// Receive parent scroll progress from our Streamlit Scroll Engine (same-origin)
+window.addEventListener('message', ev => {
+  if (!ev.data || ev.data.type !== 'rc-scroll') return;
+  const dur = video.duration || 8.0;
+  const p = Math.max(0, Math.min(1, ev.data.sectionProgress ?? ev.data.pageProgress ?? 0));
+  if (scrollScrub && activeMode === 'video' && !isDraggingScrub) {
+    targetVideoTime = p * Math.max(0.1, dur - 0.05);
+  }
+  // Subtle scroll-linked entrance scale on the video frame
+  const scale = 0.965 + Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5) * 0.035;
+  videoFrame.dataset.scrollScale = scale.toFixed(4);
+});
+
+if (!reduceMotion.matches) {
+  video.play().catch(() => {});
+}
+
+// -----------------------------------------
+// 3. Studio Plato Split Diptych
+// -----------------------------------------
+const dipStage = document.getElementById('dipStage');
+const dipReal = document.getElementById('dipReal');
+const dipFake = document.getElementById('dipFake');
+const realSrc = document.getElementById('realSrc');
+const fakeSrc = document.getElementById('fakeSrc');
+const dipCount = document.getElementById('dipCount');
+const dipProg = document.getElementById('dipProg');
+const dipToggle = document.getElementById('dipToggle');
+
+let dipIdx = 0;
+let dipPaused = reduceMotion.matches;
+let dipElapsed = 0;
+const DIP_DUR = 4800;
+
+function makeDipLayer(item) {
+  const el = document.createElement('div');
+  el.className = 'dip-layer';
+  el.style.setProperty('--tex', 'url("' + item.image + '")');
+  const card = document.createElement('div');
+  card.className = 'dip-card';
+  const img = document.createElement('img');
+  img.src = item.image;
+  img.alt = 'CIFAKE ' + item.label + ' ' + item.name;
+  card.appendChild(img);
+  el.appendChild(card);
+  return el;
+}
+
+function showDip(next) {
+  if (!PAIRS.length) return;
+  dipIdx = (next + PAIRS.length) % PAIRS.length;
+  dipElapsed = 0;
+  const [a, b] = PAIRS[dipIdx];
+  [[dipReal, a, realSrc], [dipFake, b, fakeSrc]].forEach(([pane, item, srcEl]) => {
+    const old = pane.querySelectorAll('.dip-layer');
+    const layer = makeDipLayer(item);
+    old.forEach(x => { x.classList.remove('on'); setTimeout(() => x.remove(), 900); });
+    pane.prepend(layer);
+    srcEl.textContent = item.name;
+    requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
+  });
+  dipCount.textContent = String(dipIdx + 1).padStart(2, '0') + ' / ' + String(PAIRS.length).padStart(2, '0');
+  dipProg.style.width = '0%';
+}
+
+dipStage.addEventListener('click', e => {
+  if (e.target.closest('#dipControls')) return;
+  showDip(dipIdx + 1);
+});
+document.getElementById('dipPrev').addEventListener('click', e => { e.stopPropagation(); showDip(dipIdx - 1); });
+document.getElementById('dipNext').addEventListener('click', e => { e.stopPropagation(); showDip(dipIdx + 1); });
+dipToggle.addEventListener('click', e => {
+  e.stopPropagation();
+  dipPaused = !dipPaused;
+  dipToggle.textContent = dipPaused ? '▶' : '⏸';
+});
+
+let dpx = 0, dpy = 0, dtx = 0, dty = 0;
+dipStage.addEventListener('pointermove', e => {
+  if (reduceMotion.matches || isCoarse.matches) return;
+  const r = dipStage.getBoundingClientRect();
+  dtx = ((e.clientX - r.left) / r.width - 0.5) * 18;
+  dty = ((e.clientY - r.top) / r.height - 0.5) * 14;
+});
+dipStage.addEventListener('pointerleave', () => { dtx = 0; dty = 0; });
+showDip(0);
+
+// -----------------------------------------
+// 4. Premotio 3D Kinetic Paper Deck
+// -----------------------------------------
+const deckStage = document.getElementById('deckStage');
+const deckPlane = document.getElementById('deckPlane');
+const deckFocus = document.getElementById('deckFocus');
+let activeDeckIdx = 1;
+let deckRx = 0, deckRy = 0, deckTrx = 0, deckTry = 0;
+
+function buildDeck() {
+  deckPlane.innerHTML = '';
+  ITEMS.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'deck-card' + (item.raw_label === 'FAKE' ? ' is-fake' : '');
+    card.dataset.ic = 'INSPECT';
+    card.innerHTML =
+      '<img src="' + item.image + '" alt="CIFAKE ' + item.label + '">' +
+      '<div class="deck-card-meta"><span>' + item.num + '</span><span>' + item.label + '</span></div>' +
+      '<div class="deck-card-src">' + item.name + '</div>';
+    card.addEventListener('click', () => {
+      activeDeckIdx = idx;
+      layoutDeck();
+    });
+    deckPlane.appendChild(card);
+  });
+  layoutDeck();
+}
+
+function layoutDeck() {
+  const cards = deckPlane.querySelectorAll('.deck-card');
+  const total = cards.length;
+  cards.forEach((card, i) => {
+    const offset = i - activeDeckIdx;
+    const abs = Math.abs(offset);
+    const isAct = i === activeDeckIdx;
+    card.classList.toggle('is-active', isAct);
+    const tx = offset * 88;
+    const ty = abs * 10 - (isAct ? 14 : 0);
+    const tz = isAct ? 95 : -abs * 42;
+    const rotZ = offset * 4.5;
+    const rotY = offset * -9;
+    card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+    card.style.zIndex = String(15 - abs);
+    card.style.opacity = String(Math.max(0.45, 1 - abs * 0.14));
+  });
+  const sel = ITEMS[activeDeckIdx];
+  if (sel) {
+    deckFocus.textContent = `FOKUS: ${sel.num} / ${sel.label} · ${sel.name}`;
+  }
+}
+
+deckStage.addEventListener('pointermove', e => {
+  if (reduceMotion.matches || isCoarse.matches) return;
+  const r = deckStage.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width - 0.5;
+  const ny = (e.clientY - r.top) / r.height - 0.5;
+  deckTrx = -ny * 14;
+  deckTry = nx * 18;
+});
+deckStage.addEventListener('pointerleave', () => { deckTrx = 0; deckTry = 0; });
+buildDeck();
+
+// -----------------------------------------
+// 5. Internal Smooth-Lerp Custom Cursor
+// -----------------------------------------
+const icDot = document.getElementById('icDot');
+const icRing = document.getElementById('icRing');
+let cx = -100, cy = -100, rx = -100, ry = -100;
+
+if (!isCoarse.matches && !reduceMotion.matches) {
+  document.addEventListener('pointermove', e => {
+    cx = e.clientX;
+    cy = e.clientY;
+    icDot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    const hit = e.target.closest('[data-ic]');
+    const onControl = e.target.closest('button') && !e.target.closest('[data-ic]');
+    if (hit && !onControl) {
+      icRing.textContent = hit.dataset.ic;
+      icRing.classList.toggle('cobalt', hit.dataset.ic === 'NEXT PAIR →' || hit.dataset.ic === 'INSPECT');
+      document.body.classList.add('ic-on');
+      document.body.classList.remove('ic-dot');
+    } else {
+      document.body.classList.remove('ic-on');
+      document.body.classList.add('ic-dot');
+    }
+  });
+  document.addEventListener('pointerleave', () => {
+    document.body.classList.remove('ic-on', 'ic-dot');
+  });
+}
+
+// -----------------------------------------
+// 6. Unified 60fps Animation Loop
+// -----------------------------------------
+let lastT = 0;
+function tick(t) {
+  if (!lastT) lastT = t;
+  const dt = Math.min(t - lastT, 80);
+  lastT = t;
+
+  // Smooth cursor ring lerp
+  rx += (cx - rx) * 0.16;
+  ry += (cy - ry) * 0.16;
+  icRing.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+
+  // Video tilt + scroll-scrub smooth interpolation
+  if (activeMode === 'video') {
+    tiltX += (tiltTx - tiltX) * 0.1;
+    tiltY += (tiltTy - tiltY) * 0.1;
+    const sc = Number(videoFrame.dataset.scrollScale || 1);
+    videoFrame.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${sc})`;
+    if (scrollScrub && !isDraggingScrub && video.readyState >= 2) {
+      smoothVideoTime += (targetVideoTime - smoothVideoTime) * 0.14;
+      if (Math.abs(video.currentTime - smoothVideoTime) > 0.015) {
+        video.currentTime = smoothVideoTime;
+      }
+    }
+    updateVideoUI();
+  }
+
+  // Diptych parallax + auto-advance
+  if (activeMode === 'diptych') {
+    dpx += (dtx - dpx) * 0.1;
+    dpy += (dty - dpy) * 0.1;
+    dipStage.style.setProperty('--px', dpx.toFixed(2) + 'px');
+    dipStage.style.setProperty('--py', dpy.toFixed(2) + 'px');
+    if (!dipPaused && !document.hidden) {
+      dipElapsed += dt;
+      if (dipElapsed >= DIP_DUR) showDip(dipIdx + 1);
+      dipProg.style.width = (dipElapsed / DIP_DUR * 100) + '%';
+    }
+  }
+
+  // 3D Deck spring tilt
+  if (activeMode === 'deck') {
+    deckRx += (deckTrx - deckRx) * 0.1;
+    deckRy += (deckTry - deckRy) * 0.1;
+    deckPlane.style.transform = `rotateX(${deckRx.toFixed(2)}deg) rotateY(${deckRy.toFixed(2)}deg)`;
+  }
+
+  requestAnimationFrame(tick);
+}
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
