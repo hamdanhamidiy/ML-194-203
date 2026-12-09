@@ -185,88 +185,25 @@ def scroll_motion_hero() -> None:
     if not scene_path.is_file() or not INDEX:
         return
 
-    def build_col(indices, themes):
-        out = []
-        for idx, theme in zip(indices, themes):
-            item = INDEX[idx % len(INDEX)]
-            label = escape(LABEL_ID[item["label"]])
-            img_uri = data_uri(f"samples/{item['file']}", "image/jpeg")
-            cls = f"rc-k-card {theme}".strip()
-            out.append(
-                f'<figure class="{cls}">'
-                f'<img src="{img_uri}" alt="CIFAKE {label}">'
-                f"<figcaption><span>{(idx % len(INDEX)) + 1:02d}</span><span>{label.upper()}</span></figcaption>"
-                f"</figure>"
-            )
-        return "".join(out)
-
-    col_a = build_col([0, 4, 2, 6, 1], ["", "dark", "cobalt", "", "dark"])
-    col_b = build_col([5, 1, 7, 3, 4], ["cobalt", "", "dark", "", "cobalt"])
-    col_c = build_col([2, 6, 0, 5, 3], ["dark", "", "", "cobalt", "dark"])
-
-    markup = (
-        read_text_asset("assets/scroll_motion.html")
-        .replace("__COL_A__", col_a)
-        .replace("__COL_B__", col_b)
-        .replace("__COL_C__", col_c)
-    )
-    st.html(markup)
-
-
-def research_ticker() -> None:
-    """Subtle rolling editorial ticker summarizing authentic research facts."""
-    items = [
-        "DATASET CIFAKE · 22.000 CITRA RGB (32 × 32 PX)",
-        "FROZEN ENCODER: RESNET-18 VS CLIP ViT-B/32 (512 DIMENSI)",
-        f"MACRO-F1 VALIDASI TERPILIH: {pct(chosen.val_macro_f1).replace('.', ',')}",
-        f"AKURASI UJI: {pct(chosen.test_accuracy).replace('.', ',')} (3.761 / 4.000 BENAR)",
-        "LONJAKAN REPRESENTASI CLIP: +4,55 HINGGA +4,60 POIN PERSENTASE",
-    ]
-    doubled = items + items
-    pills = "".join(
-        f'<span><i class="rc-ticker-dot" aria-hidden="true"></i>{escape(txt)}</span>'
-        for txt in doubled
-    )
-    html(f'<div class="rc-ticker-wrap" aria-hidden="true"><div class="rc-ticker-track">{pills}</div></div>')
-
-
-def rolling_specimen_track() -> None:
-    """Garcy Studio-inspired scroll-driven horizontal rolling track of the 8 CIFAKE test specimens."""
     evals = precompute_specimen_Evaluations()
+    featured = [evals[i] for i in (1, 2, 4, 7) if i < len(evals)]
     cards = []
-    for sp in evals:
+    for sp in featured:
         img_uri = data_uri(f"samples/{sp['file']}", "image/jpeg")
-        truth_lbl = LABEL_ID[sp["truth"]]
-        is_fake = sp["truth"] == "FAKE"
-        dark_cls = "dark" if sp["idx"] % 2 == 1 else ""
-        tag_cls = "rc-roll-tag fake" if is_fake else "rc-roll-tag"
-        status = "Sesuai" if sp["correct"] else "Kasus batas"
+        lbl = LABEL_ID[sp["truth"]].upper()
+        tag_cls = "rc-hv-tag fake" if sp["truth"] == "FAKE" else "rc-hv-tag"
         cards.append(
-            f'<article class="rc-roll-card {dark_cls}">'
-            f'<img src="{img_uri}" alt="Spesimen {sp["num"]} {escape(truth_lbl)}">'
-            f'<div class="rc-roll-meta">'
-            f'<span>{sp["num"]} · {escape(sp["source"])}</span>'
-            f'<span class="{tag_cls}">{escape(truth_lbl.upper())}</span>'
-            f"</div>"
-            f'<div class="rc-roll-foot">'
-            f'<span>Margin {sp["score"]:+.3f}</span>'
-            f"<span>{status}</span>"
-            f"</div>"
-            f"</article>"
+            f'<figure class="rc-hv-card">'
+            f'<img src="{img_uri}" alt="CIFAKE {escape(lbl)}">'
+            f'<div class="rc-hv-info">'
+            f'<span class="{tag_cls}">{sp["num"]} · {escape(lbl)}</span>'
+            f'<span class="rc-hv-src">{escape(sp["source"])}</span>'
+            f'<span class="rc-hv-score">Margin SVM: {sp["score"]:+.3f}</span>'
+            f"</div></figure>"
         )
 
-    html(
-        '<section class="rc-roll-shell rc-reveal rc-scroll-card" aria-label="Jejak bergulir delapan spesimen uji CIFAKE">'
-        '<div class="rc-roll-head">'
-        "<div>"
-        '<span class="rc-kicker">GALERI SAMPEL BERGULIR · 8 SPESIMEN REPOSITORI</span>'
-        "<h3>Jejak evaluasi pada koleksi uji <em>CIFAKE</em></h3>"
-        "</div>"
-        '<span class="rc-meta">GULIR HALAMAN UNTUK MENGGERAKKAN SAMPEL →</span>'
-        "</div>"
-        f'<div class="rc-roll-viewport"><div class="rc-roll-track">{"".join(cards)}</div></div>'
-        "</section>"
-    )
+    markup = read_text_asset("assets/scroll_motion.html").replace("__CARDS__", "".join(cards))
+    st.html(markup)
 
 
 def motion_studio() -> None:
@@ -472,7 +409,6 @@ def idle_visual() -> None:
 
 def overview() -> None:
     scroll_motion_hero()
-    research_ticker()
 
     section("01", "Ringkasan temuan utama", "Evaluasi Data Uji · 4.000 Citra")
     a, b, c = st.columns(3, gap="medium")
@@ -503,9 +439,8 @@ def overview() -> None:
             thousands=True,
         )
 
-    section("02", "Visualisasi perbandingan & temuan", "CIFAKE · Asli vs Sintetis")
+    section("02", "Visualisasi video penelitian", "Inspeksi Spesimen & Empat Skenario")
     motion_studio()
-    rolling_specimen_track()
 
     section("03", "Dari piksel ke prediksi", "Alur Inferensi Model")
     pipeline()
@@ -542,7 +477,7 @@ def analysis() -> None:
         horizontal=True,
         key="source",
     )
-    library, viewer, output = st.columns([1.05, 1.20, 1.0], gap="medium")
+    library, viewer, output = st.columns([1.14, 1.08, 1.0], gap="medium")
     item = None
     image = None
     name = ""
@@ -592,8 +527,13 @@ def analysis() -> None:
                 fingerprint = f"cifake:{i}"
                 with Image.open(SAMPLES / item["file"]) as raw:
                     image = raw.convert("RGB")
-                st.caption(f"Spesimen {i + 1:02d} · Label asli: {LABEL_ID[item['label']]} · {name}")
-                st.caption("Klik langsung pada gambar atau tombol di bawahnya untuk mengganti spesimen uji.")
+                html(
+                    f'<div class="rc-spec-summary">'
+                    f'<span><strong>Spesimen {i + 1:02d}</strong> · {escape(LABEL_ID[item["label"]])}</span>'
+                    f"<span>{escape(name)} · 32×32</span>"
+                    f"</div>"
+                )
+                st.caption("Klik gambar atau label kartu untuk memilih spesimen, lalu tekan Jalankan prediksi.")
             else:
                 upload = st.file_uploader(
                     "Pilih berkas JPG atau PNG",

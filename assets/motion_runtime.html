@@ -12,82 +12,68 @@
     const reduceMotion = P.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarse = P.matchMedia('(pointer: coarse)').matches;
 
-    D.documentElement.classList.remove('rc-js-ready');
-    D.documentElement.setAttribute('data-scroll-engine', 'js');
-
-    if (P.__rcV4Cleanup) {
-      try { P.__rcV4Cleanup(); } catch (_) {}
-    }
+    // Tear down any previous runtime loops cleanly
+    if (P.__rcV4Cleanup) { try { P.__rcV4Cleanup(); } catch (_) {} }
+    if (P.__rcV5Cleanup) { try { P.__rcV5Cleanup(); } catch (_) {} }
     if (P.__rcStudio) P.__rcStudio.running = false;
     if (P.__rcStudioV2) P.__rcStudioV2.running = false;
     if (P.__rcStudioV3) P.__rcStudioV3.running = false;
 
+    D.documentElement.classList.remove('rc-js-ready');
+    const oldTop = D.getElementById('rc-top-btn');
+    if (oldTop) oldTop.remove();
+
     const ac = typeof P.AbortController === 'function' ? new P.AbortController() : null;
-    const sigOpt = ac ? { signal: ac.signal, passive: true } : { passive: true };
-    const sigCap = ac ? { signal: ac.signal, capture: true, passive: true } : { capture: true, passive: true };
+    const sigPassive = ac ? { signal: ac.signal, passive: true } : { passive: true };
+    const sigCapture = ac ? { signal: ac.signal, capture: true, passive: true } : { capture: true, passive: true };
 
-    const S = {
-      mx: -300,
-      my: -300,
-      rx: -300,
-      ry: -300,
-      visible: false,
-      scrollTarget: 0,
-      scrollSmooth: 0,
-      heroTarget: 0,
-      heroSmooth: 0,
-      rollSmooth: 0.12,
-      activeScroller: null,
-      alive: true,
-      rafId: 0
-    };
-
-    if (P.__rcLastPos && Number.isFinite(P.__rcLastPos.x)) {
-      S.mx = S.rx = P.__rcLastPos.x;
-      S.my = S.ry = P.__rcLastPos.y;
-    }
-
-    // 1. Top Scroll Progress Hairline
-    if (!D.getElementById('rc-scroll-bar')) {
-      const bar = D.createElement('div');
+    // 1. Lightweight GPU Top Scroll Progress Bar (updates ONLY on scroll events, 0% idle CPU)
+    let bar = D.getElementById('rc-scroll-bar');
+    if (!bar) {
+      bar = D.createElement('div');
       bar.id = 'rc-scroll-bar';
       bar.innerHTML = '<i></i>';
       D.body.appendChild(bar);
     }
+    const barFill = bar.querySelector('i');
 
-    // 2. Floating Back-to-Top Pill
-    let topBtn = D.getElementById('rc-top-btn');
-    if (!topBtn) {
-      topBtn = D.createElement('button');
-      topBtn.id = 'rc-top-btn';
-      topBtn.type = 'button';
-      topBtn.textContent = '↑ ATAS';
-      topBtn.setAttribute('aria-label', 'Kembali ke atas');
-      D.body.appendChild(topBtn);
+    let activeScroller = null;
+    let scrollRaf = 0;
+
+    function updateScrollBar() {
+      scrollRaf = 0;
+      const sc = activeScroller ||
+        D.querySelector('[data-testid="stAppViewContainer"]') ||
+        D.querySelector('[data-testid="stMain"]') ||
+        D.scrollingElement ||
+        D.documentElement;
+      if (!sc || !barFill) return;
+      const top = (sc === D.documentElement || sc === D.body) ? (P.scrollY || sc.scrollTop || 0) : sc.scrollTop;
+      const max = Math.max(1, sc.scrollHeight - sc.clientHeight);
+      const ratio = Math.max(0, Math.min(1, top / max));
+      barFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
-    topBtn.onclick = function () {
-      const sc = findScroller();
-      if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });
-      else P.scrollTo({ top: 0, behavior: 'smooth' });
-    };
 
-    // 3. Clean Centered Non-Blocking Custom Cursor
+    D.addEventListener('scroll', function (e) {
+      const t = e.target;
+      if (t && t !== D && t.scrollHeight > t.clientHeight + 20) {
+        activeScroller = t;
+      }
+      if (!scrollRaf) {
+        scrollRaf = P.requestAnimationFrame(updateScrollBar);
+      }
+    }, sigCapture);
+
+    // 2. Event-Driven Sleeping Custom Cursor (runs ONLY while mouse moves, 0% CPU during scroll/idle!)
     const oldDot = D.getElementById('rc-cursor-dot');
     const oldRing = D.getElementById('rc-cursor-ring');
     if (oldDot) oldDot.remove();
     if (oldRing) oldRing.remove();
+    D.body.classList.remove('rc-cursor-on', 'rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent', 'rc-cursor-down');
 
-    D.body.classList.remove(
-      'rc-cursor-on',
-      'rc-cursor-hover',
-      'rc-cursor-pill',
-      'rc-cursor-accent',
-      'rc-cursor-down'
-    );
-
-    let dot = null;
-    let ring = null;
-    let ringText = null;
+    let mx = -200, my = -200, rx = -200, ry = -200;
+    let cursorRaf = 0;
+    let dot = null, ring = null;
 
     if (!reduceMotion && !isCoarse) {
       dot = D.createElement('div');
@@ -99,87 +85,110 @@
       ring = D.createElement('div');
       ring.id = 'rc-cursor-ring';
       ring.setAttribute('aria-hidden', 'true');
-      ring.innerHTML = '<span class="rc-ring-inner"><span class="rc-cursor-text"></span></span>';
+      ring.innerHTML = '<span class="rc-ring-inner"></span>';
       D.body.appendChild(ring);
-      ringText = ring.querySelector('.rc-cursor-text');
+
+      if (P.__rcLastPos && Number.isFinite(P.__rcLastPos.x)) {
+        mx = rx = P.__rcLastPos.x;
+        my = ry = P.__rcLastPos.y;
+      }
+
+      function stepCursor() {
+        rx += (mx - rx) * 0.28;
+        ry += (my - ry) * 0.28;
+        ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+        if (Math.abs(mx - rx) + Math.abs(my - ry) > 0.35) {
+          cursorRaf = P.requestAnimationFrame(stepCursor);
+        } else {
+          cursorRaf = 0;
+        }
+      }
+
+      function hideCursor() {
+        D.body.classList.remove('rc-cursor-on', 'rc-cursor-hover', 'rc-cursor-down');
+      }
+
+      D.addEventListener('pointermove', function (e) {
+        mx = e.clientX;
+        my = e.clientY;
+        P.__rcLastPos = { x: mx, y: my };
+        if (rx < -100) { rx = mx; ry = my; }
+
+        const t = e.target;
+        if (!t || !t.closest || t.closest('iframe') || t.closest('input') || t.closest('textarea') || t.closest('[data-testid="stDataFrame"]')) {
+          hideCursor();
+          return;
+        }
+
+        dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+        D.body.classList.add('rc-cursor-on');
+
+        const isInteractive = Boolean(
+          t.closest('button') ||
+          t.closest('a') ||
+          t.closest('[role="radio"]') ||
+          t.closest('[role="tab"]') ||
+          t.closest('label') ||
+          t.closest('.rc-spec-card')
+        );
+        D.body.classList.toggle('rc-cursor-hover', isInteractive);
+
+        if (!cursorRaf) {
+          cursorRaf = P.requestAnimationFrame(stepCursor);
+        }
+      }, sigPassive);
+
+      D.addEventListener('pointerdown', function () { D.body.classList.add('rc-cursor-down'); }, sigPassive);
+      P.addEventListener('pointerup', function () { D.body.classList.remove('rc-cursor-down'); }, sigPassive);
+      P.addEventListener('blur', hideCursor, sigPassive);
+      D.addEventListener('mouseleave', hideCursor, sigPassive);
     }
 
-    function hideCursor() {
-      S.visible = false;
-      D.body.classList.remove(
-        'rc-cursor-on',
-        'rc-cursor-hover',
-        'rc-cursor-pill',
-        'rc-cursor-accent',
-        'rc-cursor-down'
-      );
+    // 3. Native IntersectionObserver for One-Time Metric Count-Up (0% scroll CPU overhead)
+    let io = null;
+    if (!reduceMotion && 'IntersectionObserver' in P) {
+      io = new P.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+          if (el.getAttribute('data-counted') === '1') return;
+          el.setAttribute('data-counted', '1');
+
+          const target = parseFloat(el.getAttribute('data-count-to'));
+          const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+          const suffix = el.getAttribute('data-suffix') || '';
+          const sepThousands = el.getAttribute('data-thousands') === '1';
+          const finalStr = el.getAttribute('data-final') || el.textContent;
+          if (!Number.isFinite(target)) return;
+
+          const start = P.performance.now();
+          const dur = 750;
+          function countFrame(now) {
+            const u = Math.min(1, (now - start) / dur);
+            if (u >= 1) {
+              el.textContent = finalStr;
+              return;
+            }
+            const eased = 1 - Math.pow(1 - u, 3);
+            const cur = target * eased;
+            if (sepThousands) {
+              el.textContent = Math.round(cur).toLocaleString('id-ID') + suffix;
+            } else {
+              el.textContent = cur.toFixed(decimals).replace('.', ',') + suffix;
+            }
+            P.requestAnimationFrame(countFrame);
+          }
+          P.requestAnimationFrame(countFrame);
+        });
+      }, { threshold: 0.15 });
+
+      D.querySelectorAll('[data-count-to]:not([data-counted="1"])').forEach(function (el) {
+        io.observe(el);
+      });
     }
 
-    function applyTargetState(target) {
-      if (!target || !target.closest) {
-        hideCursor();
-        return;
-      }
-      if (
-        target.closest('iframe') ||
-        target.closest('input[type="file"]') ||
-        target.closest('textarea') ||
-        target.closest('[data-testid="stDataFrame"]')
-      ) {
-        hideCursor();
-        return;
-      }
-
-      S.visible = true;
-      D.body.classList.add('rc-cursor-on');
-
-      if (
-        target.closest('button') ||
-        target.closest('a') ||
-        target.closest('[role="radio"]') ||
-        target.closest('[role="tab"]') ||
-        target.closest('.st-key-editorial_nav') ||
-        target.closest('.st-key-source label') ||
-        target.closest('.st-key-eval_metric label') ||
-        target.closest('.rc-spec-card') ||
-        target.closest('#rc-top-btn')
-      ) {
-        D.body.classList.add('rc-cursor-hover');
-        D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
-        return;
-      }
-
-      if (target.closest('.rc-hero-visual') || target.closest('.rc-roll-shell')) {
-        if (ringText) ringText.textContent = 'GULIR';
-        D.body.classList.remove('rc-cursor-hover', 'rc-cursor-accent');
-        D.body.classList.add('rc-cursor-pill');
-        return;
-      }
-      if (target.closest('.rc-viewer') || target.closest('.rc-plate-card')) {
-        if (ringText) ringText.textContent = 'INSPEKSI';
-        D.body.classList.remove('rc-cursor-hover');
-        D.body.classList.add('rc-cursor-pill', 'rc-cursor-accent');
-        return;
-      }
-
-      if (target.closest('.rc-stat') || target.closest('.rc-step') || target.closest('.rc-cell')) {
-        D.body.classList.add('rc-cursor-hover');
-        D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
-        return;
-      }
-
-      D.body.classList.remove('rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent');
-    }
-
-    // Scroll capture across any Streamlit container
-    D.addEventListener('scroll', function (e) {
-      const t = e.target;
-      if (t && t !== D && t.scrollHeight > t.clientHeight + 20) {
-        S.activeScroller = t;
-      }
-    }, sigCap);
-
-    // Click & keyboard bridge for specimen thumbnail cards
+    // 4. Delegated Click & Keyboard Bridge for Unified Specimen Cards
     function triggerSpecimenCard(card) {
       const idx = card.getAttribute('data-spec-idx');
       if (idx === null) return;
@@ -203,172 +212,10 @@
       }
     }, ac ? { signal: ac.signal } : false);
 
-    if (!reduceMotion && !isCoarse) {
-      D.addEventListener('pointermove', function (e) {
-        S.mx = e.clientX;
-        S.my = e.clientY;
-        P.__rcLastPos = { x: S.mx, y: S.my };
-        if (S.rx < -100) { S.rx = S.mx; S.ry = S.my; }
-        applyTargetState(e.target);
-      }, sigOpt);
-
-      D.addEventListener('pointerdown', function () {
-        if (S.visible) D.body.classList.add('rc-cursor-down');
-      }, sigOpt);
-
-      P.addEventListener('pointerup', function () {
-        D.body.classList.remove('rc-cursor-down');
-      }, sigOpt);
-
-      P.addEventListener('blur', hideCursor, sigOpt);
-      D.addEventListener('mouseleave', hideCursor, sigOpt);
-      D.addEventListener('visibilitychange', function () {
-        if (D.hidden) hideCursor();
-      }, sigOpt);
-    }
-
-    // 4. Walton Report Animated Metric Count-Up (safe: fallback text is real value!)
-    function animateCounters() {
-      if (reduceMotion) return;
-      const vh = P.innerHeight || 850;
-      D.querySelectorAll('[data-count-to]:not([data-counted="1"])').forEach(function (el) {
-        const r = el.getBoundingClientRect();
-        if (r.top < vh * 0.94 && r.bottom > 0) {
-          el.setAttribute('data-counted', '1');
-          const target = parseFloat(el.getAttribute('data-count-to'));
-          const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
-          const suffix = el.getAttribute('data-suffix') || '';
-          const sepThousands = el.getAttribute('data-thousands') === '1';
-          const finalStr = el.getAttribute('data-final') || el.textContent;
-          if (!Number.isFinite(target)) return;
-
-          const start = P.performance.now();
-          const dur = 920;
-          function stepCount(t) {
-            const u = Math.min(1, (t - start) / dur);
-            const eased = 1 - Math.pow(1 - u, 4);
-            if (u >= 1) {
-              el.textContent = finalStr;
-              return;
-            }
-            const cur = target * eased;
-            if (sepThousands) {
-              el.textContent = Math.round(cur).toLocaleString('id-ID') + suffix;
-            } else {
-              el.textContent = cur.toFixed(decimals).replace('.', ',') + suffix;
-            }
-            P.requestAnimationFrame(stepCount);
-          }
-          P.requestAnimationFrame(stepCount);
-        }
-      });
-    }
-
-    function findScroller() {
-      const candidates = [
-        S.activeScroller,
-        D.querySelector('[data-testid="stAppViewContainer"]'),
-        D.querySelector('[data-testid="stMain"]'),
-        D.querySelector('section.main'),
-        D.scrollingElement || D.documentElement
-      ].filter(Boolean);
-      for (const el of candidates) {
-        if (el.scrollHeight - el.clientHeight > 20) return el;
-      }
-      return candidates[0] || D.documentElement;
-    }
-
-    function getScrollMetrics() {
-      const scroller = findScroller();
-      if (!scroller) return { top: 0, max: 1, ratio: 0 };
-      const top = (scroller === D.documentElement || scroller === D.body)
-        ? (P.scrollY || scroller.scrollTop || 0)
-        : scroller.scrollTop;
-      const max = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-      return { top: top, max: max, ratio: Math.max(0, Math.min(1, top / max)) };
-    }
-
-    let lastBroadcast = -1;
-    let lastHoverSync = 0;
-
-    function frame(now) {
-      if (!S.alive) return;
-
-      if (dot && ring && S.visible) {
-        dot.style.transform = `translate3d(${S.mx.toFixed(1)}px, ${S.my.toFixed(1)}px, 0)`;
-        S.rx += (S.mx - S.rx) * 0.22;
-        S.ry += (S.my - S.ry) * 0.22;
-        ring.style.transform = `translate3d(${S.rx.toFixed(1)}px, ${S.ry.toFixed(1)}px, 0)`;
-
-        if (now - lastHoverSync > 140) {
-          lastHoverSync = now;
-          const under = D.elementFromPoint(S.mx, S.my);
-          if (under) applyTargetState(under);
-        }
-      }
-
-      const m = getScrollMetrics();
-      S.scrollTarget = m.ratio;
-      S.scrollSmooth += (S.scrollTarget - S.scrollSmooth) * 0.15;
-      D.documentElement.style.setProperty('--rc-scroll', S.scrollSmooth.toFixed(4));
-
-      if (topBtn) topBtn.classList.toggle('show', m.top > 320);
-
-      const vh = P.innerHeight || 820;
-
-      // Hero 3-column counter-rolling progress
-      const hero = D.querySelector('[data-scroll-scene="hero"]');
-      if (hero) {
-        const rect = hero.getBoundingClientRect();
-        const rawP = Math.max(0, Math.min(1, (vh * 0.18 - rect.top) / Math.max(240, rect.height * 0.85)));
-        const fallbackP = Math.max(0, Math.min(1, m.top / 560));
-        S.heroTarget = Math.max(rawP, fallbackP);
-        S.heroSmooth += (S.heroTarget - S.heroSmooth) * 0.14;
-        hero.style.setProperty('--rc-hero-p', S.heroSmooth.toFixed(4));
-        const pctEl = hero.querySelector('[data-hero-pct]');
-        if (pctEl) {
-          pctEl.textContent = 'GULIR · ' + String(Math.round(S.heroSmooth * 100)).padStart(2, '0') + '%';
-        }
-      }
-
-      // Garcy Diagonal-to-Horizontal Rolling Specimen Track progress
-      const rollShell = D.querySelector('.rc-roll-shell');
-      if (rollShell) {
-        const rr = rollShell.getBoundingClientRect();
-        const rp = Math.max(0, Math.min(1, (vh - rr.top) / (vh + rr.height * 0.75)));
-        S.rollSmooth += (rp - S.rollSmooth) * 0.12;
-        rollShell.style.setProperty('--rc-roll-p', S.rollSmooth.toFixed(4));
-      }
-
-      animateCounters();
-
-      // Broadcast scroll progress to Motion Video Stage
-      if (Math.abs(S.scrollSmooth - lastBroadcast) > 0.0004) {
-        lastBroadcast = S.scrollSmooth;
-        D.querySelectorAll('iframe').forEach(function (ifr) {
-          try {
-            const r = ifr.getBoundingClientRect();
-            if (r.height < 120) return;
-            const sp = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height * 0.55)));
-            if (ifr.contentWindow) {
-              ifr.contentWindow.postMessage({
-                type: 'rc-scroll',
-                pageProgress: S.scrollSmooth,
-                sectionProgress: sp
-              }, '*');
-            }
-          } catch (_) {}
-        });
-      }
-
-      S.rafId = P.requestAnimationFrame(frame);
-    }
-
-    S.rafId = P.requestAnimationFrame(frame);
-
-    P.__rcV4Cleanup = function () {
-      S.alive = false;
-      if (S.rafId) P.cancelAnimationFrame(S.rafId);
+    P.__rcV5Cleanup = function () {
+      if (scrollRaf) P.cancelAnimationFrame(scrollRaf);
+      if (cursorRaf) P.cancelAnimationFrame(cursorRaf);
+      if (io) io.disconnect();
       if (ac) ac.abort();
     };
   } catch (_) {}
