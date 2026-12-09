@@ -4,23 +4,26 @@
 .rc-hero-scene {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  min-height: 496px;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  min-height: 512px;
   border: 1px solid rgba(20, 22, 24, 0.11);
-  border-radius: 20px;
+  border-radius: 22px;
   overflow: hidden;
   background: #FFFFFF;
-  box-shadow: 0 1px 3px rgba(20, 22, 24, 0.04), 0 12px 32px rgba(20, 22, 24, 0.045);
+  box-shadow: 0 2px 4px rgba(20, 22, 24, 0.04), 0 16px 40px rgba(20, 22, 24, 0.05);
+  contain: layout paint;
 }
 
 .rc-hero-copy {
   min-width: 0;
-  padding: clamp(28px, 3.8vw, 50px);
+  padding: clamp(28px, 4vw, 52px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  background: #FFFFFF;
+  background:
+    radial-gradient(580px circle at 8% 8%, rgba(31, 64, 214, 0.05), transparent 60%),
+    #FFFFFF;
 }
 
 .rc-hero-top {
@@ -42,7 +45,7 @@
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: #454950;
 }
@@ -52,19 +55,20 @@
   height: 6px;
   border-radius: 50%;
   background: #1F40D6;
+  box-shadow: 0 0 0 3px rgba(31, 64, 214, 0.16);
 }
 
 .rc-hero-main {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .rc-hero-scene h1 {
   font-family: 'Inter Tight', 'Plus Jakarta Sans', -apple-system, sans-serif !important;
-  font-size: clamp(2.45rem, 4.5vw, 4.25rem) !important;
+  font-size: clamp(2.5rem, 4.6vw, 4.4rem) !important;
   font-weight: 500 !important;
-  line-height: 0.97 !important;
+  line-height: 0.96 !important;
   letter-spacing: -0.045em !important;
   color: #141618 !important;
   margin: 0 !important;
@@ -82,7 +86,7 @@
 
 .rc-hero-desc {
   max-width: 47ch;
-  font-size: clamp(14.5px, 1.12vw, 15.8px);
+  font-size: clamp(14.5px, 1.15vw, 16px);
   line-height: 1.64;
   color: #454950;
   margin: 0 !important;
@@ -102,7 +106,7 @@
   font-size: 9.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6E7279;
+  color: #6F737A;
   margin-bottom: 4px;
 }
 
@@ -115,137 +119,175 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Right Column: Clean Architectural 2x2 Specimen Showcase (Zero scroll lag!) */
+/* Right Column: Garcy Counter-Rolling Specimen Matrix (GPU-isolated, zero blur lag) */
 .rc-hero-visual {
   position: relative;
   min-width: 0;
-  padding: 22px 24px;
+  min-height: 512px;
+  overflow: hidden;
   background: #141618;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  contain: strict;
 }
 
-.rc-hv-bar {
+.rc-hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 22, 24, 0.78) 0%, transparent 18%, transparent 80%, rgba(20, 22, 24, 0.88) 100%);
+}
+
+.rc-hero-hud-top,
+.rc-hero-hud-bot {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  z-index: 4;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(246, 244, 238, 0.72);
+  color: rgba(246, 244, 238, 0.85);
+  pointer-events: none;
 }
 
-.rc-hv-bar .accent {
-  color: #E9F26A;
-}
+.rc-hero-hud-top { top: 16px; }
+.rc-hero-hud-bot { bottom: 16px; flex-direction: column; align-items: stretch; gap: 8px; }
 
-.rc-hv-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.rc-hv-card {
-  margin: 0;
-  padding: 10px;
-  border-radius: 13px;
-  background: #1E2126;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.rc-hud-row {
   display: flex;
-  gap: 11px;
+  justify-content: space-between;
   align-items: center;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
-  animation: rcCardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  gap: 8px;
 }
 
-.rc-hv-card:nth-child(2) { animation-delay: 60ms; }
-.rc-hv-card:nth-child(3) { animation-delay: 120ms; }
-.rc-hv-card:nth-child(4) { animation-delay: 180ms; }
-
-@keyframes rcCardIn {
-  from { opacity: 0.01; transform: translate3d(0, 12px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+.rc-hud-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 22, 24, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.rc-hv-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(233, 242, 106, 0.45);
+.rc-hud-pill.lime {
+  color: #E9F26A;
+  border-color: rgba(233, 242, 106, 0.3);
 }
 
-.rc-hv-card img {
-  width: 84px;
-  height: 84px;
-  flex: 0 0 84px;
-  object-fit: cover;
-  image-rendering: pixelated;
-  border-radius: 8px;
-  background: #2B2F36;
+.rc-hero-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.rc-hero-track i {
   display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #E9F26A 0%, #5878FF 100%);
+  transform-origin: left center;
+  transform: scaleX(0.12);
+  will-change: transform;
 }
 
-.rc-hv-info {
-  min-width: 0;
+/* 3 Counter-Rolling Diagonal Columns — Direct GPU layer promotion */
+.rc-kinetic-stage {
+  position: absolute;
+  inset: -44px -24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  transform: rotate(-10deg) scale(1.06) translateZ(0);
+  transform-origin: center;
+  z-index: 1;
+}
+
+.rc-k-col {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 12px;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
-.rc-hv-tag {
-  display: inline-block;
-  width: fit-content;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  background: rgba(24, 104, 78, 0.35);
-  color: #9EEAC8;
+.rc-k-col.col-a { transform: translate3d(0, -24px, 0); }
+.rc-k-col.col-b { transform: translate3d(0, -118px, 0); }
+.rc-k-col.col-c { transform: translate3d(0, -14px, 0); }
+
+.rc-k-card {
+  margin: 0;
+  background: #F6F4EE;
+  color: #141618;
+  padding: 8px;
+  border-radius: 11px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
-.rc-hv-tag.fake {
-  background: rgba(184, 59, 36, 0.36);
-  color: #FAA893;
-}
-
-.rc-hv-src {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 600;
+.rc-k-card.dark {
+  background: #1F2228;
   color: #F6F4EE;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rc-k-card.cobalt {
+  background: #1F40D6;
+  color: #FFFFFF;
+}
+
+.rc-k-card img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 7px;
+  background: #E2DFD7;
+}
+
+.rc-k-card.dark img { background: #2B2F38; }
+
+.rc-k-card figcaption {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  opacity: 0.92;
 }
 
-.rc-hv-score {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10px;
-  color: rgba(246, 244, 238, 0.65);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 980px) {
+@media (max-width: 960px) {
   .rc-hero-scene { grid-template-columns: 1fr; min-height: 0; }
+  .rc-hero-visual { min-height: 350px; }
+  .rc-kinetic-stage { inset: -32px -18px; }
 }
 
 @media (max-width: 560px) {
   .rc-hero-copy { padding: 22px 18px; gap: 18px; }
   .rc-hero-specs { grid-template-columns: 1fr 1fr; }
   .rc-hero-specs .rc-hero-spec:last-child { grid-column: span 2; }
-  .rc-hv-grid { grid-template-columns: 1fr; }
+  .rc-hero-visual { min-height: 290px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rc-hv-card { animation: none !important; transition: none !important; }
+  .rc-k-col, .rc-kinetic-stage { transform: none !important; }
 }
 </style>
 
-<section class="rc-hero-scene" aria-label="Ruang Citra — Klasifikasi gambar asli dan buatan AI">
+<section class="rc-hero-scene" data-scroll-scene="hero" aria-label="Ruang Citra — Klasifikasi gambar asli dan buatan AI">
   <div class="rc-hero-copy">
     <div class="rc-hero-top">
       <span class="rc-pill-tag"><i class="rc-pill-dot" aria-hidden="true"></i>LAPORAN & DEMO PENELITIAN · UMM</span>
@@ -274,16 +316,23 @@
   </div>
 
   <div class="rc-hero-visual">
-    <div class="rc-hv-bar">
-      <span>PERBANDINGAN SAMPEL UJI CIFAKE</span>
-      <span class="accent">CLIP ViT-B/32 · 512-D</span>
+    <div class="rc-hero-hud-top">
+      <span class="rc-hud-pill">MATRIKS SPESIMEN CIFAKE</span>
+      <span class="rc-hud-pill lime" data-hero-pct>GULIR · 00%</span>
     </div>
 
-    <div class="rc-hv-grid">__CARDS__</div>
+    <div class="rc-kinetic-stage" aria-hidden="true">
+      <div class="rc-k-col col-a">__COL_A__</div>
+      <div class="rc-k-col col-b">__COL_B__</div>
+      <div class="rc-k-col col-c">__COL_C__</div>
+    </div>
 
-    <div class="rc-hv-bar">
-      <span>MARGIN &lt; 0: ASLI · MARGIN &gt; 0: SINTETIS</span>
-      <span>32 × 32 RGB</span>
+    <div class="rc-hero-hud-bot">
+      <div class="rc-hud-row">
+        <span>8 SAMPEL UJI · 32 × 32 PX</span>
+        <span>VEKTOR FITUR 512-D</span>
+      </div>
+      <div class="rc-hero-track" aria-hidden="true"><i data-hero-bar></i></div>
     </div>
   </div>
 </section>

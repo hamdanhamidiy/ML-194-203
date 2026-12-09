@@ -32,13 +32,24 @@
   --shadow-hover: 0 10px 28px rgba(20, 22, 24, 0.08);
 }
 
-/* Base Canvas — Solid GPU-friendly background (zero full-screen pattern repaint on scroll) */
+/* Base Canvas — Static fixed dot-grid GPU texture so scrolling never repaints the background! */
 .stApp {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.stApp::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(rgba(20, 22, 24, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  contain: strict;
 }
 
 .stApp, .stMain, .stMainBlockContainer { min-width: 0; }
@@ -157,7 +168,43 @@ p, li, span, label, button { font-family: var(--font-sans); }
   will-change: transform;
 }
 
-/* Featherweight GPU Custom Cursor (Zero backdrop-filter, zero layout thrash) */
+/* Floating Back-to-Top Studio Pill (Zero blur lag) */
+#rc-top-btn {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 99990;
+  height: 35px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--shadow-hover);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 0.25s ease, transform 0.28s var(--ease-expo), background 0.18s ease, color 0.18s ease;
+}
+
+#rc-top-btn.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+#rc-top-btn:hover {
+  background: var(--obsidian);
+  color: #FFFFFF;
+}
+
+/* Featherweight GPU Custom Cursor with Pill Badges (Zero backdrop-filter, zero layout thrash) */
 #rc-cursor-dot,
 #rc-cursor-ring {
   position: fixed;
@@ -171,23 +218,46 @@ p, li, span, label, button { font-family: var(--font-sans); }
 
 #rc-cursor-dot .rc-dot-inner {
   display: block;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--obsidian);
   transform: translate(-50%, -50%) scale(1);
-  transition: transform 0.18s var(--ease-expo), background 0.18s ease;
+  transition: transform 0.18s var(--ease-expo), background 0.18s ease, opacity 0.16s ease;
 }
 
 #rc-cursor-ring .rc-ring-inner {
-  display: block;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1.25px solid rgba(20, 22, 24, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid rgba(20, 22, 24, 0.28);
   background: transparent;
   transform: translate(-50%, -50%) scale(1);
-  transition: transform 0.22s var(--ease-expo), border-color 0.18s ease, background 0.18s ease;
+  transition:
+    transform 0.22s var(--ease-expo),
+    width 0.22s var(--ease-expo),
+    height 0.22s var(--ease-expo),
+    padding 0.22s var(--ease-expo),
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+#rc-cursor-ring .rc-cursor-text {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  white-space: nowrap;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.14s ease, max-width 0.2s var(--ease-expo);
 }
 
 body.rc-cursor-on #rc-cursor-dot,
@@ -199,13 +269,37 @@ body.rc-cursor-hover #rc-cursor-dot .rc-dot-inner {
 }
 
 body.rc-cursor-hover #rc-cursor-ring .rc-ring-inner {
-  transform: translate(-50%, -50%) scale(1.42);
+  width: 38px;
+  height: 38px;
   border-color: rgba(31, 64, 214, 0.55);
-  background: rgba(31, 64, 214, 0.06);
+  background: rgba(31, 64, 214, 0.07);
+}
+
+body.rc-cursor-pill #rc-cursor-dot .rc-dot-inner {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+}
+
+body.rc-cursor-pill #rc-cursor-ring .rc-ring-inner {
+  width: auto;
+  height: 27px;
+  padding: 0 12px;
+  background: rgba(20, 22, 24, 0.94);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+body.rc-cursor-pill #rc-cursor-ring .rc-cursor-text {
+  max-width: 130px;
+  opacity: 1;
+}
+
+body.rc-cursor-accent #rc-cursor-ring .rc-ring-inner {
+  background: rgba(31, 64, 214, 0.94);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 body.rc-cursor-down #rc-cursor-ring .rc-ring-inner {
-  transform: translate(-50%, -50%) scale(0.86);
+  transform: translate(-50%, -50%) scale(0.85);
 }
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
@@ -471,6 +565,181 @@ body.rc-cursor-down #rc-cursor-ring .rc-ring-inner {
   color: var(--cobalt);
   line-height: 0.95;
   margin-bottom: 4px;
+}
+
+/* ============================================================================
+   GARCY x WALTON ROLLING SPECIMEN TRACK & RESEARCH TICKER (GPU-Contained)
+   ============================================================================ */
+.rc-ticker-wrap {
+  overflow: hidden;
+  border-block: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 10px 0;
+  margin: 6px 0 2px;
+  contain: content;
+}
+
+.rc-ticker-track {
+  display: flex;
+  width: max-content;
+  gap: 28px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  animation: rcTickerRoll 36s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.rc-ticker-wrap:hover .rc-ticker-track {
+  animation-play-state: paused;
+}
+
+.rc-ticker-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cobalt);
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+@keyframes rcTickerRoll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.rc-roll-shell {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 24px 0 22px;
+  box-shadow: var(--shadow-card);
+  contain: content;
+}
+
+.rc-roll-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 0 26px 18px;
+  flex-wrap: wrap;
+}
+
+.rc-roll-head h3 {
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem) !important;
+  margin: 6px 0 0 !important;
+}
+
+.rc-roll-head h3 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cobalt);
+}
+
+.rc-roll-viewport {
+  overflow: hidden;
+  padding: 4px 26px 8px;
+}
+
+.rc-roll-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.rc-roll-card {
+  width: 220px;
+  flex: 0 0 220px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: transform 0.28s var(--ease-expo), border-color 0.22s ease;
+}
+
+.rc-roll-card.dark {
+  background: var(--obsidian);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.rc-roll-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cobalt);
+}
+
+.rc-roll-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  display: block;
+  background: #E2DFD7;
+}
+
+.rc-roll-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.rc-roll-tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.rc-roll-tag.fake {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+
+.rc-roll-card.dark .rc-roll-tag {
+  background: rgba(24, 104, 78, 0.35);
+  color: #9EEAC8;
+}
+
+.rc-roll-card.dark .rc-roll-tag.fake {
+  background: rgba(184, 59, 36, 0.38);
+  color: #F9A58F;
+}
+
+.rc-roll-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.rc-roll-card.dark .rc-roll-foot {
+  border-top-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 /* Bespoke High-Resolution Research Plates */

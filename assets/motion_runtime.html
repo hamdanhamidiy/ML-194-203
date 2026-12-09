@@ -12,22 +12,20 @@
     const reduceMotion = P.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarse = P.matchMedia('(pointer: coarse)').matches;
 
-    // Tear down any previous runtime loops cleanly
     if (P.__rcV4Cleanup) { try { P.__rcV4Cleanup(); } catch (_) {} }
     if (P.__rcV5Cleanup) { try { P.__rcV5Cleanup(); } catch (_) {} }
+    if (P.__rcV6Cleanup) { try { P.__rcV6Cleanup(); } catch (_) {} }
     if (P.__rcStudio) P.__rcStudio.running = false;
     if (P.__rcStudioV2) P.__rcStudioV2.running = false;
     if (P.__rcStudioV3) P.__rcStudioV3.running = false;
 
     D.documentElement.classList.remove('rc-js-ready');
-    const oldTop = D.getElementById('rc-top-btn');
-    if (oldTop) oldTop.remove();
 
     const ac = typeof P.AbortController === 'function' ? new P.AbortController() : null;
     const sigPassive = ac ? { signal: ac.signal, passive: true } : { passive: true };
     const sigCapture = ac ? { signal: ac.signal, capture: true, passive: true } : { capture: true, passive: true };
 
-    // 1. Lightweight GPU Top Scroll Progress Bar (updates ONLY on scroll events, 0% idle CPU)
+    // 1. Top Scroll Progress Bar
     let bar = D.getElementById('rc-scroll-bar');
     if (!bar) {
       bar = D.createElement('div');
@@ -37,67 +35,206 @@
     }
     const barFill = bar.querySelector('i');
 
-    let activeScroller = null;
-    let scrollRaf = 0;
+    // 2. Floating Back-to-Top Pill
+    let topBtn = D.getElementById('rc-top-btn');
+    if (!topBtn) {
+      topBtn = D.createElement('button');
+      topBtn.id = 'rc-top-btn';
+      topBtn.type = 'button';
+      topBtn.textContent = '↑ ATAS';
+      topBtn.setAttribute('aria-label', 'Kembali ke atas');
+      D.body.appendChild(topBtn);
+    }
 
-    function updateScrollBar() {
-      scrollRaf = 0;
-      const sc = activeScroller ||
-        D.querySelector('[data-testid="stAppViewContainer"]') ||
-        D.querySelector('[data-testid="stMain"]') ||
-        D.scrollingElement ||
-        D.documentElement;
-      if (!sc || !barFill) return;
-      const top = (sc === D.documentElement || sc === D.body) ? (P.scrollY || sc.scrollTop || 0) : sc.scrollTop;
-      const max = Math.max(1, sc.scrollHeight - sc.clientHeight);
-      const ratio = Math.max(0, Math.min(1, top / max));
-      barFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    // 3. Cached DOM & Geometry (measured ONCE on init/resize, ZERO layout reads during scroll!)
+    let scroller = null;
+    let maxScroll = 1;
+    let vh = P.innerHeight || 820;
+    let colA = null, colB = null, colC = null, heroStage = null, heroBar = null, heroPct = null;
+    let rollTrack = null, rollTop = 900, rollSpan = 900;
+    let videoWindow = null;
+
+    function findScroller() {
+      const list = [
+        scroller,
+        D.querySelector('[data-testid="stAppViewContainer"]'),
+        D.querySelector('[data-testid="stMain"]'),
+        D.querySelector('section.main'),
+        D.scrollingElement || D.documentElement
+      ].filter(Boolean);
+      for (const el of list) {
+        if (el.scrollHeight - el.clientHeight > 20) return el;
+      }
+      return list[0] || D.documentElement;
+    }
+
+    function getScrollTop() {
+      if (!scroller) scroller = findScroller();
+      if (!scroller) return 0;
+      return (scroller === D.documentElement || scroller === D.body)
+        ? (P.scrollY || scroller.scrollTop || 0)
+        : scroller.scrollTop;
+    }
+
+    function cacheNodesAndOffsets() {
+      scroller = findScroller();
+      vh = P.innerHeight || 820;
+      const sTop = getScrollTop();
+      maxScroll = scroller ? Math.max(1, scroller.scrollHeight - scroller.clientHeight) : 1;
+
+      const hero = D.querySelector('[data-scroll-scene="hero"]');
+      if (hero) {
+        colA = hero.querySelector('.col-a');
+        colB = hero.querySelector('.col-b');
+        colC = hero.querySelector('.col-c');
+        heroStage = hero.querySelector('.rc-kinetic-stage');
+        heroBar = hero.querySelector('[data-hero-bar]');
+        heroPct = hero.querySelector('[data-hero-pct]');
+      } else {
+        colA = colB = colC = heroStage = heroBar = heroPct = null;
+      }
+
+      const rollShell = D.querySelector('.rc-roll-shell');
+      if (rollShell) {
+        rollTrack = rollShell.querySelector('.rc-roll-track');
+        const r = rollShell.getBoundingClientRect();
+        rollTop = r.top + sTop - vh;
+        rollSpan = Math.max(320, vh + r.height * 0.8);
+      } else {
+        rollTrack = null;
+      }
+
+      videoWindow = null;
+      D.querySelectorAll('iframe').forEach(function (ifr) {
+        if (ifr.clientHeight > 200 && ifr.contentWindow) {
+          videoWindow = ifr.contentWindow;
+        }
+      });
+    }
+
+    topBtn.onclick = function () {
+      const sc = findScroller();
+      if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });
+      else P.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // 4. Sleep-on-Idle GPU Scroll Animator (0% CPU when not scrolling!)
+    let targetTop = 0;
+    let smoothTop = 0;
+    let scrollRaf = 0;
+    let lastShownPct = -1;
+    let topShown = false;
+    let lastVideoPing = 0;
+
+    function stepScroll(now) {
+      smoothTop += (targetTop - smoothTop) * 0.18;
+      if (Math.abs(targetTop - smoothTop) < 0.35) {
+        smoothTop = targetTop;
+      }
+
+      // A) Top progress bar (pure GPU scaleX)
+      const pageRatio = Math.max(0, Math.min(1, smoothTop / maxScroll));
+      if (barFill) {
+        barFill.style.transform = `scaleX(${pageRatio.toFixed(4)})`;
+      }
+
+      // B) Floating back-to-top visibility (class toggle only on threshold crossing)
+      const shouldShowTop = smoothTop > 320;
+      if (shouldShowTop !== topShown) {
+        topShown = shouldShowTop;
+        topBtn.classList.toggle('show', shouldShowTop);
+      }
+
+      // C) Hero 3-column counter-rolling matrix (pure GPU translate3d, zero CSS variable thrash)
+      if (!reduceMotion && colA && colB && colC) {
+        const hp = Math.max(0, Math.min(1, smoothTop / 560));
+        colA.style.transform = `translate3d(0, ${(-24 - hp * 120).toFixed(1)}px, 0)`;
+        colB.style.transform = `translate3d(0, ${(-118 + hp * 135).toFixed(1)}px, 0)`;
+        colC.style.transform = `translate3d(0, ${(-14 - hp * 100).toFixed(1)}px, 0)`;
+        if (heroStage) {
+          heroStage.style.transform = `rotate(${(-10 + hp * 3).toFixed(2)}deg) scale(1.06) translateZ(0)`;
+        }
+        if (heroBar) {
+          heroBar.style.transform = `scaleX(${(0.12 + hp * 0.88).toFixed(3)})`;
+        }
+        const pctInt = Math.round(hp * 100);
+        if (heroPct && pctInt !== lastShownPct) {
+          lastShownPct = pctInt;
+          heroPct.textContent = 'GULIR · ' + String(pctInt).padStart(2, '0') + '%';
+        }
+      }
+
+      // D) Garcy Diagonal-to-Horizontal Rolling 8-Specimen Track (pure GPU translate3d)
+      if (!reduceMotion && rollTrack) {
+        const rp = Math.max(0, Math.min(1, (smoothTop - rollTop) / rollSpan));
+        const rx = (0.12 - rp) * 440;
+        const ry = (0.5 - rp) * 12;
+        rollTrack.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+      }
+
+      if (Math.abs(targetTop - smoothTop) >= 0.35) {
+        scrollRaf = P.requestAnimationFrame(stepScroll);
+      } else {
+        scrollRaf = 0; // Goes completely to sleep (0% CPU!)
+      }
     }
 
     D.addEventListener('scroll', function (e) {
       const t = e.target;
       if (t && t !== D && t.scrollHeight > t.clientHeight + 20) {
-        activeScroller = t;
+        if (scroller !== t) {
+          scroller = t;
+          maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+        }
       }
+      targetTop = getScrollTop();
       if (!scrollRaf) {
-        scrollRaf = P.requestAnimationFrame(updateScrollBar);
+        scrollRaf = P.requestAnimationFrame(stepScroll);
+      }
+      // Lightweight throttled ping (~8Hz max) to wake hardware video playback on scroll
+      const now = P.performance.now();
+      if (videoWindow && now - lastVideoPing > 130) {
+        lastVideoPing = now;
+        try { videoWindow.postMessage({ type: 'rc-scroll-ping' }, '*'); } catch (_) {}
       }
     }, sigCapture);
 
-    // 2. Event-Driven Sleeping Custom Cursor (runs ONLY while mouse moves, 0% CPU during scroll/idle!)
+    P.addEventListener('resize', cacheNodesAndOffsets, sigPassive);
+
+    // 5. Event-Driven Sleeping Custom Cursor with Pill Badges (0% CPU when mouse stops!)
     const oldDot = D.getElementById('rc-cursor-dot');
     const oldRing = D.getElementById('rc-cursor-ring');
     if (oldDot) oldDot.remove();
     if (oldRing) oldRing.remove();
     D.body.classList.remove('rc-cursor-on', 'rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent', 'rc-cursor-down');
 
-    let mx = -200, my = -200, rx = -200, ry = -200;
+    let mx = -200, my = -200, crx = -200, cry = -200;
     let cursorRaf = 0;
-    let dot = null, ring = null;
 
     if (!reduceMotion && !isCoarse) {
-      dot = D.createElement('div');
+      const dot = D.createElement('div');
       dot.id = 'rc-cursor-dot';
       dot.setAttribute('aria-hidden', 'true');
       dot.innerHTML = '<span class="rc-dot-inner"></span>';
       D.body.appendChild(dot);
 
-      ring = D.createElement('div');
+      const ring = D.createElement('div');
       ring.id = 'rc-cursor-ring';
       ring.setAttribute('aria-hidden', 'true');
-      ring.innerHTML = '<span class="rc-ring-inner"></span>';
+      ring.innerHTML = '<span class="rc-ring-inner"><span class="rc-cursor-text"></span></span>';
       D.body.appendChild(ring);
+      const ringText = ring.querySelector('.rc-cursor-text');
 
       if (P.__rcLastPos && Number.isFinite(P.__rcLastPos.x)) {
-        mx = rx = P.__rcLastPos.x;
-        my = ry = P.__rcLastPos.y;
+        mx = crx = P.__rcLastPos.x;
+        my = cry = P.__rcLastPos.y;
       }
 
       function stepCursor() {
-        rx += (mx - rx) * 0.28;
-        ry += (my - ry) * 0.28;
-        ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
-        if (Math.abs(mx - rx) + Math.abs(my - ry) > 0.35) {
+        crx += (mx - crx) * 0.25;
+        cry += (my - cry) * 0.25;
+        ring.style.transform = `translate3d(${crx.toFixed(1)}px, ${cry.toFixed(1)}px, 0)`;
+        if (Math.abs(mx - crx) + Math.abs(my - cry) > 0.35) {
           cursorRaf = P.requestAnimationFrame(stepCursor);
         } else {
           cursorRaf = 0;
@@ -105,14 +242,14 @@
       }
 
       function hideCursor() {
-        D.body.classList.remove('rc-cursor-on', 'rc-cursor-hover', 'rc-cursor-down');
+        D.body.classList.remove('rc-cursor-on', 'rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent', 'rc-cursor-down');
       }
 
       D.addEventListener('pointermove', function (e) {
         mx = e.clientX;
         my = e.clientY;
         P.__rcLastPos = { x: mx, y: my };
-        if (rx < -100) { rx = mx; ry = my; }
+        if (crx < -100) { crx = mx; cry = my; }
 
         const t = e.target;
         if (!t || !t.closest || t.closest('iframe') || t.closest('input') || t.closest('textarea') || t.closest('[data-testid="stDataFrame"]')) {
@@ -123,15 +260,32 @@
         dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
         D.body.classList.add('rc-cursor-on');
 
-        const isInteractive = Boolean(
+        if (
           t.closest('button') ||
           t.closest('a') ||
           t.closest('[role="radio"]') ||
           t.closest('[role="tab"]') ||
+          t.closest('.st-key-editorial_nav') ||
           t.closest('label') ||
-          t.closest('.rc-spec-card')
-        );
-        D.body.classList.toggle('rc-cursor-hover', isInteractive);
+          t.closest('.rc-spec-card') ||
+          t.closest('#rc-top-btn')
+        ) {
+          D.body.classList.add('rc-cursor-hover');
+          D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
+        } else if (t.closest('.rc-hero-visual') || t.closest('.rc-roll-shell')) {
+          if (ringText) ringText.textContent = 'GULIR';
+          D.body.classList.remove('rc-cursor-hover', 'rc-cursor-accent');
+          D.body.classList.add('rc-cursor-pill');
+        } else if (t.closest('.rc-viewer') || t.closest('.rc-plate-card')) {
+          if (ringText) ringText.textContent = 'INSPEKSI';
+          D.body.classList.remove('rc-cursor-hover');
+          D.body.classList.add('rc-cursor-pill', 'rc-cursor-accent');
+        } else if (t.closest('.rc-stat') || t.closest('.rc-step') || t.closest('.rc-cell')) {
+          D.body.classList.add('rc-cursor-hover');
+          D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
+        } else {
+          D.body.classList.remove('rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent');
+        }
 
         if (!cursorRaf) {
           cursorRaf = P.requestAnimationFrame(stepCursor);
@@ -144,7 +298,7 @@
       D.addEventListener('mouseleave', hideCursor, sigPassive);
     }
 
-    // 3. Native IntersectionObserver for One-Time Metric Count-Up (0% scroll CPU overhead)
+    // 6. Native IntersectionObserver for One-Time Metric Count-Up
     let io = null;
     if (!reduceMotion && 'IntersectionObserver' in P) {
       io = new P.IntersectionObserver(function (entries) {
@@ -166,17 +320,12 @@
           const dur = 750;
           function countFrame(now) {
             const u = Math.min(1, (now - start) / dur);
-            if (u >= 1) {
-              el.textContent = finalStr;
-              return;
-            }
+            if (u >= 1) { el.textContent = finalStr; return; }
             const eased = 1 - Math.pow(1 - u, 3);
             const cur = target * eased;
-            if (sepThousands) {
-              el.textContent = Math.round(cur).toLocaleString('id-ID') + suffix;
-            } else {
-              el.textContent = cur.toFixed(decimals).replace('.', ',') + suffix;
-            }
+            el.textContent = sepThousands
+              ? Math.round(cur).toLocaleString('id-ID') + suffix
+              : cur.toFixed(decimals).replace('.', ',') + suffix;
             P.requestAnimationFrame(countFrame);
           }
           P.requestAnimationFrame(countFrame);
@@ -188,7 +337,7 @@
       });
     }
 
-    // 4. Delegated Click & Keyboard Bridge for Unified Specimen Cards
+    // 7. Click & Keyboard Bridge for Unified Specimen Cards
     function triggerSpecimenCard(card) {
       const idx = card.getAttribute('data-spec-idx');
       if (idx === null) return;
@@ -206,13 +355,16 @@
     D.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       const card = e.target && e.target.closest && e.target.closest('.rc-spec-card[data-spec-idx]');
-      if (card) {
-        e.preventDefault();
-        triggerSpecimenCard(card);
-      }
+      if (card) { e.preventDefault(); triggerSpecimenCard(card); }
     }, ac ? { signal: ac.signal } : false);
 
-    P.__rcV5Cleanup = function () {
+    // Initialize cached geometry once DOM settles
+    cacheNodesAndOffsets();
+    P.setTimeout(cacheNodesAndOffsets, 250);
+    targetTop = smoothTop = getScrollTop();
+    stepScroll(P.performance.now());
+
+    P.__rcV6Cleanup = function () {
       if (scrollRaf) P.cancelAnimationFrame(scrollRaf);
       if (cursorRaf) P.cancelAnimationFrame(cursorRaf);
       if (io) io.disconnect();

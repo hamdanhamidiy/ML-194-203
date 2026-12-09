@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
   --obsidian: #141618;
@@ -28,36 +28,60 @@ html, body {
 .motion-stage {
   position: relative;
   width: 100%;
-  height: 516px;
-  border-radius: 20px;
+  height: 518px;
+  border-radius: 22px;
   overflow: hidden;
   background: var(--obsidian);
   border: 1px solid rgba(20, 22, 24, 0.14);
-  box-shadow: 0 2px 6px rgba(20, 22, 24, 0.05), 0 16px 40px rgba(20, 22, 24, 0.08);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 18px 22px 54px;
+  box-shadow: 0 2px 6px rgba(20, 22, 24, 0.05), 0 18px 44px rgba(20, 22, 24, 0.08);
+  display: grid;
+  place-items: center;
+  padding: 20px 24px 54px;
+  perspective: 1100px;
+  contain: strict;
+}
+
+/* Pre-painted GPU spotlight (moved via translate3d — zero background repaint!) */
+.gpu-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  margin-left: -260px;
+  margin-top: -260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(31, 64, 214, 0.28) 0%, transparent 68%);
+  pointer-events: none;
+  opacity: 0.55;
+  transform: translate3d(420px, 240px, 0);
+  will-change: transform;
+  transition: opacity 0.35s ease;
+}
+
+.motion-stage.hovered .gpu-glow {
+  opacity: 0.9;
 }
 
 .video-shell {
   position: relative;
-  width: min(100%, 784px);
-  max-height: 438px;
+  z-index: 2;
+  width: min(100%, 788px);
+  max-height: 442px;
   aspect-ratio: 16 / 9;
-  border-radius: 13px;
+  border-radius: 14px;
   overflow: hidden;
-  background: #0F1113;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+  background: #101214;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
+  transform: rotateX(0deg) rotateY(0deg) translateZ(0);
+  will-change: transform;
   cursor: pointer;
-  transition: transform 0.35s var(--ease-expo), border-color 0.25s ease;
+  transition: border-color 0.3s ease;
 }
 
-.video-shell:hover {
-  transform: scale(1.008);
-  border-color: rgba(233, 242, 106, 0.42);
+.motion-stage.hovered .video-shell {
+  border-color: rgba(233, 242, 106, 0.48);
 }
 
 .video-shell video {
@@ -67,61 +91,34 @@ html, body {
   display: block;
 }
 
-/* Clean minimal bottom research bar */
 .stage-footer {
   position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 14px;
+  left: 26px;
+  right: 26px;
+  bottom: 17px;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  pointer-events: none;
 }
 
-.chapters {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.ch-btn {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(246, 244, 238, 0.68);
+.stage-caption {
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  padding: 5px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.ch-btn:hover {
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.ch-btn.active {
-  background: rgba(233, 242, 106, 0.15);
-  border-color: rgba(233, 242, 106, 0.55);
-  color: var(--lime);
-}
-
-.right-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  color: rgba(246, 244, 238, 0.72);
+  white-space: nowrap;
 }
 
 .stage-line {
-  width: 110px;
+  flex: 1 1 auto;
+  max-width: 260px;
   height: 2px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
@@ -129,116 +126,212 @@ html, body {
   display: block;
   height: 100%;
   width: 100%;
-  background: var(--lime);
+  background: linear-gradient(90deg, var(--lime) 0%, #7C96FF 100%);
   transform-origin: left center;
   transform: scaleX(0.05);
-  transition: transform 0.25s linear;
+  transition: transform 0.22s linear;
 }
 
-.play-btn {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #FFFFFF;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
+.stage-phase {
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.play-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
+/* Featherweight internal stage cursor (zero backdrop-filter) */
+.ic-dot,
+.ic-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none !important;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.ic-dot i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+  transform: translate(-50%, -50%);
+}
+
+.ic-ring i {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 244, 238, 0.55);
+  background: rgba(31, 64, 214, 0.1);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.22s var(--ease-expo), border-color 0.2s ease;
+}
+
+body.ic-on .ic-dot,
+body.ic-on .ic-ring { opacity: 1; }
+
+body.ic-down .ic-ring i {
+  transform: translate(-50%, -50%) scale(0.82);
+  border-color: var(--lime);
 }
 
 @media (max-width: 720px) {
-  .motion-stage { height: 340px; padding: 12px 12px 48px; }
+  .motion-stage { height: 332px; padding: 14px 14px 44px; }
   .stage-line { display: none; }
-  .ch-btn { padding: 4px 8px; font-size: 8.5px; }
+  .stage-caption, .stage-phase { font-size: 9px; }
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ic-dot, .ic-ring { display: none !important; }
 }
 </style>
 </head>
 <body>
-<section class="motion-stage" aria-label="Visualisasi video penelitian CIFAKE">
-  <div class="video-shell" id="shell" title="Klik untuk jeda atau putar">
+<section class="motion-stage" id="stage" aria-label="Visualisasi bergulir penelitian CIFAKE">
+  <div class="gpu-glow" id="glow" aria-hidden="true"></div>
+
+  <div class="video-shell" id="shell">
     <video id="reel" muted playsinline loop preload="metadata" poster="__POSTER__">
       <source src="__VIDEO__" type="video/mp4">
     </video>
   </div>
 
   <div class="stage-footer">
-    <div class="chapters">
-      <button class="ch-btn active" data-sec="0.2">01 · Spesimen</button>
-      <button class="ch-btn" data-sec="3.0">02 · Koleksi Uji</button>
-      <button class="ch-btn" data-sec="5.8">03 · 4 Skenario</button>
-    </div>
-
-    <div class="right-controls">
-      <span class="stage-line" aria-hidden="true"><i id="progBar"></i></span>
-      <button class="play-btn" id="playBtn" type="button">JEDA</button>
-    </div>
+    <span class="stage-caption">VISUALISASI PENELITIAN · GULIR ATAU SENTUH KURSOR</span>
+    <span class="stage-line" aria-hidden="true"><i id="progBar"></i></span>
+    <span class="stage-phase" id="phaseText">BAB 01 / INSPEKSI SPESIMEN</span>
   </div>
 </section>
 
+<div class="ic-dot" id="icDot" aria-hidden="true"><i></i></div>
+<div class="ic-ring" id="icRing" aria-hidden="true"><i></i></div>
+
 <script>
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const video = document.getElementById('reel');
+const isCoarse = matchMedia('(pointer: coarse)').matches;
+
+const stage = document.getElementById('stage');
+const glow = document.getElementById('glow');
 const shell = document.getElementById('shell');
-const playBtn = document.getElementById('playBtn');
+const video = document.getElementById('reel');
 const progBar = document.getElementById('progBar');
-const chBtns = document.querySelectorAll('.ch-btn');
+const phaseText = document.getElementById('phaseText');
+const icDot = document.getElementById('icDot');
+const icRing = document.getElementById('icRing');
 
-let userPaused = reduceMotion;
+let onScreen = true;
+let hovered = false;
+let manualPlay = false;
+let scrollStopTimer = 0;
 
-function syncUI() {
-  const dur = video.duration || 8.0;
-  const cur = video.currentTime || 0;
-  progBar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, cur / dur)).toFixed(3)})`;
-  const activeIdx = cur < 2.8 ? 0 : (cur < 5.6 ? 1 : 2);
-  chBtns.forEach((b, idx) => b.classList.toggle('active', idx === activeIdx));
-  playBtn.textContent = video.paused ? 'PUTAR' : 'JEDA';
+// Hardware-decoded playback triggered by scroll OR cursor hover (ZERO currentTime seeking lag!)
+function wakePlayback(rate) {
+  if (reduceMotion || !onScreen) return;
+  video.playbackRate = rate;
+  if (video.paused) video.play().catch(() => {});
 }
 
-function togglePlay() {
-  if (video.paused) {
-    userPaused = false;
-    video.play().catch(() => {});
-  } else {
-    userPaused = true;
-    video.pause();
-  }
-  syncUI();
-}
-
-shell.addEventListener('click', togglePlay);
-playBtn.addEventListener('click', togglePlay);
-
-chBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    video.currentTime = parseFloat(btn.dataset.sec || '0');
-    syncUI();
-  });
-});
-
-// Native low-frequency event (~4Hz, zero 60fps JS overhead!)
-video.addEventListener('timeupdate', syncUI);
-video.addEventListener('play', syncUI);
-video.addEventListener('pause', syncUI);
-
-// Auto-play ONLY while visible on screen; pause off-screen for 0% background GPU usage
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(entries => {
-    const onScreen = entries[0].isIntersecting;
-    if (onScreen && !userPaused) {
-      video.play().catch(() => {});
-    } else if (!onScreen && !video.paused) {
+window.addEventListener('message', ev => {
+  if (!ev.data || ev.data.type !== 'rc-scroll-ping') return;
+  if (!onScreen || reduceMotion) return;
+  wakePlayback(1.2);
+  clearTimeout(scrollStopTimer);
+  scrollStopTimer = setTimeout(() => {
+    video.playbackRate = 1.0;
+    if (!hovered && !manualPlay && !video.paused) {
       video.pause();
     }
-  }, { threshold: 0.25 }).observe(shell);
-} else if (!userPaused) {
-  video.play().catch(() => {});
+  }, 420);
+});
+
+video.addEventListener('timeupdate', () => {
+  const dur = video.duration || 8.0;
+  const t = video.currentTime || 0;
+  progBar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, t / dur)).toFixed(3)})`;
+  if (t < 2.8) phaseText.textContent = 'BAB 01 / INSPEKSI SPESIMEN';
+  else if (t < 5.6) phaseText.textContent = 'BAB 02 / GALERI BERGULIR';
+  else phaseText.textContent = 'BAB 03 / TEMUAN EKSPERIMEN';
+});
+
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(entries => {
+    onScreen = entries[0].isIntersecting;
+    if (!onScreen && !video.paused) video.pause();
+  }, { threshold: 0.15 }).observe(stage);
 }
+
+// Sleep-on-idle pointer tilt + spotlight + stage cursor (0% CPU when mouse leaves/stops!)
+let tiltTx = 0, tiltTy = 0, tiltX = 0, tiltY = 0;
+let cx = 420, cy = 240, rx = 420, ry = 240;
+let pointerRaf = 0;
+
+function stepPointer() {
+  tiltX += (tiltTx - tiltX) * 0.14;
+  tiltY += (tiltTy - tiltY) * 0.14;
+  rx += (cx - rx) * 0.22;
+  ry += (cy - ry) * 0.22;
+
+  shell.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateZ(0)`;
+  glow.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+  if (hovered) {
+    icRing.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+  }
+
+  const delta = Math.abs(tiltTx - tiltX) + Math.abs(tiltTy - tiltY) + Math.abs(cx - rx) + Math.abs(cy - ry);
+  if (delta > 0.25) {
+    pointerRaf = requestAnimationFrame(stepPointer);
+  } else {
+    pointerRaf = 0; // Sleeps at 0% CPU!
+  }
+}
+
+stage.addEventListener('pointerenter', () => {
+  hovered = true;
+  stage.classList.add('hovered');
+  wakePlayback(1.0);
+});
+
+stage.addEventListener('pointerleave', () => {
+  hovered = false;
+  stage.classList.remove('hovered');
+  document.body.classList.remove('ic-on', 'ic-down');
+  tiltTx = 0;
+  tiltTy = 0;
+  if (!manualPlay && !video.paused) video.pause();
+  if (!pointerRaf && !reduceMotion) pointerRaf = requestAnimationFrame(stepPointer);
+});
+
+stage.addEventListener('pointermove', e => {
+  if (reduceMotion || isCoarse) return;
+  const r = stage.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width;
+  const ny = (e.clientY - r.top) / r.height;
+  tiltTx = -(ny - 0.5) * 5.2;
+  tiltTy = (nx - 0.5) * 6.5;
+
+  cx = e.clientX;
+  cy = e.clientY;
+  icDot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+  document.body.classList.add('ic-on');
+
+  if (!pointerRaf) pointerRaf = requestAnimationFrame(stepPointer);
+}, { passive: true });
+
+shell.addEventListener('click', () => {
+  manualPlay = !manualPlay;
+  if (manualPlay) wakePlayback(1.0);
+  else if (!hovered) video.pause();
+});
+
+document.addEventListener('pointerdown', () => { if (hovered) document.body.classList.add('ic-down'); }, { passive: true });
+window.addEventListener('pointerup', () => document.body.classList.remove('ic-down'), { passive: true });
 </script>
 </body>
 </html>
