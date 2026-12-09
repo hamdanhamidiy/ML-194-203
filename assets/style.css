@@ -46,10 +46,26 @@
 
 .stApp, .stMain, .stMainBlockContainer { min-width: 0; }
 
-[data-testid="stHeader"] {
-  background: rgba(246, 244, 238, 0.86) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+/* Hide Default Streamlit Top Header, Fork/GitHub Toolbar, Menu & Built-in Badges */
+header[data-testid="stHeader"],
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stToolbarActions"],
+[data-testid="stActionButtonIcon"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+#MainMenu,
+footer:not(.rc-footer),
+[class*="viewerBadge"],
+[class*="profileContainer"],
+[class*="profilePreview"],
+a[href*="streamlit.io/cloud"] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
 }
 
 [data-testid="stMainBlockContainer"],
@@ -57,7 +73,7 @@
   box-sizing: border-box !important;
   width: 100% !important;
   max-width: 1320px !important;
-  padding: 2.5rem clamp(18px, 3.2vw, 44px) 3.8rem !important;
+  padding: 1.25rem clamp(18px, 3.2vw, 44px) 3.8rem !important;
   margin-inline: auto !important;
   min-width: 0 !important;
 }
@@ -159,11 +175,11 @@ p, li, span, label, button { font-family: var(--font-sans); }
   will-change: transform;
 }
 
-/* Floating Chapter & Back-to-Top Studio Pill */
+/* Floating Back-to-Top Pill (positioned bottom-left so it never collides with Cloud corner) */
 #rc-top-btn {
   position: fixed;
-  right: 24px;
-  bottom: 58px;
+  left: 24px;
+  bottom: 24px;
   z-index: 99990;
   height: 36px;
   padding: 0 14px;
@@ -312,7 +328,7 @@ body.rc-cursor-down #rc-cursor-dot .rc-dot-inner {
 [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:has(> .st-key-editorial_nav),
 [data-testid="stVerticalBlock"] > .st-key-editorial_nav {
   position: sticky;
-  top: 3.7rem;
+  top: 0.85rem;
   z-index: 40;
   overflow: visible !important;
 }
@@ -1469,7 +1485,7 @@ body.rc-cursor-down #rc-cursor-dot .rc-dot-inner {
 
 @media (max-width: 600px) {
   [data-testid="stMainBlockContainer"],
-  .block-container { padding: 2.5rem 14px 2.2rem !important; }
+  .block-container { padding: 1rem 14px 2.2rem !important; }
   [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:has(> .st-key-editorial_nav),
   [data-testid="stVerticalBlock"] > .st-key-editorial_nav { position: relative; top: auto; }
   .st-key-editorial_nav .st-key-nav button { padding: 5px 9px !important; min-height: 31px !important; }
