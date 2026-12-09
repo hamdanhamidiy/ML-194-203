@@ -15,7 +15,6 @@
     D.documentElement.classList.remove('rc-js-ready');
     D.documentElement.setAttribute('data-scroll-engine', 'js');
 
-    // Cleanly tear down any previous runtime version (prevents zombie loops / stale cursor nodes)
     if (P.__rcV4Cleanup) {
       try { P.__rcV4Cleanup(); } catch (_) {}
     }
@@ -37,12 +36,12 @@
       scrollSmooth: 0,
       heroTarget: 0,
       heroSmooth: 0,
+      rollSmooth: 0.12,
       activeScroller: null,
       alive: true,
       rafId: 0
     };
 
-    // Preserve last mouse position across Streamlit reruns so cursor doesn't jump to (-300, -300)
     if (P.__rcLastPos && Number.isFinite(P.__rcLastPos.x)) {
       S.mx = S.rx = P.__rcLastPos.x;
       S.my = S.ry = P.__rcLastPos.y;
@@ -56,13 +55,13 @@
       D.body.appendChild(bar);
     }
 
-    // 2. Floating Back-to-Top Studio Pill
+    // 2. Floating Back-to-Top Pill
     let topBtn = D.getElementById('rc-top-btn');
     if (!topBtn) {
       topBtn = D.createElement('button');
       topBtn.id = 'rc-top-btn';
       topBtn.type = 'button';
-      topBtn.textContent = '↑ TOP';
+      topBtn.textContent = '↑ ATAS';
       topBtn.setAttribute('aria-label', 'Kembali ke atas');
       D.body.appendChild(topBtn);
     }
@@ -72,7 +71,7 @@
       else P.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // 3. Rebuild clean centered custom cursor nodes (removes any broken v1-v3 DOM)
+    // 3. Clean Centered Non-Blocking Custom Cursor
     const oldDot = D.getElementById('rc-cursor-dot');
     const oldRing = D.getElementById('rc-cursor-ring');
     if (oldDot) oldDot.remove();
@@ -121,7 +120,6 @@
         hideCursor();
         return;
       }
-      // Hide gracefully on iframes (iframe has its own cursor) and native form inputs
       if (
         target.closest('iframe') ||
         target.closest('input[type="file"]') ||
@@ -135,7 +133,6 @@
       S.visible = true;
       D.body.classList.add('rc-cursor-on');
 
-      // 1) Interactive UI controls -> clean translucent cobalt halo (NEVER covers button/nav text!)
       if (
         target.closest('button') ||
         target.closest('a') ||
@@ -152,32 +149,29 @@
         return;
       }
 
-      // 2) Rich visual media surfaces ONLY -> centered frosted pill label
-      if (target.closest('.rc-hero-visual')) {
-        if (ringText) ringText.textContent = 'SCROLL';
+      if (target.closest('.rc-hero-visual') || target.closest('.rc-roll-shell')) {
+        if (ringText) ringText.textContent = 'GULIR';
         D.body.classList.remove('rc-cursor-hover', 'rc-cursor-accent');
         D.body.classList.add('rc-cursor-pill');
         return;
       }
-      if (target.closest('.rc-viewer') || target.closest('.rc-gallery figure')) {
-        if (ringText) ringText.textContent = 'PRATINJAU';
+      if (target.closest('.rc-viewer') || target.closest('.rc-plate-card')) {
+        if (ringText) ringText.textContent = 'INSPEKSI';
         D.body.classList.remove('rc-cursor-hover');
         D.body.classList.add('rc-cursor-pill', 'rc-cursor-accent');
         return;
       }
 
-      // 3) Subtle ring feedback on cards/stats/steps without covering text
       if (target.closest('.rc-stat') || target.closest('.rc-step') || target.closest('.rc-cell')) {
         D.body.classList.add('rc-cursor-hover');
         D.body.classList.remove('rc-cursor-pill', 'rc-cursor-accent');
         return;
       }
 
-      // 4) Default quiet hairline ring + dot
       D.body.classList.remove('rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent');
     }
 
-    // Scroll capture across any Streamlit scroll container
+    // Scroll capture across any Streamlit container
     D.addEventListener('scroll', function (e) {
       const t = e.target;
       if (t && t !== D && t.scrollHeight > t.clientHeight + 20) {
@@ -185,7 +179,7 @@
       }
     }, sigCap);
 
-    // Click & keyboard bridge: clicking any specimen thumbnail activates its Streamlit button
+    // Click & keyboard bridge for specimen thumbnail cards
     function triggerSpecimenCard(card) {
       const idx = card.getAttribute('data-spec-idx');
       if (idx === null) return;
@@ -233,6 +227,43 @@
       }, sigOpt);
     }
 
+    // 4. Walton Report Animated Metric Count-Up (safe: fallback text is real value!)
+    function animateCounters() {
+      if (reduceMotion) return;
+      const vh = P.innerHeight || 850;
+      D.querySelectorAll('[data-count-to]:not([data-counted="1"])').forEach(function (el) {
+        const r = el.getBoundingClientRect();
+        if (r.top < vh * 0.94 && r.bottom > 0) {
+          el.setAttribute('data-counted', '1');
+          const target = parseFloat(el.getAttribute('data-count-to'));
+          const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+          const suffix = el.getAttribute('data-suffix') || '';
+          const sepThousands = el.getAttribute('data-thousands') === '1';
+          const finalStr = el.getAttribute('data-final') || el.textContent;
+          if (!Number.isFinite(target)) return;
+
+          const start = P.performance.now();
+          const dur = 920;
+          function stepCount(t) {
+            const u = Math.min(1, (t - start) / dur);
+            const eased = 1 - Math.pow(1 - u, 4);
+            if (u >= 1) {
+              el.textContent = finalStr;
+              return;
+            }
+            const cur = target * eased;
+            if (sepThousands) {
+              el.textContent = Math.round(cur).toLocaleString('id-ID') + suffix;
+            } else {
+              el.textContent = cur.toFixed(decimals).replace('.', ',') + suffix;
+            }
+            P.requestAnimationFrame(stepCount);
+          }
+          P.requestAnimationFrame(stepCount);
+        }
+      });
+    }
+
     function findScroller() {
       const candidates = [
         S.activeScroller,
@@ -263,14 +294,12 @@
     function frame(now) {
       if (!S.alive) return;
 
-      // Smooth 60fps cursor interpolation
       if (dot && ring && S.visible) {
         dot.style.transform = `translate3d(${S.mx.toFixed(1)}px, ${S.my.toFixed(1)}px, 0)`;
         S.rx += (S.mx - S.rx) * 0.22;
         S.ry += (S.my - S.ry) * 0.22;
         ring.style.transform = `translate3d(${S.rx.toFixed(1)}px, ${S.ry.toFixed(1)}px, 0)`;
 
-        // Periodically resync element under stationary cursor (prevents stuck pills after Streamlit reruns/scroll)
         if (now - lastHoverSync > 140) {
           lastHoverSync = now;
           const under = D.elementFromPoint(S.mx, S.my);
@@ -278,19 +307,19 @@
         }
       }
 
-      // Scroll metrics + smooth damping
       const m = getScrollMetrics();
       S.scrollTarget = m.ratio;
-      S.scrollSmooth += (S.scrollTarget - S.scrollSmooth) * 0.16;
+      S.scrollSmooth += (S.scrollTarget - S.scrollSmooth) * 0.15;
       D.documentElement.style.setProperty('--rc-scroll', S.scrollSmooth.toFixed(4));
 
       if (topBtn) topBtn.classList.toggle('show', m.top > 320);
 
-      // Hero 3-column counter-scroll progress
+      const vh = P.innerHeight || 820;
+
+      // Hero 3-column counter-rolling progress
       const hero = D.querySelector('[data-scroll-scene="hero"]');
       if (hero) {
         const rect = hero.getBoundingClientRect();
-        const vh = P.innerHeight || 800;
         const rawP = Math.max(0, Math.min(1, (vh * 0.18 - rect.top) / Math.max(240, rect.height * 0.85)));
         const fallbackP = Math.max(0, Math.min(1, m.top / 560));
         S.heroTarget = Math.max(rawP, fallbackP);
@@ -298,14 +327,24 @@
         hero.style.setProperty('--rc-hero-p', S.heroSmooth.toFixed(4));
         const pctEl = hero.querySelector('[data-hero-pct]');
         if (pctEl) {
-          pctEl.textContent = 'SCROLL · ' + String(Math.round(S.heroSmooth * 100)).padStart(2, '0') + '%';
+          pctEl.textContent = 'GULIR · ' + String(Math.round(S.heroSmooth * 100)).padStart(2, '0') + '%';
         }
       }
 
-      // Broadcast scroll progress to Motion Cinema iframe
+      // Garcy Diagonal-to-Horizontal Rolling Specimen Track progress
+      const rollShell = D.querySelector('.rc-roll-shell');
+      if (rollShell) {
+        const rr = rollShell.getBoundingClientRect();
+        const rp = Math.max(0, Math.min(1, (vh - rr.top) / (vh + rr.height * 0.75)));
+        S.rollSmooth += (rp - S.rollSmooth) * 0.12;
+        rollShell.style.setProperty('--rc-roll-p', S.rollSmooth.toFixed(4));
+      }
+
+      animateCounters();
+
+      // Broadcast scroll progress to Motion Video Stage
       if (Math.abs(S.scrollSmooth - lastBroadcast) > 0.0004) {
         lastBroadcast = S.scrollSmooth;
-        const vh = P.innerHeight || 800;
         D.querySelectorAll('iframe').forEach(function (ifr) {
           try {
             const r = ifr.getBoundingClientRect();

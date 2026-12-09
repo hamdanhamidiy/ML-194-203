@@ -7,10 +7,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  --obsidian: #111217;
-  --ink: #141519;
-  --cobalt: #2447DE;
-  --cobalt-glow: #6684FF;
+  --obsidian: #141618;
+  --cobalt: #1F40D6;
+  --lime: #E9F26A;
   --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -29,22 +28,21 @@ html, body {
 .motion-stage {
   position: relative;
   width: 100%;
-  height: 516px;
-  border-radius: 20px;
+  height: 520px;
+  border-radius: 22px;
   overflow: hidden;
   background:
-    radial-gradient(640px circle at var(--gx, 50%) var(--gy, 45%), rgba(36, 71, 222, 0.22), transparent 60%),
-    #111217;
-  border: 1px solid rgba(20, 21, 25, 0.12);
-  box-shadow: 0 2px 6px rgba(20, 21, 25, 0.05), 0 22px 54px rgba(20, 21, 25, 0.1);
+    radial-gradient(640px circle at var(--gx, 50%) var(--gy, 45%), rgba(31, 64, 214, 0.22), transparent 62%),
+    var(--obsidian);
+  border: 1px solid rgba(20, 22, 24, 0.14);
+  box-shadow: 0 2px 6px rgba(20, 22, 24, 0.05), 0 22px 54px rgba(20, 22, 24, 0.1);
   display: grid;
   place-items: center;
-  padding: 20px 24px 52px;
+  padding: 20px 24px 54px;
   perspective: 1200px;
   isolation: isolate;
 }
 
-/* Subtle cursor-reactive sheen across the stage */
 .motion-stage::before {
   content: "";
   position: absolute;
@@ -52,23 +50,21 @@ html, body {
   pointer-events: none;
   z-index: 2;
   opacity: 0;
-  background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.075), transparent 65%);
+  background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 50%), rgba(246, 244, 238, 0.075), transparent 65%);
   transition: opacity 0.45s ease;
 }
 
-.motion-stage.hovered::before {
-  opacity: 1;
-}
+.motion-stage.hovered::before { opacity: 1; }
 
 .video-shell {
   position: relative;
-  width: min(100%, 784px);
-  max-height: 440px;
+  width: min(100%, 790px);
+  max-height: 444px;
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
-  background: #0E0F14;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #101214;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
   transform-style: preserve-3d;
   will-change: transform;
@@ -82,7 +78,6 @@ html, body {
   display: block;
 }
 
-/* Luminous glass border highlight when hovered */
 .video-shell::after {
   content: "";
   position: absolute;
@@ -94,15 +89,14 @@ html, body {
 }
 
 .motion-stage.hovered .video-shell::after {
-  box-shadow: inset 0 0 0 1px rgba(102, 132, 255, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(233, 242, 106, 0.45);
 }
 
-/* Minimal architectural bottom caption bar (no editor/tutorial clutter) */
 .stage-footer {
   position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 16px;
+  left: 26px;
+  right: 26px;
+  bottom: 17px;
   z-index: 4;
   display: flex;
   align-items: center;
@@ -116,13 +110,13 @@ html, body {
   font-size: 10px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(245, 245, 247, 0.72);
+  color: rgba(246, 244, 238, 0.72);
   white-space: nowrap;
 }
 
 .stage-line {
   flex: 1 1 auto;
-  max-width: 240px;
+  max-width: 260px;
   height: 2px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.14);
@@ -133,7 +127,7 @@ html, body {
   display: block;
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #FFFFFF 0%, var(--cobalt-glow) 100%);
+  background: linear-gradient(90deg, var(--lime) 0%, #7C96FF 100%);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
@@ -144,12 +138,12 @@ html, body {
   font-size: 10px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(245, 245, 247, 0.85);
+  color: var(--lime);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* Subtle centered custom cursor inside stage (never intrusive) */
+/* Subtle non-intrusive custom cursor inside stage */
 .ic-dot,
 .ic-ring {
   position: fixed;
@@ -167,17 +161,17 @@ html, body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: var(--lime);
   transform: translate(-50%, -50%);
 }
 
 .ic-ring i {
   display: block;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  background: rgba(36, 71, 222, 0.12);
+  border: 1.5px solid rgba(246, 244, 238, 0.55);
+  background: rgba(31, 64, 214, 0.1);
   backdrop-filter: blur(4px);
   transform: translate(-50%, -50%) scale(1);
   transition: transform 0.25s var(--ease-expo), border-color 0.25s ease;
@@ -188,14 +182,11 @@ body.ic-on .ic-ring { opacity: 1; }
 
 body.ic-down .ic-ring i {
   transform: translate(-50%, -50%) scale(0.82);
-  border-color: var(--cobalt-glow);
+  border-color: var(--lime);
 }
 
 @media (max-width: 720px) {
-  .motion-stage {
-    height: 330px;
-    padding: 14px 14px 44px;
-  }
+  .motion-stage { height: 332px; padding: 14px 14px 44px; }
   .stage-line { display: none; }
   .stage-caption, .stage-phase { font-size: 9px; }
 }
@@ -206,7 +197,7 @@ body.ic-down .ic-ring i {
 </style>
 </head>
 <body>
-<section class="motion-stage" id="stage" aria-label="Visualisasi motion perbandingan citra CIFAKE asli dan sintetis">
+<section class="motion-stage" id="stage" aria-label="Visualisasi bergulir penelitian CIFAKE">
   <div class="video-shell" id="shell">
     <video id="reel" muted playsinline loop preload="auto" poster="__POSTER__">
       <source src="__VIDEO__" type="video/mp4">
@@ -214,9 +205,9 @@ body.ic-down .ic-ring i {
   </div>
 
   <div class="stage-footer">
-    <span class="stage-caption">CIFAKE · ASLI VS SINTETIS · ILUSTRASI VISUAL</span>
+    <span class="stage-caption">VISUALISASI PENELITIAN · GULIR ATAU SENTUH KURSOR</span>
     <span class="stage-line" aria-hidden="true"><i id="progBar"></i></span>
-    <span class="stage-phase" id="phaseText">01 / DIPTYCH</span>
+    <span class="stage-phase" id="phaseText">BAB 01 / INSPEKSI SPESIMEN</span>
   </div>
 </section>
 
@@ -239,14 +230,12 @@ let hovered = false;
 let manualPlay = false;
 let lastScrollTime = 0;
 
-// Scroll-scrub state (smooth silk lerp)
 let scrollProgress = 0.06;
-let targetTime = 0.4;
-let smoothTime = 0.4;
+let targetTime = 0.35;
+let smoothTime = 0.35;
 let scrollScale = 0.965;
 let targetScale = 0.965;
 
-// Cursor 3D tilt & spotlight state
 let tiltTx = 0, tiltTy = 0, tiltX = 0, tiltY = 0;
 let gx = 50, gy = 45, tgx = 50, tgy = 45;
 let cx = -200, cy = -200, rx = -200, ry = -200, icVisible = false;
@@ -256,15 +245,14 @@ function updatePhaseLabel(t) {
   const ratio = Math.max(0, Math.min(1, t / dur));
   progBar.style.transform = `scaleX(${Math.max(0.03, ratio).toFixed(4)})`;
   if (t < 2.8) {
-    phaseText.textContent = '01 / PERBANDINGAN CITRA';
+    phaseText.textContent = 'BAB 01 / INSPEKSI SPESIMEN';
   } else if (t < 5.6) {
-    phaseText.textContent = '02 / KOLEKSI SPESIMEN';
+    phaseText.textContent = 'BAB 02 / GALERI BERGULIR';
   } else {
-    phaseText.textContent = '03 / REPRESENTASI 512-D';
+    phaseText.textContent = 'BAB 03 / TEMUAN EKSPERIMEN';
   }
 }
 
-// 1. Receive smooth scroll progress from parent Streamlit page
 window.addEventListener('message', ev => {
   if (!ev.data || ev.data.type !== 'rc-scroll') return;
   const sp = Math.max(0, Math.min(1, ev.data.sectionProgress ?? ev.data.pageProgress ?? 0));
@@ -273,19 +261,15 @@ window.addEventListener('message', ev => {
     lastScrollTime = performance.now();
     const dur = video.duration || 8.0;
     targetTime = sp * Math.max(0.1, dur - 0.08);
-    // Subtle Studio Plato entrance scale as section glides into center of viewport
     targetScale = 0.955 + Math.sin(Math.min(1, sp * 1.35) * Math.PI * 0.5) * 0.045;
   }
 });
 
-// 2. Cursor touch / hover activates smooth live playback + subtle 3D parallax + spotlight
 stage.addEventListener('pointerenter', () => {
   hovered = true;
   stage.classList.add('hovered');
   targetScale = 1.008;
-  if (!reduceMotion && video.paused) {
-    video.play().catch(() => {});
-  }
+  if (!reduceMotion && video.paused) video.play().catch(() => {});
 });
 
 stage.addEventListener('pointerleave', () => {
@@ -311,8 +295,8 @@ stage.addEventListener('pointermove', e => {
   const ny = (e.clientY - r.top) / r.height;
   tgx = nx * 100;
   tgy = ny * 100;
-  tiltTx = -(ny - 0.5) * 6.5;
-  tiltTy = (nx - 0.5) * 8.0;
+  tiltTx = -(ny - 0.5) * 5.8;
+  tiltTy = (nx - 0.5) * 7.2;
 
   cx = e.clientX;
   cy = e.clientY;
@@ -324,11 +308,8 @@ stage.addEventListener('pointermove', e => {
 
 shell.addEventListener('click', () => {
   manualPlay = !manualPlay;
-  if (manualPlay && !reduceMotion) {
-    video.play().catch(() => {});
-  } else if (!hovered) {
-    video.pause();
-  }
+  if (manualPlay && !reduceMotion) video.play().catch(() => {});
+  else if (!hovered) video.pause();
 });
 
 document.addEventListener('pointerdown', () => {
@@ -340,27 +321,23 @@ window.addEventListener('blur', () => {
   document.body.classList.remove('ic-on', 'ic-down');
 });
 
-// Ensure crisp initial frame on metadata load
 video.addEventListener('loadedmetadata', () => {
   if (!hovered && !manualPlay) {
-    video.currentTime = 0.4;
-    smoothTime = 0.4;
-    targetTime = 0.4;
+    video.currentTime = 0.35;
+    smoothTime = 0.35;
+    targetTime = 0.35;
     video.pause();
   }
-  updatePhaseLabel(video.currentTime || 0.4);
+  updatePhaseLabel(video.currentTime || 0.35);
 });
 
-// 3. Unified 60fps inertial motion loop
 function tick(now) {
-  // Smooth cursor ring
   if (icVisible) {
     rx += (cx - rx) * 0.22;
     ry += (cy - ry) * 0.22;
     icRing.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
   }
 
-  // Smooth spotlight & 3D tilt + scroll entrance scale
   gx += (tgx - gx) * 0.1;
   gy += (tgy - gy) * 0.1;
   stage.style.setProperty('--gx', gx.toFixed(1) + '%');
@@ -371,26 +348,20 @@ function tick(now) {
   scrollScale += (targetScale - scrollScale) * 0.1;
   shell.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${scrollScale.toFixed(4)})`;
 
-  // Priority: active page scroll smoothly scrubs video; hover plays organically
   const isActivelyScrolling = (now - lastScrollTime) < 420;
   if (!reduceMotion && video.readyState >= 2) {
     if (isActivelyScrolling && !manualPlay) {
       if (!video.paused) video.pause();
       smoothTime += (targetTime - smoothTime) * 0.16;
-      if (Math.abs(video.currentTime - smoothTime) > 0.014) {
-        video.currentTime = smoothTime;
-      }
+      if (Math.abs(video.currentTime - smoothTime) > 0.014) video.currentTime = smoothTime;
       updatePhaseLabel(smoothTime);
     } else if (hovered || manualPlay) {
       if (video.paused) video.play().catch(() => {});
       smoothTime = video.currentTime;
       updatePhaseLabel(video.currentTime);
     } else {
-      // Gently finish scroll scrub deceleration
       smoothTime += (targetTime - smoothTime) * 0.14;
-      if (Math.abs(video.currentTime - smoothTime) > 0.016) {
-        video.currentTime = smoothTime;
-      }
+      if (Math.abs(video.currentTime - smoothTime) > 0.016) video.currentTime = smoothTime;
       updatePhaseLabel(smoothTime);
     }
   }

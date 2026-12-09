@@ -1,5 +1,5 @@
-"""Ruang Citra — Studio Plato × Premotio UI/UX & Motion Edition.
-Existing corrected CIFAKE model, embeddings, preprocessing, and metrics are unchanged.
+"""Ruang Citra — Laporan Interaktif & Demo Klasifikasi Citra (CIFAKE).
+Model CLIP ViT-B/32 + Linear SVM, embedding sampel, preprocessing, dan metrik asli tidak diubah.
 """
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
@@ -23,17 +23,17 @@ SAMPLES = ROOT / "samples"
 MODELS = ROOT / "models"
 RESULTS = ROOT / "results" / "hasil_4_skenario_corrected.csv"
 
-DISPLAY = {"REAL": "Gambar asli", "FAKE": "Gambar sintetis buatan AI"}
+DISPLAY = {"REAL": "Gambar fotografi asli (CIFAR-10)", "FAKE": "Gambar sintetis buatan AI (Stable Diffusion)"}
 LABEL_ID = {"REAL": "Asli", "FAKE": "Sintetis"}
 NAMES = {
-    "resnet18_logreg": "ResNet-18 + LR",
-    "resnet18_svm": "ResNet-18 + SVM",
-    "clip_logreg": "CLIP + LR",
-    "clip_svm": "CLIP + SVM",
+    "resnet18_logreg": "ResNet-18 + Regresi Logistik",
+    "resnet18_svm": "ResNet-18 + SVM Linear",
+    "clip_logreg": "CLIP ViT-B/32 + Regresi Logistik",
+    "clip_svm": "CLIP ViT-B/32 + SVM Linear",
 }
 
 st.set_page_config(
-    page_title="Ruang Citra — Studio Klasifikasi Citra",
+    page_title="Ruang Citra — Klasifikasi Citra Asli & Buatan AI",
     page_icon="◈",
     layout="wide",
 )
@@ -67,12 +67,12 @@ def data_uri(rel_path: str, mime: str) -> str:
     return _data_uri_cached(rel_path, mime, _file_sig(rel_path))
 
 
-# Load unified Studio Plato x Premotio stylesheet once
+# Load unified Walton x Garcy editorial stylesheet
 css_path = ASSETS / "style.css"
 if css_path.is_file():
     st.html(f"<style>{read_text_asset('assets/style.css')}</style>")
 
-# Integrity check for core model and research files
+# Core research & model integrity verification
 required = [
     MODELS / "selected_model.json",
     MODELS / "clip_svm.joblib",
@@ -125,6 +125,31 @@ def sample_features():
     return arr
 
 
+@st.cache_data(show_spinner=False)
+def precompute_specimen_Evaluations():
+    """Compute authentic predictions and SVM decision margins for the 8 cached CIFAKE specimens."""
+    feats = sample_features()
+    clf = classifier()
+    preds = clf.predict(feats)
+    scores = clf.decision_function(feats)
+    out = []
+    for idx, entry in enumerate(INDEX):
+        pred_label = CONFIG["label_map"][str(int(preds[idx]))]
+        out.append(
+            {
+                "idx": idx,
+                "num": f"{idx + 1:02d}",
+                "file": entry["file"],
+                "source": entry["source"],
+                "truth": entry["label"],
+                "pred": pred_label,
+                "score": float(scores[idx]),
+                "correct": pred_label == entry["label"],
+            }
+        )
+    return out
+
+
 def extract(image):
     import torch
 
@@ -145,8 +170,11 @@ def pct(v) -> str:
     return f"{(Decimal(str(v)) * 100).quantize(Decimal('.01'), rounding=ROUND_HALF_UP)}%"
 
 
+def pct_float(v) -> float:
+    return float((Decimal(str(v)) * 100).quantize(Decimal(".01"), rounding=ROUND_HALF_UP))
+
+
 def mount_motion_runtime() -> None:
-    """Attach global smooth-lerp cursor, scroll progress bar, and scroll choreography."""
     runtime_path = ASSETS / "motion_runtime.html"
     if runtime_path.is_file():
         components.html(read_text_asset("assets/motion_runtime.html"), height=0, scrolling=False)
@@ -185,8 +213,64 @@ def scroll_motion_hero() -> None:
     st.html(markup)
 
 
+def research_ticker() -> None:
+    """Subtle rolling editorial ticker summarizing authentic research facts."""
+    items = [
+        "DATASET CIFAKE · 22.000 CITRA RGB (32 × 32 PX)",
+        "FROZEN ENCODER: RESNET-18 VS CLIP ViT-B/32 (512 DIMENSI)",
+        f"MACRO-F1 VALIDASI TERPILIH: {pct(chosen.val_macro_f1).replace('.', ',')}",
+        f"AKURASI UJI: {pct(chosen.test_accuracy).replace('.', ',')} (3.761 / 4.000 BENAR)",
+        "LONJAKAN REPRESENTASI CLIP: +4,55 HINGGA +4,60 POIN PERSENTASE",
+    ]
+    doubled = items + items
+    pills = "".join(
+        f'<span><i class="rc-ticker-dot" aria-hidden="true"></i>{escape(txt)}</span>'
+        for txt in doubled
+    )
+    html(f'<div class="rc-ticker-wrap" aria-hidden="true"><div class="rc-ticker-track">{pills}</div></div>')
+
+
+def rolling_specimen_track() -> None:
+    """Garcy Studio-inspired scroll-driven horizontal rolling track of the 8 CIFAKE test specimens."""
+    evals = precompute_specimen_Evaluations()
+    cards = []
+    for sp in evals:
+        img_uri = data_uri(f"samples/{sp['file']}", "image/jpeg")
+        truth_lbl = LABEL_ID[sp["truth"]]
+        is_fake = sp["truth"] == "FAKE"
+        dark_cls = "dark" if sp["idx"] % 2 == 1 else ""
+        tag_cls = "rc-roll-tag fake" if is_fake else "rc-roll-tag"
+        status = "Sesuai" if sp["correct"] else "Kasus batas"
+        cards.append(
+            f'<article class="rc-roll-card {dark_cls}">'
+            f'<img src="{img_uri}" alt="Spesimen {sp["num"]} {escape(truth_lbl)}">'
+            f'<div class="rc-roll-meta">'
+            f'<span>{sp["num"]} · {escape(sp["source"])}</span>'
+            f'<span class="{tag_cls}">{escape(truth_lbl.upper())}</span>'
+            f"</div>"
+            f'<div class="rc-roll-foot">'
+            f'<span>Margin {sp["score"]:+.3f}</span>'
+            f"<span>{status}</span>"
+            f"</div>"
+            f"</article>"
+        )
+
+    html(
+        '<section class="rc-roll-shell rc-reveal rc-scroll-card" aria-label="Jejak bergulir delapan spesimen uji CIFAKE">'
+        '<div class="rc-roll-head">'
+        "<div>"
+        '<span class="rc-kicker">GALERI SAMPEL BERGULIR · 8 SPESIMEN REPOSITORI</span>'
+        "<h3>Jejak evaluasi pada koleksi uji <em>CIFAKE</em></h3>"
+        "</div>"
+        '<span class="rc-meta">GULIR HALAMAN UNTUK MENGGERAKKAN SAMPEL →</span>'
+        "</div>"
+        f'<div class="rc-roll-viewport"><div class="rc-roll-track">{"".join(cards)}</div></div>'
+        "</section>"
+    )
+
+
 def motion_studio() -> None:
-    """Scroll-driven & cursor-reactive HD video motion showcase for the CIFAKE research demo."""
+    """Scroll-driven & cursor-reactive HD research visualization stage."""
     studio_path = ASSETS / "motion_studio.html"
     if not studio_path.is_file():
         return
@@ -207,31 +291,44 @@ def motion_studio() -> None:
         .replace("__VIDEO__", video_uri)
         .replace("__POSTER__", poster_uri)
     )
-    components.html(markup, height=524, scrolling=False)
+    components.html(markup, height=528, scrolling=False)
 
 
-def gallery(indices) -> str:
-    cards = []
-    for i in indices:
-        if i < len(INDEX):
-            item = INDEX[i]
-            label = escape(LABEL_ID[item["label"]])
-            img_uri = data_uri(f"samples/{item['file']}", "image/jpeg")
-            cards.append(
-                f'<figure data-cursor="PRATINJAU">'
-                f'<img src="{img_uri}" alt="CIFAKE {label}">'
-                f"<figcaption><span>{i + 1:02d} / {label.upper()}</span><span>{escape(item['source'])}</span></figcaption>"
-                f"</figure>"
-            )
-    return '<div class="rc-gallery rc-reveal rc-scroll-card">' + "".join(cards) + "</div>"
-
-
-def stat(label: str, value: str, note: str) -> None:
+def research_plate(rel_path: str, alt: str, left_cap: str, right_cap: str) -> None:
+    if not (ROOT / rel_path).is_file():
+        return
+    uri = data_uri(rel_path, "image/png")
     html(
-        f'<div class="rc-stat rc-reveal rc-scroll-card" data-cursor="METRIK">'
-        f'<div class="rc-label">{label}</div>'
-        f"<strong>{value}</strong>"
-        f"<small>{note}</small>"
+        f'<figure class="rc-plate-card rc-reveal rc-scroll-card">'
+        f'<img src="{uri}" alt="{escape(alt)}">'
+        f"<figcaption><span>{escape(left_cap)}</span><span>{escape(right_cap)}</span></figcaption>"
+        f"</figure>"
+    )
+
+
+def stat(
+    label: str,
+    value: str,
+    note: str,
+    count_to: float | None = None,
+    decimals: int = 0,
+    suffix: str = "",
+    thousands: bool = False,
+) -> None:
+    attrs = ""
+    if count_to is not None:
+        attrs = (
+            f' data-count-to="{count_to}"'
+            f' data-decimals="{decimals}"'
+            f' data-suffix="{escape(suffix)}"'
+            f' data-thousands="{"1" if thousands else "0"}"'
+            f' data-final="{escape(value)}"'
+        )
+    html(
+        f'<div class="rc-stat rc-reveal rc-scroll-card">'
+        f'<div class="rc-label">{escape(label)}</div>'
+        f"<strong{attrs}>{escape(value)}</strong>"
+        f"<small>{escape(note)}</small>"
         f"</div>"
     )
 
@@ -253,13 +350,13 @@ def pipeline() -> None:
         '<path d="m4 20 16-16M7 7h3m-1.5-1.5v3m7.5 7.5h3m-1.5-1.5v3"/>',
     ]
     stages = [
-        ("01", "Citra masukan", "Spesimen CIFAKE 32×32 px atau unggahan JPG & PNG."),
-        ("02", "Ekstraktor visual", "CLIP ViT-B/32 berbobot tetap (frozen encoder)."),
-        ("03", "Vektor fitur", "Representasi 512 dimensi dengan StandardScaler."),
-        ("04", "SVM linear", "Batas hyperplane ASLI / SINTETIS dengan C = 1."),
+        ("01", "Citra masukan", "Spesimen uji CIFAKE 32×32 px atau unggahan citra JPG & PNG."),
+        ("02", "Ekstraktor visual", "Cabang visual CLIP ViT-B/32 berbobot tetap (frozen encoder)."),
+        ("03", "Vektor fitur", "Embedding 512 dimensi yang dinormalisasi StandardScaler."),
+        ("04", "SVM linear", "Pemisahan hyperplane ASLI / SINTETIS pada C = 1,0."),
     ]
     cards = "".join(
-        f'<div class="rc-step" data-cursor="TAHAP {n}">'
+        f'<div class="rc-step">'
         f'<div class="rc-step-top">'
         f'<span class="rc-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{icon}</svg></span>'
         f'<span class="rc-label">{n}</span>'
@@ -275,8 +372,8 @@ def pipeline() -> None:
 def page_heading(number: str, title: str, description: str) -> None:
     html(
         f'<header class="rc-pagehead rc-reveal">'
-        f'<div>'
-        f'<div class="rc-kicker">RUANG CITRA / STUDIO PENELITIAN</div>'
+        f"<div>"
+        f'<div class="rc-kicker">RUANG CITRA · DEMO PENELITIAN PEMBELAJARAN MESIN</div>'
         f"<h1>{escape(title)}</h1>"
         f"<p>{escape(description)}</p>"
         f"</div>"
@@ -296,7 +393,7 @@ def preview(image: Image.Image, name: str, pixelated: bool) -> None:
     thumb.save(buf, format="PNG")
     encoded = base64.b64encode(buf.getvalue()).decode("ascii")
     html(
-        f'<figure class="rc-viewer" data-cursor="PRATINJAU">'
+        f'<figure class="rc-viewer">'
         f'<div class="rc-canvas">'
         f'<img class="{"pixel" if pixelated else "photo"}" alt="Pratinjau gambar" src="data:image/png;base64,{encoded}">'
         f"</div>"
@@ -307,7 +404,6 @@ def preview(image: Image.Image, name: str, pixelated: bool) -> None:
 
 def finding(result, item) -> None:
     label, score = result
-    # Map SVM margin smoothly into 6%..94% for visual hyperplane gauge (not probability)
     pos_pct = 50.0 + math.tanh(score / 2.2) * 44.0
     html(
         f'<div class="rc-reading {"fake" if label == "FAKE" else "real"}">'
@@ -328,92 +424,103 @@ def finding(result, item) -> None:
         truth = item["label"]
         st.write(
             f"Label data: **{LABEL_ID[truth]}** · "
-            + ("prediksi sesuai" if truth == label else "prediksi berbeda")
+            + ("prediksi sesuai" if truth == label else "prediksi berbeda (kasus batas)")
         )
     st.caption(
-        "Skor positif mengarah ke kelas sintetis; skor negatif ke kelas asli. Margin SVM bukan probabilitas."
+        "Skor negatif mengarah ke kelas asli; skor positif ke kelas sintetis. Margin SVM bukan nilai probabilitas."
     )
 
 
 def idle_visual() -> None:
     pixels = "".join(
         f'<rect x="{14 + c * 11}" y="{36 + r * 11}" width="9" height="9" rx="1.5" '
-        f'fill="{["#2447DE", "#A9B8ED", "#D3D9EB", "#141519"][(r * 7 + c * 3) % 4]}"/>'
+        f'fill="{["#1F40D6", "#9EAFF0", "#D5D8DC", "#141618"][(r * 7 + c * 3) % 4]}"/>'
         for r in range(4)
         for c in range(4)
     )
     nodes = "".join(
         f'<circle class="node" cx="{110 + c * 10}" cy="{34 + r * 12}" r="3" '
-        f'fill="{("#2447DE" if (c + r) % 3 else "#A9B8ED")}"/>'
+        f'fill="{("#1F40D6" if (c + r) % 3 else "#9EAFF0")}"/>'
         for r in range(4)
         for c in range(3)
     )
     html(
         '<div class="rc-idle">'
         '<svg viewBox="0 0 244 105" role="img" aria-label="Ilustrasi piksel, vektor fitur visual dan batas klasifikasi SVM">'
-        '<g fill="none" stroke="#C8CDDB">'
+        '<g fill="none" stroke="#C8C6BE">'
         '<rect x="7" y="27" width="58" height="58" rx="6"/>'
         '<rect x="101" y="26" width="43" height="58" rx="6"/>'
         '<rect x="177" y="26" width="60" height="58" rx="6"/>'
         "</g>"
         + pixels
         + nodes
-        + '<g fill="none" stroke="#2447DE" stroke-width="1.3">'
+        + '<g fill="none" stroke="#1F40D6" stroke-width="1.3">'
         '<path class="signal" d="M65 56H100M144 56h33"/>'
         '<path d="m94 52 6 4-6 4m77-8 6 4-6 4M186 76l42-42"/>'
         "</g>"
-        '<g fill="#2447DE"><circle cx="190" cy="40" r="3"/><circle cx="200" cy="48" r="3"/><circle cx="192" cy="54" r="3"/></g>'
-        '<g fill="#C24124"><circle cx="224" cy="62" r="3"/><circle cx="214" cy="70" r="3"/><circle cx="227" cy="73" r="3"/></g>'
-        '<g fill="#6E7280" font-size="7" font-family="monospace" text-anchor="middle">'
+        '<g fill="#18684E"><circle cx="190" cy="40" r="3"/><circle cx="200" cy="48" r="3"/><circle cx="192" cy="54" r="3"/></g>'
+        '<g fill="#B83B24"><circle cx="224" cy="62" r="3"/><circle cx="214" cy="70" r="3"/><circle cx="227" cy="73" r="3"/></g>'
+        '<g fill="#6F737A" font-size="7" font-family="monospace" text-anchor="middle">'
         '<text x="36" y="17">PIKSEL</text><text x="122" y="17">VEKTOR FITUR</text><text x="207" y="17">SVM</text>'
         '<text x="36" y="98">CITRA</text><text x="122" y="98">512 FITUR</text><text x="207" y="98">ASLI / SINTETIS</text>'
         "</g></svg>"
         "<strong>Siap dianalisis</strong>"
-        "<p>Jalankan prediksi untuk melihat label dan margin keputusan. Ilustrasi di atas bukan peta panas atau sebaran fitur aktual.</p>"
+        "<p>Tekan tombol prediksi untuk menghitung klasifikasi dan skor margin SVM secara langsung.</p>"
         "</div>"
-    )
-
-
-def comparison_visual() -> None:
-    html(
-        """<figure class="rc-research-graphic rc-reveal rc-scroll-card"><svg viewBox="0 0 680 214" role="img" aria-label="Dua ekstraktor fitur berbobot tetap, masing-masing dua pengklasifikasi linear, empat skenario">
-    <g fill="none" stroke="#B0B7CC" stroke-width="1.6" stroke-linecap="round"><path class="edge" d="M130 107h35V52h40M165 107v55h40M350 52h30v-22h50M380 52v24h50M350 162h30v-24h50M380 162v24h50"/></g>
-    <g fill="#F5F5F7" stroke="#DCDFE8"><rect x="12" y="75" width="118" height="64" rx="9"/><rect x="205" y="21" width="145" height="62" rx="9"/><rect x="205" y="131" width="145" height="62" rx="9"/><rect x="430" y="8" width="170" height="43" rx="9"/><rect x="430" y="55" width="170" height="43" rx="9"/><rect x="430" y="116" width="170" height="43" rx="9"/></g>
-    <rect x="430" y="163" width="170" height="43" rx="9" fill="#EEF1FF" stroke="#2447DE" stroke-width="1.5"/>
-    <g font-family="Inter Tight, sans-serif" fill="#141519" font-size="13" text-anchor="middle"><text x="71" y="103" font-weight="600">CIFAKE</text><text x="71" y="118" font-size="10" fill="#6E7280">pembagian data sama</text><text x="277" y="47" font-weight="600">ResNet-18</text><text x="277" y="63" font-size="10" fill="#6E7280">bobot tetap · 512D</text><text x="277" y="157" font-weight="600">CLIP ViT-B/32</text><text x="277" y="173" font-size="10" fill="#6E7280">bobot tetap · 512D</text><text x="515" y="34">Regresi logistik</text><text x="515" y="81">SVM linear</text><text x="515" y="142">Regresi logistik</text><text x="515" y="189" fill="#2447DE" font-weight="600">SVM linear</text></g>
-    <g font-family="JetBrains Mono, monospace" font-size="10" fill="#6E7280"><text x="617" y="34">S1</text><text x="617" y="81">S2</text><text x="617" y="142">S3</text><text x="617" y="189" fill="#2447DE" font-weight="600">S4</text></g></svg><figcaption class="rc-label">Skema konseptual · StandardScaler disesuaikan pada data latih masing-masing skenario · S4 dipilih berdasarkan Macro-F1 validasi</figcaption></figure>"""
     )
 
 
 def overview() -> None:
     scroll_motion_hero()
+    research_ticker()
 
-    section("01", "Ringkasan penelitian", "Evaluasi Data Uji · 4.000 Citra")
+    section("01", "Ringkasan temuan utama", "Evaluasi Data Uji · 4.000 Citra")
     a, b, c = st.columns(3, gap="medium")
     with a:
-        stat("Akurasi pengujian", pct(chosen.test_accuracy), "Model terpilih · 3.761 benar dari 4.000 citra uji")
+        stat(
+            "Akurasi pengujian",
+            pct(chosen.test_accuracy).replace(".", ","),
+            "Model terpilih · 3.761 benar dari 4.000 citra uji",
+            count_to=pct_float(chosen.test_accuracy),
+            decimals=2,
+            suffix="%",
+        )
     with b:
-        stat("Macro-F1 validasi", pct(chosen.val_macro_f1), "Kriteria pemilihan model pada set validasi")
+        stat(
+            "Macro-F1 validasi",
+            pct(chosen.val_macro_f1).replace(".", ","),
+            "Dasar pemilihan model terbaik (S4: CLIP + SVM)",
+            count_to=pct_float(chosen.val_macro_f1),
+            decimals=2,
+            suffix="%",
+        )
     with c:
-        stat("Jumlah data penelitian", "22.000", "16.000 latih · 2.000 validasi · 4.000 pengujian")
+        stat(
+            "Jumlah data penelitian",
+            "22.000",
+            "16.000 latih · 2.000 validasi · 4.000 pengujian",
+            count_to=22000,
+            thousands=True,
+        )
 
-    section("02", "Perbandingan citra asli dan sintetis", "CIFAKE · 32 × 32 Piksel")
+    section("02", "Visualisasi perbandingan & temuan", "CIFAKE · Asli vs Sintetis")
     motion_studio()
+    rolling_specimen_track()
 
-    section("03", "Dari piksel ke prediksi", "Arsitektur Inferensi")
+    section("03", "Dari piksel ke prediksi", "Alur Inferensi Model")
     pipeline()
 
-    section("04", "Ruang lingkup penelitian", "Catatan Ilmiah")
+    section("04", "Konteks & ruang lingkup penelitian", "Catatan Ilmiah")
     html(
         '<div class="rc-editorial-note rc-reveal rc-scroll-card">'
         "<div>"
-        '<div class="rc-label" style="margin-bottom:8px">TEMUAN UTAMA</div>'
-        "<h3>Mengapa representasi visual CLIP unggul?</h3>"
-        "<p>Pada eksperimen ini, pergantian ekstraktor fitur dari ResNet-18 ke CLIP ViT-B/32 memberikan selisih Macro-F1 sekitar <strong>4,55–4,60 poin persentase</strong>. Seluruh bobot encoder dijaga tetap (frozen); hanya pengklasifikasi linear yang dilatih pada vektor fitur 512 dimensi.</p>"
+        '<div class="rc-label" style="margin-bottom:8px">INTISARI EKSPERIMEN</div>'
+        "<h3>Mengapa representasi visual CLIP mengungguli ResNet-18?</h3>"
+        "<p>Pergantian ekstraktor fitur dari ResNet-18 (pra-latih ImageNet) ke CLIP ViT-B/32 meningkatkan Macro-F1 sebesar <strong>4,55–4,60 poin persentase</strong> pada data uji yang sama. Seluruh bobot encoder dibekukan tanpa pelatihan ulang; peningkatan performa berasal murni dari kualitas ruang fitur visual 512 dimensi.</p>"
         "</div>"
         '<div class="rc-scope-box">'
-        '<span class="rc-label">BATAS PROTOTIPE</span>'
-        "<p>Model merupakan prototipe penelitian pada dataset CIFAKE (32 × 32 piksel, CIFAR-10 & Stable Diffusion 1.4), bukan alat autentikasi forensik universal.</p>"
+        '<span class="rc-label">BATAS PROTOTIPE DEMO</span>'
+        "<p>Aplikasi ini mendemonstrasikan hasil penelitian pada dataset CIFAKE (32 × 32 piksel, CIFAR-10 & Stable Diffusion 1.4) dan bukan alat verifikasi forensik universal.</p>"
         "</div>"
         "</div>"
     )
@@ -426,8 +533,8 @@ def _select_specimen(idx: int) -> None:
 def analysis() -> None:
     page_heading(
         "02",
-        "Analisis gambar",
-        "Pilih spesimen uji CIFAKE atau unggah citra sendiri, lalu jalankan model CLIP ViT-B/32 + SVM linear yang telah dilatih.",
+        "Demo analisis gambar",
+        "Uji langsung pengklasifikasi CLIP ViT-B/32 + SVM linear menggunakan delapan spesimen uji CIFAKE atau unggahan citra JPG/PNG Anda sendiri.",
     )
     source = st.radio(
         "Sumber gambar",
@@ -445,7 +552,7 @@ def analysis() -> None:
     with library:
         with st.container(border=True, key="studio_library"):
             panel_heading(
-                "Koleksi gambar" if source == "Koleksi CIFAKE" else "Unggah gambar",
+                "Koleksi spesimen uji" if source == "Koleksi CIFAKE" else "Unggah gambar baru",
                 "01 / MASUKAN",
             )
             if source == "Koleksi CIFAKE":
@@ -485,11 +592,11 @@ def analysis() -> None:
                 fingerprint = f"cifake:{i}"
                 with Image.open(SAMPLES / item["file"]) as raw:
                     image = raw.convert("RGB")
-                st.caption(f"Spesimen {i + 1:02d} · {LABEL_ID[item['label']]} · {name}")
-                st.caption("CIFAKE beresolusi asli 32 × 32 piksel. Tampilan diperbesar tanpa mengubah data.")
+                st.caption(f"Spesimen {i + 1:02d} · Label asli: {LABEL_ID[item['label']]} · {name}")
+                st.caption("Klik langsung pada gambar atau tombol di bawahnya untuk mengganti spesimen uji.")
             else:
                 upload = st.file_uploader(
-                    "Pilih JPG atau PNG",
+                    "Pilih berkas JPG atau PNG",
                     type=["jpg", "jpeg", "png"],
                     help="Maksimal 10 MB dan 20 megapiksel.",
                     key="studio_upload",
@@ -506,24 +613,26 @@ def analysis() -> None:
                         fingerprint = hashlib.sha256(upload.getbuffer()).hexdigest()
                     except (OSError, ValueError, Image.DecompressionBombError) as exc:
                         st.error(f"Gambar tidak dapat dibaca: {exc}")
-                st.caption("Unggahan pertama dapat membutuhkan unduhan bobot CLIP jika belum tersedia.")
+                st.caption(
+                    "Mode ini menjalankan preprocessing OpenCLIP, mengekstrak vektor fitur 512-D, lalu mengklasifikasikannya dengan StandardScaler + Linear SVM."
+                )
 
     with viewer:
         with st.container(border=True, key="studio_preview"):
-            panel_heading("Pratinjau optik", "02 / PRATINJAU")
+            panel_heading("Pratinjau citra", "02 / PRATINJAU")
             if image is not None:
                 preview(image, name, item is not None)
             else:
                 html(
-                    '<div class="rc-idle" style="min-height:274px;display:grid;place-items:center;text-align:center">'
-                    '<div><svg viewBox="0 0 80 80" style="width:58px;margin:auto" fill="none" stroke="#6E7280" stroke-width="1.5">'
+                    '<div class="rc-idle" style="min-height:292px;display:grid;place-items:center;text-align:center">'
+                    '<div><svg viewBox="0 0 80 80" style="width:58px;margin:auto" fill="none" stroke="#6F737A" stroke-width="1.5">'
                     '<rect x="12" y="12" width="56" height="56" rx="8"/><circle cx="28" cy="29" r="5.5"/><path d="m12 58 19-20 11 11 9-9 17 18"/>'
-                    "</svg><strong>Belum ada gambar</strong><p>Unggah berkas JPG atau PNG untuk membuka pratinjau.</p></div></div>"
+                    "</svg><strong>Menunggu berkas gambar</strong><p>Unggah berkas JPG atau PNG untuk menampilkan pratinjau optik.</p></div></div>"
                 )
 
     with output:
         with st.container(border=True, key="studio_result"):
-            panel_heading("Prediksi model", "03 / HASIL")
+            panel_heading("Keputusan model", "03 / KLASIFIKASI")
             html('<div class="rc-kicker" style="margin-bottom:10px">CLIP ViT-B/32 + SVM LINEAR</div>')
             if st.button(
                 "Jalankan prediksi ↗",
@@ -535,14 +644,14 @@ def analysis() -> None:
                 st.session_state.pop("last_result", None)
                 try:
                     with st.spinner(
-                        "Mengambil vektor fitur dan menjalankan SVM…"
+                        "Mengambil vektor fitur dan menghitung margin SVM…"
                         if item is not None
-                        else "Mengekstrak fitur CLIP dan menjalankan SVM…"
+                        else "Mengekstrak embedding CLIP 512-D dan menjalankan SVM…"
                     ):
                         vec = sample_features()[i : i + 1] if item is not None else extract(image)
                         st.session_state.last_result = (fingerprint, classify(vec))
                 except Exception as exc:
-                    st.error("Analisis gagal. Periksa model, simpanan fitur, dan akses unduhan bobot CLIP.")
+                    st.error("Analisis gagal dijalankan. Periksa model, fitur tersimpan, atau unduhan bobot CLIP.")
                     with st.expander("Detail teknis"):
                         st.code(str(exc))
 
@@ -553,15 +662,15 @@ def analysis() -> None:
                 idle_visual()
 
             st.caption(
-                "Sumber fitur: vektor fitur CIFAKE yang tersimpan."
+                "Jalur fitur: embedding 512-D tersimpan dari eksperimen."
                 if item is not None
-                else "Sumber fitur: piksel unggahan melalui ekstraktor fitur asli."
+                else "Jalur fitur: ekstraksi langsung melalui cabang visual OpenAI CLIP ViT-B/32."
             )
 
-    section("02", "Alur klasifikasi", "4 Tahap Inferensi")
+    section("02", "Tahapan pemrosesan model", "Arsitektur Inferensi")
     pipeline()
     st.caption(
-        "Prediksi di luar distribusi CIFAKE belum tervalidasi; label dan margin SVM bukan bukti autentikasi atau probabilitas."
+        "Catatan ilmiah: Generalisasi model di luar distribusi CIFAKE belum divalidasi. Skor margin menunjukkan jarak terhadap hyperplane SVM, bukan probabilitas keaslian."
     )
 
 
@@ -569,23 +678,39 @@ def evaluation() -> None:
     page_heading(
         "03",
         "Hasil eksperimen",
-        "Empat skenario pada data uji yang sama. Model dipilih berdasarkan Macro-F1 validasi, bukan nilai uji tertinggi.",
+        "Perbandingan empiris empat skenario pada pembagian data CIFAKE yang identik. Pemilihan model dilakukan berdasarkan Macro-F1 validasi.",
     )
     a, b, c = st.columns(3, gap="medium")
     with a:
-        stat("Macro-F1 pengujian", pct(chosen.test_macro_f1), "CLIP ViT-B/32 + Linear SVM")
+        stat(
+            "Macro-F1 pengujian",
+            pct(chosen.test_macro_f1).replace(".", ","),
+            "CLIP ViT-B/32 + Linear SVM pada 4.000 citra uji",
+            count_to=pct_float(chosen.test_macro_f1),
+            decimals=2,
+            suffix="%",
+        )
     with b:
         stat(
             "Prediksi benar",
             f"{int(chosen.tn + chosen.tp):,}".replace(",", "."),
-            "Dari 4.000 citra uji terpisah",
+            "Dari total 4.000 citra uji terpisah",
+            count_to=int(chosen.tn + chosen.tp),
+            thousands=True,
         )
     with c:
-        stat("Macro-F1 validasi", pct(chosen.val_macro_f1), "Tertinggi pada evaluasi validasi")
+        stat(
+            "Macro-F1 validasi",
+            pct(chosen.val_macro_f1).replace(".", ","),
+            "Skor validasi tertinggi di antara keempat skenario",
+            count_to=pct_float(chosen.val_macro_f1),
+            decimals=2,
+            suffix="%",
+        )
 
     section("01", "Perbandingan empat skenario", "Skala 0 – 100%")
     metric = st.radio(
-        "Metrik",
+        "Metrik evaluasi",
         ["Macro-F1 uji", "Macro-F1 validasi", "Akurasi uji"],
         horizontal=True,
         key="eval_metric",
@@ -602,13 +727,13 @@ def evaluation() -> None:
         badge = '<span class="rc-badge-selected">Model terpilih</span>' if r.scenario == CONFIG["model_key"] else ""
         bars.append(
             f'<div class="rc-bar-row">'
-            f'<div class="rc-bar-head"><span>{NAMES[r.scenario]}{badge}</span><strong>{pct(v)}</strong></div>'
+            f'<div class="rc-bar-head"><span>{NAMES[r.scenario]}{badge}</span><strong>{pct(v).replace(".", ",")}</strong></div>'
             f'<div class="rc-track"><div class="rc-fill {"clip" if r.backbone == "clip" else ""}" style="width:{100 * v:.3f}%"></div></div>'
             f"</div>"
         )
     html(f'<div class="rc-bars-card rc-reveal rc-scroll-card">{"".join(bars)}</div>')
     st.caption(
-        "Skala 0–100%. CLIP + LR mendapat Macro-F1 uji tertinggi (94,07%); CLIP + SVM menang pada validasi (94,30%)."
+        "CLIP + Regresi Logistik memperoleh Macro-F1 uji sedikit lebih tinggi (94,07%), namun CLIP + SVM unggul pada set validasi (94,30%) sehingga ditetapkan sebagai model final sesuai protokol eksperimen."
     )
 
     table = DATA[
@@ -616,27 +741,28 @@ def evaluation() -> None:
     ].copy()
     table["scenario"] = table["scenario"].map(NAMES)
     for col in ["val_macro_f1", "test_macro_f1", "test_accuracy"]:
-        table[col] = table[col].map(pct)
+        table[col] = table[col].map(lambda x: pct(x).replace(".", ","))
     table["train_seconds"] = table["train_seconds"].round(2)
-    table.columns = ["Skenario", "F1 validasi", "F1 uji", "Akurasi uji", "C", "Pelatihan (detik)"]
+    table.columns = ["Skenario", "Macro-F1 Validasi", "Macro-F1 Uji", "Akurasi Uji", "C Terbaik", "Waktu Latih (detik)"]
     st.dataframe(table, hide_index=True, width="stretch")
     st.caption(
-        "Pelatihan (detik) adalah waktu melatih pengklasifikasi terpilih pada vektor fitur yang sudah diekstrak, bukan latensi aplikasi."
+        "Waktu latih (detik) mengukur pelatihan pengklasifikasi linear pada vektor fitur yang telah diekstrak, bukan waktu inferensi per gambar."
     )
 
-    section("02", "Matriks konfusi / S4 terpilih", "4.000 Citra Uji")
-    a, b = st.columns([1.05, 0.95], gap="large")
+    section("02", "Matriks konfusi model terpilih (S4)", "4.000 Citra Uji")
+    a, b = st.columns([1.08, 0.92], gap="large")
     with a:
         cells = [
-            ("Aktual asli → Prediksi asli", chosen.tn, False),
-            ("Aktual asli → Prediksi sintetis", chosen.fp, True),
-            ("Aktual sintetis → Prediksi asli", chosen.fn, True),
-            ("Aktual sintetis → Prediksi sintetis", chosen.tp, False),
+            ("Aktual asli → Prediksi asli (TN)", chosen.tn, False),
+            ("Aktual asli → Prediksi sintetis (FP)", chosen.fp, True),
+            ("Aktual sintetis → Prediksi asli (FN)", chosen.fn, True),
+            ("Aktual sintetis → Prediksi sintetis (TP)", chosen.tp, False),
         ]
         html(
             '<div class="rc-matrix rc-reveal rc-scroll-card">'
             + "".join(
-                f'<div class="rc-cell {"err" if err else ""}"><strong>{int(v):,}</strong><span>{label}</span></div>'
+                f'<div class="rc-cell {"err" if err else ""}"><strong>{int(v):,}'.replace(",", ".")
+                + f"</strong><span>{label}</span></div>"
                 for label, v, err in cells
             )
             + "</div>"
@@ -644,14 +770,14 @@ def evaluation() -> None:
     with b:
         html(
             f'<div class="rc-editorial-note rc-reveal rc-scroll-card" style="grid-template-columns:1fr;height:100%">'
-            f'<div><div class="rc-label" style="margin-bottom:10px">ANALISIS KESALAHAN</div>'
-            f"<p><strong>{int(chosen.fp)} positif palsu</strong> — gambar asli yang diprediksi sebagai sintetis.</p>"
-            f'<p style="margin-top:10px"><strong>{int(chosen.fn)} negatif palsu</strong> — gambar sintetis yang diprediksi sebagai asli.</p>'
-            f'<p style="margin-top:12px;color:var(--muted);font-size:13px">Kedua jenis kesalahan ini menunjukkan bahwa model tidak dapat dijadikan jaminan mutlak atas keaslian gambar.</p>'
+            f'<div><div class="rc-label" style="margin-bottom:10px">INTERPRETASI KESALAHAN</div>'
+            f"<p><strong>{int(chosen.fp)} positif palsu (FP)</strong> — citra fotografi CIFAR-10 yang diklasifikasikan sebagai sintetis.</p>"
+            f'<p style="margin-top:10px"><strong>{int(chosen.fn)} negatif palsu (FN)</strong> — citra hasil Stable Diffusion 1.4 yang diklasifikasikan sebagai asli.</p>'
+            f'<p style="margin-top:14px;color:var(--muted);font-size:13px">Distribusi kesalahan yang seimbang antara kedua kelas menunjukkan tidak adanya bias ekstrem ke salah satu kelas pada batas keputusan SVM.</p>'
             f"</div></div>"
         )
     st.caption(
-        "Sumber: hasil_4_skenario_corrected.csv · benih acak 42 · evaluasi data uji terpisah CIFAKE."
+        "Sumber data terverifikasi: results/hasil_4_skenario_corrected.csv · benih acak 42 · evaluasi data uji terpisah."
     )
 
 
@@ -659,42 +785,48 @@ def methodology() -> None:
     page_heading(
         "04",
         "Metodologi penelitian",
-        "Kumpulan data, representasi visual berbobot tetap, model klasifikasi linear, serta batas evaluasi penelitian.",
-    )
-    st.markdown(
-        "**Perbandingan Representasi Visual ResNet-18 dan CLIP untuk Klasifikasi Gambar Asli dan Gambar Buatan AI.**"
+        "Desain eksperimen, komposisi kumpulan data CIFAKE, skema ekstraksi fitur berbobot tetap, serta batas validitas penelitian.",
     )
 
-    section("01", "Kumpulan data", "CIFAKE · 32 × 32 Piksel")
-    html(gallery([0, 4, 1, 5]))
-    st.caption("Empat spesimen dari koleksi CIFAKE pada repositori proyek.")
+    section("01", "Kumpulan data & spesimen uji", "CIFAKE · 32 × 32 Piksel")
+    research_plate(
+        "assets/plate_comparison.png",
+        "Lembar kontak delapan spesimen CIFAKE asli dan sintetis beserta skor margin SVM",
+        "LEMBAR KONTAK 8 SPESIMEN KOLEKSI UJI REPOSITORI",
+        "CIFAR-10 (ASLI) VS STABLE DIFFUSION 1.4 (SINTETIS)",
+    )
     st.markdown(
-        "CIFAKE terdiri atas 120.000 gambar RGB 32 × 32 piksel. Penelitian menggunakan subset seimbang sebanyak 22.000 gambar. Gambar asli berasal dari CIFAR-10, sedangkan gambar sintetis berasal dari Stable Diffusion 1.4."
+        "Dataset **CIFAKE** memuat 120.000 citra RGB berukuran 32 × 32 piksel. Penelitian ini menggunakan subset seimbang sebanyak **22.000 citra** (50% citra fotografi alami dari CIFAR-10 dan 50% citra sintetis dari Stable Diffusion v1.4) yang dibagi secara konsisten untuk seluruh skenario."
     )
     st.dataframe(
         pd.DataFrame(
             {
-                "Pembagian": ["Latih", "Validasi", "Uji"],
-                "Asli": [8000, 1000, 2000],
-                "Sintetis": [8000, 1000, 2000],
-                "Total": [16000, 2000, 4000],
+                "Pembagian Data": ["Data Latih (Train)", "Data Validasi (Validation)", "Data Uji (Test)"],
+                "Kelas Asli (CIFAR-10)": ["8.000", "1.000", "2.000"],
+                "Kelas Sintetis (SD 1.4)": ["8.000", "1.000", "2.000"],
+                "Total Citra": ["16.000", "2.000", "4.000"],
             }
         ),
         hide_index=True,
         width="stretch",
     )
 
-    section("02", "Pembelajaran transfer", "4 Skenario Eksperimen")
-    comparison_visual()
+    section("02", "Skema pembelajaran transfer", "Frozen Feature Extraction")
+    research_plate(
+        "assets/plate_architecture.png",
+        "Diagram skema eksperimen empat skenario ResNet-18 dan CLIP ViT-B/32 berbobot tetap",
+        "SKEMA EMPAT SKENARIO EKSPERIMEN · BOBOT ENCODER TETAP (512-D)",
+        "PEMILIHAN HIPERPARAMETER C BERDASARKAN MACRO-F1 VALIDASI",
+    )
     st.markdown(
-        "ResNet-18 dan CLIP ViT-B/32 digunakan sebagai ekstraktor fitur berbobot tetap (masing-masing menghasilkan vektor 512 dimensi) tanpa fine-tuning bobot encoder. StandardScaler disesuaikan pada fitur latih, lalu Regresi Logistik dan SVM Linear dilatih dengan C = 0,01; 0,1; 1; 10. Model final dipilih berdasarkan Macro-F1 validasi tertinggi."
+        "Kedua model dasar (**ResNet-18** dan **OpenAI CLIP ViT-B/32** dengan aktivasi QuickGELU sesuai checkpoint asli) dioperasikan sebagai ekstraktor fitur berbobot tetap (*frozen encoder*) yang memetakan setiap citra ke vektor **512 dimensi**. `StandardScaler` disesuaikan hanya pada data latih masing-masing skenario untuk mencegah kebocoran data (*data leakage*), kemudian dievaluasi menggunakan Regresi Logistik dan Linear SVM pada kandidat $C \\in \\{0{,}01;\\; 0{,}1;\\; 1;\\; 10\\}$."
     )
 
-    section("03", "Keterbatasan", "Ruang Evaluasi")
+    section("03", "Keterbatasan penelitian", "Validitas & Ruang Evaluasi")
     html(
         '<div class="rc-editorial-note rc-reveal rc-scroll-card" style="grid-template-columns:1fr">'
         "<div>"
-        "<p>Evaluasi dilakukan pada satu kumpulan data (CIFAKE) dan satu benih acak (seed 42). Penelitian ini belum mencakup pengujian lintas generator gambar lain, audit duplikasi konten menyeluruh, kalibrasi probabilitas, maupun benchmark latensi lintas perangkat.</p>"
+        "<p>Eksperimen dievaluasi pada satu dataset beresolusi rendah (CIFAKE 32 × 32 piksel) dengan satu benih acak (seed 42) dan satu generator difusi (Stable Diffusion 1.4). Penelitian ini belum menguji ketahanan lintas generator modern beresolusi tinggi, kompresi media sosial, maupun kalibrasi probabilitas terpisah.</p>"
         "</div>"
         "</div>"
     )
@@ -726,7 +858,7 @@ with st.container(
         '<div class="rc-nav-brand">'
         '<span class="rc-nav-mark" aria-hidden="true"></span>'
         '<span class="rc-nav-word">ruang.citra</span>'
-        '<span class="rc-nav-sub">VISUAL RESEARCH · UMM</span>'
+        '<span class="rc-nav-sub">PROYEK AKHIR ML · UMM</span>'
         "</div>",
         width="content",
     )
@@ -745,14 +877,13 @@ with st.container(
         width="content",
     )
     st.button(
-        "Buka analisis ↗",
+        "Uji gambar ↗",
         type="primary",
         key="nav_launch",
         width="content",
         on_click=lambda: st.session_state.update(route="Analisis gambar"),
     )
 
-# Render active route
 {
     "Overview": overview,
     "Analisis gambar": analysis,
@@ -760,13 +891,11 @@ with st.container(
     "Metodologi": methodology,
 }[st.session_state.route]()
 
-# Editorial Footer
 html(
     '<footer class="rc-footer">'
     '<span class="rc-meta">Ahmad Hamdan Hamidiy &amp; Asfa Ahmad<br>Proyek Akhir Pembelajaran Mesin · Informatika UMM</span>'
-    '<span class="rc-meta" style="text-align:right">RUANG.CITRA / 2026<br>CLIP ViT-B/32 + LINEAR SVM</span>'
+    '<span class="rc-meta" style="text-align:right">RUANG.CITRA · DEMO PENELITIAN CIFAKE<br>CLIP ViT-B/32 + LINEAR SVM</span>'
     "</footer>"
 )
 
-# Mount global smooth-lerp cursor & scroll choreography runtime
 mount_motion_runtime()

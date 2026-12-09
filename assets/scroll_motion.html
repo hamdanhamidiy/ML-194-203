@@ -4,13 +4,13 @@
 .rc-hero-scene {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  min-height: 510px;
-  border: 1px solid rgba(20, 21, 25, 0.09);
-  border-radius: 20px;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  min-height: 516px;
+  border: 1px solid rgba(20, 22, 24, 0.11);
+  border-radius: 22px;
   overflow: clip;
   background: #FFFFFF;
-  box-shadow: 0 2px 4px rgba(20, 21, 25, 0.03), 0 18px 48px rgba(20, 21, 25, 0.06);
+  box-shadow: 0 2px 4px rgba(20, 22, 24, 0.04), 0 18px 48px rgba(20, 22, 24, 0.06);
   isolation: isolate;
   --rc-hero-p: 0;
 }
@@ -23,7 +23,7 @@
   justify-content: space-between;
   gap: 24px;
   background:
-    radial-gradient(640px circle at 12% 10%, rgba(36, 71, 222, 0.055), transparent 62%),
+    radial-gradient(620px circle at 8% 8%, rgba(31, 64, 214, 0.055), transparent 60%),
     #FFFFFF;
 }
 
@@ -41,22 +41,22 @@
   gap: 8px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(20, 21, 25, 0.1);
-  background: #F5F5F7;
+  border: 1px solid rgba(20, 22, 24, 0.11);
+  background: #F6F4EE;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #464A57;
+  color: #454950;
 }
 
 .rc-pill-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #2447DE;
-  box-shadow: 0 0 0 3px rgba(36, 71, 222, 0.18);
+  background: #1F40D6;
+  box-shadow: 0 0 0 3px rgba(31, 64, 214, 0.18);
   animation: rcDotPulse 2.4s ease-in-out infinite;
 }
 
@@ -72,12 +72,12 @@
 }
 
 .rc-hero-scene h1 {
-  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif !important;
-  font-size: clamp(2.45rem, 4.5vw, 4.35rem) !important;
+  font-family: 'Inter Tight', 'Plus Jakarta Sans', -apple-system, sans-serif !important;
+  font-size: clamp(2.5rem, 4.6vw, 4.4rem) !important;
   font-weight: 500 !important;
   line-height: 0.96 !important;
   letter-spacing: -0.045em !important;
-  color: #141519 !important;
+  color: #141618 !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -86,25 +86,25 @@
   font-family: 'Instrument Serif', Georgia, serif;
   font-style: italic;
   font-weight: 400;
-  color: #2447DE;
+  color: #1F40D6;
   letter-spacing: -0.015em;
   display: inline-block;
 }
 
 .rc-hero-desc {
-  max-width: 46ch;
+  max-width: 47ch;
   font-size: clamp(14.5px, 1.15vw, 16px);
-  line-height: 1.62;
-  color: #464A57;
+  line-height: 1.64;
+  color: #454950;
   margin: 0 !important;
 }
 
 .rc-hero-specs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   padding-top: 18px;
-  border-top: 1px solid rgba(20, 21, 25, 0.09);
+  border-top: 1px solid rgba(20, 22, 24, 0.1);
 }
 
 .rc-hero-spec span {
@@ -113,30 +113,28 @@
   font-size: 9.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #767A88;
+  color: #6F737A;
   margin-bottom: 4px;
 }
 
 .rc-hero-spec b {
   display: block;
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 600;
   letter-spacing: -0.03em;
-  color: #141519;
+  color: #141618;
   font-variant-numeric: tabular-nums;
 }
 
-/* Right Column: Premotio 3D Kinetic Scroll Field */
+/* Right Column: Garcy Counter-Rolling Specimen Matrix */
 .rc-hero-visual {
   position: relative;
   min-width: 0;
-  min-height: 510px;
+  min-height: 516px;
   overflow: clip;
-  background: #141519;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
+  background: #141618;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
   isolation: isolate;
 }
 
@@ -147,8 +145,8 @@
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(20, 21, 25, 0.72) 0%, transparent 18%, transparent 80%, rgba(20, 21, 25, 0.86) 100%),
-    radial-gradient(460px circle at 50% 50%, transparent 45%, rgba(12, 13, 18, 0.55) 100%);
+    linear-gradient(180deg, rgba(20, 22, 24, 0.78) 0%, transparent 18%, transparent 80%, rgba(20, 22, 24, 0.88) 100%),
+    radial-gradient(460px circle at 50% 50%, transparent 45%, rgba(12, 13, 16, 0.56) 100%);
 }
 
 .rc-hero-hud-top,
@@ -165,7 +163,7 @@
   font-size: 10px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(245, 245, 247, 0.78);
+  color: rgba(246, 244, 238, 0.82);
   pointer-events: none;
 }
 
@@ -180,12 +178,17 @@
 }
 
 .rc-hud-pill {
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(20, 21, 25, 0.72);
+  background: rgba(20, 22, 24, 0.76);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+.rc-hud-pill.lime {
+  color: #E9F26A;
+  border-color: rgba(233, 242, 106, 0.28);
 }
 
 .rc-hero-track {
@@ -199,22 +202,23 @@
   display: block;
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #FFFFFF 0%, #4E72FF 100%);
+  background: linear-gradient(90deg, #E9F26A 0%, #5878FF 100%);
   transform-origin: left center;
   transform: scaleX(calc(0.12 + var(--rc-hero-p, 0) * 0.88));
   will-change: transform;
 }
 
-/* 3 Counter-Moving Kinetic Columns */
+/* 3 Counter-Rolling Diagonal Columns (Garcy Studio Feel) */
 .rc-kinetic-stage {
   position: absolute;
-  inset: -40px -24px;
+  inset: -44px -24px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  transform: rotate(-11deg) scale(1.06);
+  transform: rotate(calc(-10deg + var(--rc-hero-p, 0) * 3.5deg)) scale(1.06);
   transform-origin: center;
   z-index: 1;
+  will-change: transform;
 }
 
 .rc-k-col {
@@ -225,44 +229,43 @@
 }
 
 .rc-k-col.col-a {
-  transform: translate3d(0, calc(-28px - var(--rc-hero-p, 0) * 110px), 0);
+  transform: translate3d(0, calc(-24px - var(--rc-hero-p, 0) * 125px), 0);
 }
 
 .rc-k-col.col-b {
-  transform: translate3d(0, calc(-110px + var(--rc-hero-p, 0) * 125px), 0);
+  transform: translate3d(0, calc(-118px + var(--rc-hero-p, 0) * 140px), 0);
 }
 
 .rc-k-col.col-c {
-  transform: translate3d(0, calc(-16px - var(--rc-hero-p, 0) * 95px), 0);
+  transform: translate3d(0, calc(-14px - var(--rc-hero-p, 0) * 105px), 0);
 }
 
 .rc-k-card {
   margin: 0;
-  background: #FFFFFF;
-  color: #141519;
+  background: #F6F4EE;
+  color: #141618;
   padding: 8px;
-  border-radius: 10px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  border-radius: 11px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
   display: flex;
   flex-direction: column;
   gap: 7px;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rc-k-card.dark {
-  background: #1D2028;
-  color: #F5F5F7;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #1F2228;
+  color: #F6F4EE;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .rc-k-card.cobalt {
-  background: #2447DE;
+  background: #1F40D6;
   color: #FFFFFF;
 }
 
 .rc-k-card:hover {
   transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
 }
 
 .rc-k-card img {
@@ -271,13 +274,11 @@
   aspect-ratio: 1;
   object-fit: contain;
   image-rendering: pixelated;
-  border-radius: 6px;
-  background: #E6E8EE;
+  border-radius: 7px;
+  background: #E2DFD7;
 }
 
-.rc-k-card.dark img {
-  background: #2A2E39;
-}
+.rc-k-card.dark img { background: #2B2F38; }
 
 .rc-k-card figcaption {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
@@ -289,10 +290,9 @@
   align-items: center;
   white-space: nowrap;
   overflow: hidden;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
-/* Native CSS Scroll-Timeline progressive fallback if JS scroll isn't attached */
 @supports (animation-timeline: scroll(nearest block)) {
   html:not([data-scroll-engine="js"]) .rc-k-col.col-a {
     animation: rcColUp linear both;
@@ -311,70 +311,50 @@
   }
   @keyframes rcColUp {
     from { transform: translate3d(0, -18px, 0); }
-    to { transform: translate3d(0, -120px, 0); }
+    to { transform: translate3d(0, -130px, 0); }
   }
   @keyframes rcColDown {
-    from { transform: translate3d(0, -110px, 0); }
-    to { transform: translate3d(0, 15px, 0); }
+    from { transform: translate3d(0, -118px, 0); }
+    to { transform: translate3d(0, 20px, 0); }
   }
 }
 
 @media (max-width: 960px) {
-  .rc-hero-scene {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .rc-hero-visual {
-    min-height: 360px;
-  }
-  .rc-kinetic-stage {
-    inset: -32px -18px;
-  }
+  .rc-hero-scene { grid-template-columns: 1fr; min-height: 0; }
+  .rc-hero-visual { min-height: 360px; }
+  .rc-kinetic-stage { inset: -32px -18px; }
 }
 
 @media (max-width: 560px) {
-  .rc-hero-copy {
-    padding: 22px 18px;
-    gap: 18px;
-  }
-  .rc-hero-specs {
-    grid-template-columns: 1fr 1fr;
-  }
-  .rc-hero-specs .rc-hero-spec:last-child {
-    grid-column: span 2;
-  }
-  .rc-hero-visual {
-    min-height: 290px;
-  }
+  .rc-hero-copy { padding: 22px 18px; gap: 18px; }
+  .rc-hero-specs { grid-template-columns: 1fr 1fr; }
+  .rc-hero-specs .rc-hero-spec:last-child { grid-column: span 2; }
+  .rc-hero-visual { min-height: 290px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rc-pill-dot,
-  .rc-k-col {
+  .rc-pill-dot, .rc-k-col, .rc-kinetic-stage {
     animation: none !important;
     transform: none !important;
-  }
-  .rc-k-card {
-    transition: none !important;
   }
 }
 </style>
 
-<section class="rc-hero-scene" data-scroll-scene="hero" data-cursor="EXPLORE" aria-label="Ruang Citra — Klasifikasi gambar asli dan buatan AI">
+<section class="rc-hero-scene" data-scroll-scene="hero" aria-label="Ruang Citra — Klasifikasi gambar asli dan buatan AI">
   <div class="rc-hero-copy">
     <div class="rc-hero-top">
-      <span class="rc-pill-tag"><i class="rc-pill-dot" aria-hidden="true"></i>PROYEK AKHIR ML · UMM 2026</span>
+      <span class="rc-pill-tag"><i class="rc-pill-dot" aria-hidden="true"></i>LAPORAN & DEMO PENELITIAN · UMM</span>
       <span class="rc-meta">CIFAKE · 32 × 32 PX</span>
     </div>
 
     <div class="rc-hero-main">
       <h1>Gambar asli atau <em>buatan AI?</em></h1>
-      <p class="rc-hero-desc">Studi perbandingan representasi visual <strong>ResNet-18</strong> dan <strong>CLIP ViT-B/32</strong> berbobot tetap dengan regresi logistik serta SVM linear untuk membedakan citra fotografi asli dan citra sintetis.</p>
+      <p class="rc-hero-desc">Evaluasi empiris representasi visual <strong>ResNet-18</strong> dan <strong>CLIP ViT-B/32</strong> berbobot tetap menggunakan regresi logistik serta SVM linear untuk membedakan fotografi alami CIFAR-10 dari citra sintetis Stable Diffusion 1.4.</p>
     </div>
 
     <div class="rc-hero-specs">
       <div class="rc-hero-spec">
-        <span>Model terpilih</span>
+        <span>Arsitektur Terpilih</span>
         <b>CLIP + SVM</b>
       </div>
       <div class="rc-hero-spec">
@@ -382,16 +362,16 @@
         <b>94,30%</b>
       </div>
       <div class="rc-hero-spec">
-        <span>Akurasi Uji</span>
+        <span>Akurasi Data Uji</span>
         <b>94,03%</b>
       </div>
     </div>
   </div>
 
-  <div class="rc-hero-visual" data-cursor="SCROLL MOTION">
+  <div class="rc-hero-visual">
     <div class="rc-hero-hud-top">
-      <span class="rc-hud-pill">ARSIP SPESIMEN CIFAKE</span>
-      <span class="rc-hud-pill" data-hero-pct>SCROLL · 00%</span>
+      <span class="rc-hud-pill">MATRIKS SPESIMEN CIFAKE</span>
+      <span class="rc-hud-pill lime" data-hero-pct>GULIR · 00%</span>
     </div>
 
     <div class="rc-kinetic-stage" aria-hidden="true">
@@ -402,8 +382,8 @@
 
     <div class="rc-hero-hud-bot">
       <div class="rc-hud-row">
-        <span>SAMPEL 01–08 · 32 × 32 PX</span>
-        <span>FITUR VISUAL 512-D</span>
+        <span>8 SAMPEL UJI · 32 × 32 PX</span>
+        <span>VEKTOR FITUR 512-D</span>
       </div>
       <div class="rc-hero-track" aria-hidden="true"><i></i></div>
     </div>
