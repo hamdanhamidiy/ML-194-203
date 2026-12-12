@@ -4,10 +4,10 @@ showErrorDetails = true
 
 [theme]
 base = "light"
-primaryColor = "#1F40D6"
-backgroundColor = "#F6F4EE"
+primaryColor = "#121315"
+backgroundColor = "#F2EFE7"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#141618"
+textColor = "#121315"
 font = "sans serif"
 
 [server]
