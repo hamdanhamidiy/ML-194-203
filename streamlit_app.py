@@ -8,6 +8,7 @@ import base64
 import hashlib
 import io
 import json
+import time
 
 import joblib
 import numpy as np
@@ -214,8 +215,23 @@ def clean_pagehead(num: str, title_plain: str, title_italic: str, desc: str) -> 
     )
 
 
+def research_ticker() -> None:
+    items = [
+        "STUDI KOMPARASI CIFAKE · 22.000 CITRA RGB",
+        "FROZEN ENCODER: RESNET-18 VS CLIP ViT-B/32 (512-D)",
+        f"MACRO-F1 VALIDASI TERPILIH: {pct(chosen.val_macro_f1)}",
+        f"AKURASI DATA UJI: {pct(chosen.test_accuracy)} (3.761 / 4.000)",
+        "REDUKSI KESALAHAN KLASIFIKASI: -43,5%",
+    ]
+    spans = "".join(
+        f'<span><i class="rc-ticker-sq" aria-hidden="true"></i>{escape(t)}</span>'
+        for t in (items + items)
+    )
+    html(f'<div class="rc-ticker" aria-hidden="true"><div class="rc-ticker-track">{spans}</div></div>')
+
+
 # ==============================================================================
-# PAGE 01: BERANDA — CLEAN MONUMENT SLANTED HERO + GOLD FRONT HOVER SHOWCASE
+# PAGE 01: BERANDA — MONUMENT SLANTED HERO + GOLD FRONT HOVER SHOWCASE
 # ==============================================================================
 def hero_slanted() -> None:
     vid_uri = data_uri("assets/editorial_motion.mp4", "video/mp4") if (ASSETS / "editorial_motion.mp4").is_file() else ""
@@ -236,12 +252,12 @@ def hero_slanted() -> None:
         f"</aside>"
         f'<div class="rc-hero-body">'
         f"<div>"
-        f'<span class="rc-index">PEMBELAJARAN MESIN · INFORMATIKA UMM</span>'
+        f'<span class="rc-index">PROYEK AKHIR PEMBELAJARAN MESIN · UMM</span>'
         f'<h1 class="rc-hero-h1">'
-        f'<span class="rc-mask"><span>Membedakan citra asli</span></span>'
+        f'<span class="rc-mask"><span>Klasifikasi citra asli</span></span>'
         f'<span class="rc-mask"><span>dan <em>sintetis AI.</em></span></span>'
         f"</h1>"
-        f'<p class="rc-hero-lead">Komparasi representasi visual frozen CLIP ViT-B/32 terhadap ResNet-18 dengan Linear SVM pada 22.000 citra dataset CIFAKE.</p>'
+        f'<p class="rc-hero-lead">Evaluasi empiris representasi visual frozen CLIP ViT-B/32 terhadap ResNet-18 menggunakan Linear SVM pada 22.000 citra dataset CIFAKE.</p>'
         f"</div>"
         f'<div class="rc-hero-stats">'
         f'<div class="rc-hero-stat">'
@@ -256,6 +272,7 @@ def hero_slanted() -> None:
         f"</div>"
         f"</div>"
         f'<div class="rc-hero-facet-wrap">'
+        f'<span class="rc-mon-stamp" aria-hidden="true">INFORMATIKA · 2026</span>'
         f'<div class="rc-hero-facet rc-curtain">'
         f'<div class="rc-hero-video-frame">{vid_tag}</div>'
         f"</div>"
@@ -277,7 +294,7 @@ def _duo_panel_html(sp_a: dict, sp_b: dict, panel_idx: int, active: bool) -> str
             f'<div class="rc-duo-card {"dark" if dark else ""}" data-jump-spec="{sp["idx"]}" title="Klik untuk menguji Spesimen {sp["num"]}">'
             f'<div class="rc-duo-head"><span class="{pill_cls}">{escape(lbl)}</span><span>{"CIFAR-10" if not is_fake else "SD v1.4"}</span></div>'
             f'<div class="rc-duo-visual">'
-            f'<img src="{uri}" alt="Spesimen {sp["num"]}">'
+            f'<div class="rc-duo-thumb"><img src="{uri}" alt="Spesimen {sp["num"]}"></div>'
             f'<div class="rc-duo-score">'
             f"<small>MARGIN SVM</small>"
             f'<strong>{sp["score"]:+.3f}</strong>'
@@ -306,18 +323,11 @@ def _duo_panel_html(sp_a: dict, sp_b: dict, panel_idx: int, active: bool) -> str
 
 
 def goldfront_interactive_section() -> None:
-    """Zero-latency hover & click Gold Front split showcase with live Streamlit bridge."""
     evals = precompute_specimen_evaluations()
-
-    # Panel 0: High-contrast pair (04 Asli -2.668 vs 05 Sintetis +3.034)
     p0 = _duo_panel_html(evals[3], evals[4], 0, True)
-
-    # Panel 1: Boundary cases (01 +0.262 vs 07 -0.553)
     p1 = _duo_panel_html(evals[0], evals[6], 1, False)
 
-    # Panel 2: All 8 specimens plotted cleanly
-    cards8 = []
-    dots8 = []
+    cards8, dots8 = [], []
     for sp in evals:
         uri = data_uri(f"samples/{sp['file']}", "image/jpeg")
         pos = margin_pos_pct(sp["score"])
@@ -339,7 +349,6 @@ def goldfront_interactive_section() -> None:
         f"</div></div>"
     )
 
-    # Panel 3: CLIP vs ResNet-18 comparison
     bb_items = []
     for r in DATA.itertuples(index=False):
         is_sel = r.scenario == CONFIG["model_key"]
@@ -355,7 +364,7 @@ def goldfront_interactive_section() -> None:
     topics = [
         (
             0,
-            "1",
+            "01",
             "Kontras Asli vs Sintetis",
             "Vektor fitur CLIP memisahkan citra fotografi alami (−2,668) dan hasil Stable Diffusion (+3,034) sejauh 5,70 satuan pada sumbu SVM.",
             "Uji Spesimen Kontras →",
@@ -363,7 +372,7 @@ def goldfront_interactive_section() -> None:
         ),
         (
             1,
-            "2",
+            "02",
             "Analisis Kasus Batas",
             "Dua prediksi meleset pada sampel uji keduanya berada tepat di zona batas |margin| < 0,60 akibat resolusi rendah 32×32 piksel.",
             "Inspeksi Kasus Batas →",
@@ -371,7 +380,7 @@ def goldfront_interactive_section() -> None:
         ),
         (
             2,
-            "3",
+            "03",
             "Sebaran Margin 8 Spesimen",
             "Seluruh 6 prediksi tepat memiliki |margin| > 1,22. Klik kartu spesimen mana pun di kiri untuk langsung mengujinya.",
             "Buka Studio Uji →",
@@ -379,7 +388,7 @@ def goldfront_interactive_section() -> None:
         ),
         (
             3,
-            "4",
+            "04",
             "CLIP ViT-B/32 vs ResNet-18",
             "Tanpa melatih ulang bobot encoder, fitur visual CLIP memangkas kesalahan klasifikasi sebesar 43,5% dibanding ResNet-18.",
             "Lihat Hasil Lengkap →",
@@ -402,7 +411,7 @@ def goldfront_interactive_section() -> None:
         f'<div class="rc-gf-stage">{p0}{p1}{p2}{p3}</div>'
         f'<div class="rc-gf-index-col">'
         f"<div>"
-        f'<span class="rc-index" style="display:block;margin-bottom:12px">ARAHKAN KURSOR ATAU KLIK TOPIK</span>'
+        f'<span class="rc-index" style="display:block;margin-bottom:12px">INDEKS TEMUAN INTERAKTIF</span>'
         f'<div class="rc-gf-list">{rows_html}</div>'
         f"</div>"
         f'<div class="rc-gf-caption-box">'
@@ -415,7 +424,6 @@ def goldfront_interactive_section() -> None:
         f"</section>"
     )
 
-    # Hidden Streamlit bridge buttons so client-side clicks navigate cleanly
     with st.container(key="gf_bridge_wrap"):
         st.button("b0", key="gf_bridge_0", on_click=go_to_route, args=("Analisis gambar", 3, True))
         st.button("b1", key="gf_bridge_1", on_click=go_to_route, args=("Analisis gambar", 0, True))
@@ -431,7 +439,6 @@ def goldfront_interactive_section() -> None:
 
 
 def monument_specimen_gallery() -> None:
-    """Monument 'BIG STORIES' asymmetric left column + scroll-driven horizontal cards."""
     evals = precompute_specimen_evaluations()
     cards = []
     for sp in evals:
@@ -448,9 +455,9 @@ def monument_specimen_gallery() -> None:
         f'<section class="rc-mon-gallery rc-fade" aria-label="Galeri spesimen uji">'
         f'<div class="rc-mon-left">'
         f"<div>"
-        f'<span class="rc-index">KOLEKSI SAMPEL</span>'
-        f"<h3>Delapan spesimen repositori</h3>"
-        f"<p>Bergerak mengikuti guliran halaman. Klik salah satu citra untuk membuka analisis langsung.</p>"
+        f'<span class="rc-index">KOLEKSI REPOSITORI</span>'
+        f"<h3>Delapan spesimen <em>uji</em></h3>"
+        f"<p>Meluncur mengikuti guliran halaman. Klik salah satu citra untuk menjalankan uji langsung.</p>"
         f"</div>"
         f'<span class="rc-meta">32 × 32 PX · RGB</span>'
         f"</div>"
@@ -475,6 +482,7 @@ def minimal_pipeline() -> None:
 
 def overview() -> None:
     hero_slanted()
+    research_ticker()
 
     section_head("01", "Perbandingan &", "temuan utama", "CIFAKE · ASLI VS SINTETIS")
     goldfront_interactive_section()
@@ -487,49 +495,75 @@ def overview() -> None:
 
 
 # ==============================================================================
-# PAGE 02: UJI GAMBAR — CLEAN 3-PANEL LIVE DEMO WORKBENCH
+# PAGE 02: UJI GAMBAR — LIVE OPTICAL VIT SCANNER & 3-STAGE LOADING CHOREOGRAPHY
 # ==============================================================================
 def _select_specimen(idx: int) -> None:
     st.session_state.selected_specimen = idx
 
 
-def preview(image: Image.Image, name: str, pixelated: bool) -> None:
+def _preview_markup(image: Image.Image, name: str, pixelated: bool, scanning: bool = False) -> str:
     thumb = image.copy()
     thumb.thumbnail((900, 650))
     buf = io.BytesIO()
     thumb.save(buf, format="PNG")
     encoded = base64.b64encode(buf.getvalue()).decode("ascii")
-    dim = "32 × 32 px" if pixelated else f"{image.width} × {image.height} px"
-    html(
-        f'<figure class="rc-viewer rc-curtain">'
+    dim = "32 × 32 px · Patch ViT" if pixelated else f"{image.width} × {image.height} px → 224 × 224"
+    scan_cls = "scanning" if scanning else ""
+    return (
+        f'<figure class="rc-viewer {scan_cls}">'
         f'<div class="rc-canvas">'
+        f'<div class="rc-reticle" aria-hidden="true"></div>'
+        f'<div class="rc-canvas-stage">'
         f'<img class="{"pixel" if pixelated else "photo"}" alt="Pratinjau citra" src="data:image/png;base64,{encoded}">'
+        f'<div class="rc-vit-overlay" aria-hidden="true"></div>'
+        f'<div class="rc-laser-beam" aria-hidden="true"></div>'
+        f"</div>"
         f"</div>"
         f"<figcaption><span>{escape(name)}</span><span>{escape(dim)}</span></figcaption>"
         f"</figure>"
     )
 
 
-def finding(result, item) -> None:
+def _loader_card_markup(stage_idx: int, pct_val: int, title: str) -> str:
+    s1_cls = "curr" if stage_idx == 1 else ("done" if stage_idx > 1 else "")
+    s2_cls = "curr" if stage_idx == 2 else ("done" if stage_idx > 2 else "")
+    s3_cls = "curr" if stage_idx == 3 else ""
+    s1_tag = "PROSES" if stage_idx == 1 else ("SELESAI ✓" if stage_idx > 1 else "MENUNGGU")
+    s2_tag = "PROSES" if stage_idx == 2 else ("SELESAI ✓" if stage_idx > 2 else "MENUNGGU")
+    s3_tag = "PROSES" if stage_idx == 3 else "MENUNGGU"
+    waves = "".join("<span></span>" for _ in range(16))
+    return (
+        f'<div class="rc-loader-card" role="status" aria-live="polite">'
+        f'<div class="rc-loader-top"><span class="rc-loader-pulse"><i></i>INFERENSI AKTIF</span><span>{pct_val}%</span></div>'
+        f'<div class="rc-loader-title">{escape(title)}</div>'
+        f'<div class="rc-wave-bars" aria-hidden="true">{waves}</div>'
+        f'<div class="rc-loader-bar"><i style="width:{pct_val}%"></i></div>'
+        f'<div class="rc-loader-steps">'
+        f'<div class="rc-l-step {s1_cls}"><span>01 · Pemetaan Patch ViT-B/32</span><span>{s1_tag}</span></div>'
+        f'<div class="rc-l-step {s2_cls}"><span>02 · Normalisasi Vektor 512-D</span><span>{s2_tag}</span></div>'
+        f'<div class="rc-l-step {s3_cls}"><span>03 · Evaluasi Hyperplane SVM</span><span>{s3_tag}</span></div>'
+        f"</div></div>"
+    )
+
+
+def finding_markup(result) -> str:
     label, score = result
     pos_pct = margin_pos_pct(score)
-    html(
+    final_str = f"{score:+.3f}"
+    return (
         f'<div class="rc-verdict {"fake" if label == "FAKE" else ""}">'
         f'<span class="rc-index">PREDIKSI MODEL</span>'
         f"<h2>{escape(LABEL_ID[label])}</h2>"
         f'<span style="font-size:13px;color:var(--ink-2)">{escape(DISPLAY[label])}</span>'
-        f'<div class="rc-verdict-row"><span>MARGIN SVM</span><b>{score:+.3f}</b></div>'
+        f'<div class="rc-verdict-row"><span>MARGIN SVM</span>'
+        f'<b data-score-to="{score:.4f}" data-final="{final_str}">{final_str}</b></div>'
         f'<div class="rc-plane-track" style="margin:12px 0 8px">'
         f'<div class="rc-plane-zero"></div>'
-        f'<div class="rc-plane-dot {"fake" if label == "FAKE" else ""}" style="left:{pos_pct:.1f}%;width:14px;height:14px"></div>'
+        f'<div class="rc-verdict-dot" data-target-left="{pos_pct:.1f}%" style="left:{pos_pct:.1f}%"></div>'
         f"</div>"
-        f'<div class="rc-plane-labels"><span>← ASLI</span><span>0,00</span><span>SINTETIS →</span></div>'
+        f'<div class="rc-plane-labels"><span>← ASLI (−)</span><span>0,00</span><span>(+) SINTETIS →</span></div>'
         f"</div>"
     )
-    if item:
-        truth = item["label"]
-        status = "Sesuai label asli" if truth == label else "Kasus batas (dekat 0,00)"
-        st.caption(f"Label dataset: **{LABEL_ID[truth]}** · {status}")
 
 
 def analysis() -> None:
@@ -537,7 +571,7 @@ def analysis() -> None:
         "02",
         "Uji & analisis",
         "citra",
-        "Pilih spesimen uji CIFAKE atau unggah gambar JPG/PNG untuk menjalankan klasifikasi CLIP ViT-B/32 + Linear SVM secara langsung.",
+        "Pilih spesimen uji CIFAKE atau unggah berkas JPG/PNG untuk mendemonstrasikan ekstraksi fitur CLIP ViT-B/32 dan klasifikasi Linear SVM.",
     )
 
     source = st.radio(
@@ -621,43 +655,69 @@ def analysis() -> None:
     with col_view:
         with st.container(border=True, key="studio_preview"):
             html('<div class="rc-pane-head"><b>Pratinjau optik</b><span class="rc-index">02</span></div>')
+            preview_slot = st.empty()
             if image is not None:
-                preview(image, name, item is not None)
+                preview_slot.markdown(_preview_markup(image, name, item is not None, scanning=False), unsafe_allow_html=True)
             else:
-                html(
-                    '<div style="height:288px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-size:13px">'
+                preview_slot.markdown(
+                    '<div style="height:294px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-size:13px">'
                     "Unggah gambar untuk melihat pratinjau"
-                    "</div>"
+                    "</div>",
+                    unsafe_allow_html=True,
                 )
 
     with col_out:
         with st.container(border=True, key="studio_result"):
             html('<div class="rc-pane-head"><b>Hasil klasifikasi</b><span class="rc-index">03</span></div>')
-            if st.button(
+            clicked = st.button(
                 "Jalankan prediksi →",
                 type="primary",
                 width="stretch",
                 disabled=image is None,
                 key="run_prediction",
-            ):
+            )
+            result_slot = st.empty()
+            caption_slot = st.empty()
+
+            if clicked and image is not None:
                 st.session_state.pop("last_result", None)
                 try:
-                    with st.spinner("Menghitung prediksi…"):
-                        vec = sample_features()[i : i + 1] if item is not None else extract(image)
-                        st.session_state.last_result = (fingerprint, classify(vec))
+                    # Activate optical ViT patch laser scan on Panel 02 + 3-stage live inference telemetry on Panel 03
+                    preview_slot.markdown(_preview_markup(image, name, item is not None, scanning=True), unsafe_allow_html=True)
+
+                    result_slot.markdown(_loader_card_markup(1, 32, "Memetakan patch visual ViT…"), unsafe_allow_html=True)
+                    time.sleep(0.24)
+
+                    result_slot.markdown(_loader_card_markup(2, 68, "Mengekstrak vektor 512-D…"), unsafe_allow_html=True)
+                    vec = sample_features()[i : i + 1] if item is not None else extract(image)
+                    if item is not None:
+                        time.sleep(0.24)
+
+                    result_slot.markdown(_loader_card_markup(3, 94, "Menghitung margin SVM…"), unsafe_allow_html=True)
+                    pred_res = classify(vec)
+                    time.sleep(0.20)
+
+                    st.session_state.last_result = (fingerprint, pred_res)
+                    preview_slot.markdown(_preview_markup(image, name, item is not None, scanning=False), unsafe_allow_html=True)
                 except Exception as exc:
+                    preview_slot.markdown(_preview_markup(image, name, item is not None, scanning=False), unsafe_allow_html=True)
                     st.error("Gagal menjalankan model.")
                     with st.expander("Detail"):
                         st.code(str(exc))
 
             saved = st.session_state.get("last_result")
             if image is not None and saved and saved[0] == fingerprint:
-                finding(saved[1], item)
+                result_slot.markdown(finding_markup(saved[1]), unsafe_allow_html=True)
+                if item:
+                    truth = item["label"]
+                    status = "Sesuai label asli" if truth == saved[1][0] else "Kasus batas (dekat 0,00)"
+                    caption_slot.caption(f"Label dataset: **{LABEL_ID[truth]}** · {status}")
             else:
-                html(
+                result_slot.markdown(
                     '<div style="margin-top:12px;padding:24px 18px;background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.6">'
-                    "Tekan <strong style='color:var(--ink)'>Jalankan prediksi</strong> untuk melihat keputusan kelas serta skor margin SVM."
-                    "</div>"
+                    "Tekan <strong style='color:var(--ink)'>Jalankan prediksi</strong> untuk memindai citra dan menghitung skor margin SVM."
+                    "</div>",
+                    unsafe_allow_html=True,
                 )
 
 
@@ -703,19 +763,18 @@ def evaluation() -> None:
         "Akurasi uji": "test_accuracy",
     }[metric]
 
-    rows = []
-    trs = []
+    rows, trs = [], []
     for idx_r, r in enumerate(DATA.itertuples(index=False), start=1):
         v = float(getattr(r, field))
         sel = r.scenario == CONFIG["model_key"]
         is_clip = r.backbone == "clip"
         rows.append(
             f'<div class="rc-scen-item {"active" if sel else ""}">'
-            f'<span class="rc-scen-num">{idx_r}</span>'
+            f'<span class="rc-scen-num">0{idx_r}</span>'
             f'<div style="font-size:15px;font-weight:{"600" if sel else "500"}">{escape(NAMES[r.scenario])}'
             + (' <span class="rc-pill fake" style="margin-left:8px">TERPILIH</span>' if sel else "")
             + "</div>"
-            f'<div class="rc-bb-rail"><div class="rc-bb-bar-fill {"clip" if is_clip else ""}" style="width:{v * 100:.2f}%;transform:scaleX(1)"></div></div>'
+            f'<div class="rc-bb-rail"><div class="rc-scen-bar {"clip" if is_clip else ""}" style="width:{v * 100:.2f}%"></div></div>'
             f'<div class="rc-scen-score">{pct(v)}</div>'
             f"</div>"
         )
@@ -741,20 +800,27 @@ def evaluation() -> None:
     c_left, c_right = st.columns([1.1, 0.9], gap="large")
     with c_left:
         tn, fp, fn, tp = int(chosen.tn), int(chosen.fp), int(chosen.fn), int(chosen.tp)
-        html(
-            f'<div class="rc-cm-grid rc-fade">'
-            f'<div class="rc-cm-cell"><span class="rc-index">TRUE NEGATIVE</span><strong>{tn:,}'.replace(",", ".") + "</strong><span style='font-size:13px;color:var(--muted)'>Asli terprediksi Asli (94,35%)</span></div>"
-            f'<div class="rc-cm-cell err"><span class="rc-index">FALSE POSITIVE</span><strong>{fp}</strong><span style="font-size:13px;color:var(--muted)">Asli terprediksi Sintetis (5,65%)</span></div>'
-            f'<div class="rc-cm-cell err"><span class="rc-index">FALSE NEGATIVE</span><strong>{fn}</strong><span style="font-size:13px;color:var(--muted)">Sintetis terprediksi Asli (6,30%)</span></div>'
-            f'<div class="rc-cm-cell"><span class="rc-index">TRUE POSITIVE</span><strong>{tp:,}'.replace(",", ".") + "</strong><span style='font-size:13px;color:var(--muted)'>Sintetis terprediksi Sintetis (93,70%)</span></div>"
-            f"</div>"
+        cells = [
+            ("TRUE NEGATIVE", tn, tn / 2000 * 100, "Asli terprediksi Asli (94,35%)", False),
+            ("FALSE POSITIVE", fp, fp / 2000 * 100, "Asli terprediksi Sintetis (5,65%)", True),
+            ("FALSE NEGATIVE", fn, fn / 2000 * 100, "Sintetis terprediksi Asli (6,30%)", True),
+            ("TRUE POSITIVE", tp, tp / 2000 * 100, "Sintetis terprediksi Sintetis (93,70%)", False),
+        ]
+        cm_html = "".join(
+            f'<div class="rc-cm-cell {"err" if err else ""}">'
+            f'<span class="rc-index">{lbl}</span>'
+            f'<strong data-count-to="{val}" data-thousands="1" data-final="{val:,}'.replace(",", ".") + f'">{val:,}'.replace(",", ".") + "</strong>"
+            f'<div class="rc-cm-mini-rail"><div class="rc-cm-mini-fill" style="width:{max(4.0, rate):.1f}%"></div></div>'
+            f'<span style="font-size:13px;color:var(--muted)">{desc}</span></div>'
+            for lbl, val, rate, desc, err in cells
         )
+        html(f'<div class="rc-cm-grid rc-fade">{cm_html}</div>')
     with c_right:
         html(
-            f'<div style="background:var(--surface);border:1px solid var(--line-strong);padding:26px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px" class="rc-fade">'
+            f'<div style="background:var(--surface);border:1px solid var(--line-strong);padding:28px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px" class="rc-fade">'
             f'<span class="rc-index">KESEIMBANGAN KELAS</span>'
-            f'<h3 style="font-family:var(--font-serif)!important;font-size:26px!important;font-weight:400!important;margin:0!important">Distribusi kesalahan seimbang tanpa bias kelas.</h3>'
-            f'<p style="font-size:14px;line-height:1.62;color:var(--ink-2);margin:0">Selisih kesalahan antara positif palsu ({fp}) dan negatif palsu ({fn}) hanya {abs(fn - fp)} citra dari total 4.000 sampel pengujian.</p>'
+            f'<h3 style="font-size:28px!important;line-height:1.12!important;margin:0!important">Distribusi kesalahan simetris <em>tanpa bias kelas.</em></h3>'
+            f'<p style="font-size:14px;line-height:1.65;color:var(--ink-2);margin:0">Selisih kesalahan antara positif palsu ({fp}) dan negatif palsu ({fn}) hanya {abs(fn - fp)} citra dari total 4.000 sampel pengujian.</p>'
             f"</div>"
         )
 
@@ -826,8 +892,9 @@ with st.container(
 ):
     st.html(
         '<div class="rc-brand">'
-        '<span class="rc-brand-dot" aria-hidden="true"></span>'
-        '<span class="rc-brand-name">ruang.citra</span>'
+        '<span class="rc-brand-sq" aria-hidden="true"></span>'
+        '<span class="rc-brand-title">Ruang Citra</span>'
+        '<span class="rc-brand-sub">CIFAKE · UMM</span>'
         "</div>",
         width="content",
     )
@@ -846,7 +913,7 @@ with st.container(
         width="content",
     )
     st.button(
-        "• Mulai Uji",
+        "Mulai Uji →",
         type="primary",
         key="nav_launch",
         width="content",

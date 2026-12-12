@@ -9,8 +9,8 @@
     const D = P && P.document;
     if (!P || !D || !D.body) return;
 
-    if (P.__rcV7Cleanup) { try { P.__rcV7Cleanup(); } catch (_) {} }
     if (P.__rcV8Cleanup) { try { P.__rcV8Cleanup(); } catch (_) {} }
+    if (P.__rcV9Cleanup) { try { P.__rcV9Cleanup(); } catch (_) {} }
 
     const reduceMotion = P.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarse = P.matchMedia('(pointer: coarse)').matches;
@@ -18,6 +18,18 @@
     const ac = typeof P.AbortController === 'function' ? new P.AbortController() : null;
     const sigPassive = ac ? { signal: ac.signal, passive: true } : { passive: true };
     const sigCapture = ac ? { signal: ac.signal, capture: true, passive: true } : { capture: true, passive: true };
+
+    // Remove scanning lock when a fresh render completes
+    D.body.classList.remove('rc-is-scanning');
+
+    // 0. Monument Route Transition Top Sweep
+    if (!reduceMotion) {
+      const oldWipe = D.getElementById('rc-route-wipe');
+      if (oldWipe) oldWipe.remove();
+      const wipe = D.createElement('div');
+      wipe.id = 'rc-route-wipe';
+      D.body.appendChild(wipe);
+    }
 
     // 1. Top Scroll Hairline & Back-to-Top
     let bar = D.getElementById('rc-scroll-bar');
@@ -57,7 +69,43 @@
       else P.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // 2. Masked Headline, Curtain Wipe, & Metric Count-Up Observer
+    // 2. Masked Headline, Curtain Wipe, Verdict Margin Count-Up & Sliding Pin
+    function animateSignedScore(el) {
+      if (el.getAttribute('data-scored') === '1') return;
+      el.setAttribute('data-scored', '1');
+      const target = parseFloat(el.getAttribute('data-score-to'));
+      const fin = el.getAttribute('data-final') || el.textContent;
+      if (!Number.isFinite(target)) return;
+      const t0 = P.performance.now();
+      const dur = 760;
+      function frame(now) {
+        const u = Math.min(1, (now - t0) / dur);
+        if (u >= 1) { el.textContent = fin; return; }
+        const e = 1 - Math.pow(1 - u, 3);
+        const cur = target * e;
+        const sign = cur >= 0 ? '+' : '';
+        el.textContent = sign + cur.toFixed(3);
+        P.requestAnimationFrame(frame);
+      }
+      P.requestAnimationFrame(frame);
+    }
+
+    D.querySelectorAll('.rc-verdict-dot[data-target-left]').forEach(function (dot) {
+      const targetLeft = dot.getAttribute('data-target-left');
+      if (!reduceMotion) {
+        dot.style.left = '50%';
+        P.requestAnimationFrame(function () {
+          P.setTimeout(function () { dot.style.left = targetLeft; }, 50);
+        });
+      } else {
+        dot.style.left = targetLeft;
+      }
+    });
+
+    D.querySelectorAll('[data-score-to]').forEach(function (el) {
+      if (!reduceMotion) animateSignedScore(el);
+    });
+
     let io = null;
     if (!reduceMotion && 'IntersectionObserver' in P) {
       D.documentElement.classList.add('rc-anim-ready');
@@ -78,7 +126,7 @@
             if (!Number.isFinite(target)) return;
             const t0 = P.performance.now();
             function tick(now) {
-              const u = Math.min(1, (now - t0) / 800);
+              const u = Math.min(1, (now - t0) / 820);
               if (u >= 1) { el.textContent = fin; return; }
               const e = 1 - Math.pow(1 - u, 3);
               const v = target * e;
@@ -90,16 +138,25 @@
             P.requestAnimationFrame(tick);
           }
         });
-      }, { threshold: 0.12 });
+      }, { threshold: 0.1 });
 
       D.querySelectorAll('.rc-anim, .rc-fade, .rc-curtain, [data-count-to]').forEach(function (el) {
         io.observe(el);
       });
     }
 
-    // 3. Scroll-Linked Animations:
-    //    - Monument Slanted Valley-Facet polygon shift & subtle video parallax
-    //    - Monument Horizontal Gliding Specimen Track
+    // 3. Instant Prediction Button Optical Laser Activation (Zero-delay visual response!)
+    const predBtn = D.querySelector('.st-key-run_prediction button');
+    if (predBtn) {
+      predBtn.addEventListener('pointerdown', function () {
+        D.body.classList.add('rc-is-scanning');
+      }, sigPassive);
+      predBtn.addEventListener('click', function () {
+        D.body.classList.add('rc-is-scanning');
+      }, sigPassive);
+    }
+
+    // 4. Scroll-Linked Choreography (Monument Slanted Facet + Horizontal Specimen Gallery)
     let scroller = findScroller();
     let targetY = 0, smoothY = 0, scrollRaf = 0, topShown = false;
     let heroFacet = D.querySelector('.rc-hero-facet');
@@ -132,7 +189,7 @@
         barFill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, smoothY / maxS)).toFixed(4) + ')';
       }
 
-      const show = smoothY > 300;
+      const show = smoothY > 280;
       if (show !== topShown) {
         topShown = show;
         topBtn.classList.toggle('show', show);
@@ -143,14 +200,14 @@
         const slantTop = (9 - hp * 6.5).toFixed(2);
         heroFacet.style.clipPath = `polygon(${slantTop}% 0%, 100% 0%, 100% 100%, 0% 100%)`;
         if (heroVidFrame) {
-          heroVidFrame.style.transform = `translate3d(0, ${(hp * 22).toFixed(1)}px, 0) scale(${(1 - hp * 0.025).toFixed(3)})`;
+          heroVidFrame.style.transform = `translate3d(0, ${(hp * 24).toFixed(1)}px, 0) scale(${(1 - hp * 0.025).toFixed(3)})`;
         }
       }
 
       if (!reduceMotion && monTrack && monGallery) {
         const gp = Math.max(0, Math.min(1, (smoothY - monTop) / monSpan));
         const maxShift = Math.max(0, monTrack.scrollWidth - (monGallery.clientWidth * 0.65));
-        const tx = -gp * Math.min(460, maxShift);
+        const tx = -gp * Math.min(480, maxShift);
         monTrack.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
       }
 
@@ -172,7 +229,7 @@
 
     P.addEventListener('resize', measureOffsets, sigPassive);
 
-    // 4. Gold Front Zero-Latency Hover & Click Split Showcase + Bridge to Streamlit Studio
+    // 5. Gold Front Zero-Latency Hover & Click Split Showcase
     const showcase = D.querySelector('.rc-gf-showcase');
     if (showcase) {
       const rows = Array.from(showcase.querySelectorAll('.rc-gf-row[data-gf-idx]'));
@@ -212,7 +269,7 @@
       }
     }
 
-    // 5. Click Bridge for Specimen Cards (Monument Gallery, Panel 3 Mini-8, & Studio Picker)
+    // 6. Click Bridge for Specimen Cards
     function clickBridgeKey(key) {
       const btn = D.querySelector('.st-key-' + key + ' button');
       if (btn) btn.click();
@@ -232,7 +289,7 @@
       }
     }, ac ? { signal: ac.signal } : false);
 
-    // 6. Gold Front Contextual Custom Cursor & Subtle Hero Video Tilt
+    // 7. Gold Front Contextual Custom Cursor + Subtle Magnetic CTA Pull
     const oldDot = D.getElementById('rc-cursor-dot');
     const oldRing = D.getElementById('rc-cursor-ring');
     if (oldDot) oldDot.remove();
@@ -283,7 +340,11 @@
           ringTxt.textContent = 'UJI SAMPEL';
           D.body.classList.add('rc-cur-pill');
           D.body.classList.remove('rc-cur-hover');
-        } else if (t.closest('.rc-hero-facet-wrap') || t.closest('.rc-gf-stage') || t.closest('.rc-viewer')) {
+        } else if (t.closest('.rc-viewer')) {
+          ringTxt.textContent = 'PATCH ViT 7×7';
+          D.body.classList.add('rc-cur-pill');
+          D.body.classList.remove('rc-cur-hover');
+        } else if (t.closest('.rc-hero-facet-wrap') || t.closest('.rc-gf-stage')) {
           ringTxt.textContent = 'INSPEKSI';
           D.body.classList.add('rc-cur-pill');
           D.body.classList.remove('rc-cur-hover');
@@ -304,7 +365,7 @@
     measureOffsets();
     P.setTimeout(measureOffsets, 280);
 
-    P.__rcV8Cleanup = function () {
+    P.__rcV9Cleanup = function () {
       if (scrollRaf) P.cancelAnimationFrame(scrollRaf);
       if (io) io.disconnect();
       if (ac) ac.abort();

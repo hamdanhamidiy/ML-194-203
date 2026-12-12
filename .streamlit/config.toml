@@ -5,7 +5,7 @@ showErrorDetails = true
 [theme]
 base = "light"
 primaryColor = "#111214"
-backgroundColor = "#F5F3EE"
+backgroundColor = "#F4F1EA"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#111214"
 font = "sans serif"
