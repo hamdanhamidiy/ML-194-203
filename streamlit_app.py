@@ -203,14 +203,17 @@ def section_head(num: str, title_plain: str, title_italic: str, right: str = "")
     )
 
 
-def clean_pagehead(num: str, title_plain: str, title_italic: str, desc: str) -> None:
+def clean_pagehead(num: str, title_plain: str, title_italic: str, lead: str, desc: str) -> None:
     html(
         f'<header class="rc-clean-pagehead rc-anim">'
         f"<div>"
         f'<span class="rc-index">BAGIAN {escape(num)} / 04</span>'
         f'<h1><span class="rc-mask"><span>{escape(title_plain)} <em>{escape(title_italic)}</em></span></span></h1>'
         f"</div>"
+        f'<div class="rc-pagehead-desc">'
+        f'<div class="lead">{escape(lead)}</div>'
         f"<p>{escape(desc)}</p>"
+        f"</div>"
         f"</header>"
     )
 
@@ -237,7 +240,7 @@ def hero_slanted() -> None:
     vid_uri = data_uri("assets/editorial_motion.mp4", "video/mp4") if (ASSETS / "editorial_motion.mp4").is_file() else ""
     poster_uri = data_uri("assets/visual_poster.jpg", "image/jpeg") if (ASSETS / "visual_poster.jpg").is_file() else ""
     vid_tag = (
-        f'<video autoplay muted loop playsinline preload="metadata" poster="{poster_uri}">'
+        f'<video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="{poster_uri}">'
         f'<source src="{vid_uri}" type="video/mp4"></video>'
         if vid_uri
         else f'<img src="{poster_uri}" alt="Visualisasi perbandingan CIFAKE" style="width:100%;display:block">'
@@ -254,10 +257,11 @@ def hero_slanted() -> None:
         f"<div>"
         f'<span class="rc-index">PROYEK AKHIR PEMBELAJARAN MESIN · UMM</span>'
         f'<h1 class="rc-hero-h1">'
-        f'<span class="rc-mask"><span>Klasifikasi citra asli</span></span>'
-        f'<span class="rc-mask"><span>dan <em>sintetis AI.</em></span></span>'
+        f'<span class="rc-mask"><span>Klasifikasi citra</span></span>'
+        f'<span class="rc-mask"><span>asli &amp; <em>sintetis AI.</em></span></span>'
         f"</h1>"
-        f'<p class="rc-hero-lead">Evaluasi empiris representasi visual frozen CLIP ViT-B/32 terhadap ResNet-18 menggunakan Linear SVM pada 22.000 citra dataset CIFAKE.</p>'
+        f'<p class="rc-hero-lead">Studi komparasi representasi visual frozen CLIP ViT-B/32 terhadap ResNet-18.</p>'
+        f'<p class="rc-hero-note">Menguji pemisahan fotografi alami CIFAR-10 dari citra sintetis Stable Diffusion 1.4 menggunakan pengklasifikasi Linear SVM pada 22.000 sampel.</p>'
         f"</div>"
         f'<div class="rc-hero-stats">'
         f'<div class="rc-hero-stat">'
@@ -571,7 +575,8 @@ def analysis() -> None:
         "02",
         "Uji & analisis",
         "citra",
-        "Pilih spesimen uji CIFAKE atau unggah berkas JPG/PNG untuk mendemonstrasikan ekstraksi fitur CLIP ViT-B/32 dan klasifikasi Linear SVM.",
+        "Demonstrasi inferensi model secara langsung.",
+        "Pilih salah satu spesimen uji CIFAKE atau unggah berkas JPG/PNG untuk memindai fitur visual 512-D dan menghitung margin Linear SVM.",
     )
 
     source = st.radio(
@@ -729,7 +734,8 @@ def evaluation() -> None:
         "03",
         "Hasil",
         "eksperimen",
-        "Evaluasi empat kombinasi backbone dan pengklasifikasi linear pada pembagian dataset CIFAKE yang identik (4.000 citra uji).",
+        "Komparasi empiris pada 4.000 citra pengujian.",
+        "Empat skenario dievaluasi pada pembagian dataset identik dengan pemilihan hiperparameter berdasarkan Macro-F1 validasi.",
     )
 
     err_res = 4000 - int(resnet_svm.tn + resnet_svm.tp)
@@ -833,7 +839,8 @@ def methodology() -> None:
         "04",
         "Metodologi",
         "penelitian",
-        "Komposisi data CIFAKE, protokol ekstraksi fitur berbobot tetap (frozen encoder), serta ruang lingkup validitas eksperimen.",
+        "Desain data, ekstraksi fitur, dan kontrol validitas.",
+        "Menjaga perbandingan objektif antara arsitektur CNN ResNet-18 dan Vision Transformer multimodal CLIP ViT-B/32 berbobot tetap.",
     )
 
     section_head("01", "Kumpulan data", "CIFAKE", "22.000 CITRA · 32 × 32 PX")
