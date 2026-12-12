@@ -9,19 +9,17 @@
     const D = P && P.document;
     if (!P || !D || !D.body) return;
 
-    if (P.__rcV6Cleanup) { try { P.__rcV6Cleanup(); } catch (_) {} }
     if (P.__rcV7Cleanup) { try { P.__rcV7Cleanup(); } catch (_) {} }
+    if (P.__rcV8Cleanup) { try { P.__rcV8Cleanup(); } catch (_) {} }
 
-    const oldDot = D.getElementById('rc-cursor-dot');
-    const oldRing = D.getElementById('rc-cursor-ring');
-    if (oldDot) oldDot.remove();
-    if (oldRing) oldRing.remove();
-    D.body.classList.remove('rc-cursor-on', 'rc-cursor-hover', 'rc-cursor-pill', 'rc-cursor-accent', 'rc-cursor-down');
+    const reduceMotion = P.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarse = P.matchMedia('(pointer: coarse)').matches;
 
     const ac = typeof P.AbortController === 'function' ? new P.AbortController() : null;
     const sigPassive = ac ? { signal: ac.signal, passive: true } : { passive: true };
     const sigCapture = ac ? { signal: ac.signal, capture: true, passive: true } : { capture: true, passive: true };
 
+    // 1. Top Scroll Hairline & Back-to-Top
     let bar = D.getElementById('rc-scroll-bar');
     if (!bar) {
       bar = D.createElement('div');
@@ -37,7 +35,6 @@
       topBtn.id = 'rc-top-btn';
       topBtn.type = 'button';
       topBtn.textContent = '↑ ATAS';
-      topBtn.setAttribute('aria-label', 'Kembali ke atas');
       D.body.appendChild(topBtn);
     }
 
@@ -60,55 +57,256 @@
       else P.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    let raf = 0;
-    let topShown = false;
-    function updateScroll() {
-      raf = 0;
-      const sc = findScroller();
-      if (!sc) return;
-      const sTop = (sc === D.documentElement || sc === D.body) ? (P.scrollY || sc.scrollTop || 0) : sc.scrollTop;
-      const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight);
-      if (barFill) {
-        barFill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, sTop / maxS)).toFixed(4) + ')';
+    // 2. Masked Headline, Curtain Wipe, & Metric Count-Up Observer
+    let io = null;
+    if (!reduceMotion && 'IntersectionObserver' in P) {
+      D.documentElement.classList.add('rc-anim-ready');
+      io = new P.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          el.classList.add('is-in');
+          io.unobserve(el);
+
+          if (el.hasAttribute('data-count-to') && el.getAttribute('data-counted') !== '1') {
+            el.setAttribute('data-counted', '1');
+            const target = parseFloat(el.getAttribute('data-count-to'));
+            const dec = parseInt(el.getAttribute('data-decimals') || '0', 10);
+            const suf = el.getAttribute('data-suffix') || '';
+            const sep = el.getAttribute('data-thousands') === '1';
+            const fin = el.getAttribute('data-final') || el.textContent;
+            if (!Number.isFinite(target)) return;
+            const t0 = P.performance.now();
+            function tick(now) {
+              const u = Math.min(1, (now - t0) / 800);
+              if (u >= 1) { el.textContent = fin; return; }
+              const e = 1 - Math.pow(1 - u, 3);
+              const v = target * e;
+              el.textContent = sep
+                ? Math.round(v).toLocaleString('id-ID') + suf
+                : v.toFixed(dec).replace('.', ',') + suf;
+              P.requestAnimationFrame(tick);
+            }
+            P.requestAnimationFrame(tick);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      D.querySelectorAll('.rc-anim, .rc-fade, .rc-curtain, [data-count-to]').forEach(function (el) {
+        io.observe(el);
+      });
+    }
+
+    // 3. Scroll-Linked Animations:
+    //    - Monument Slanted Valley-Facet polygon shift & subtle video parallax
+    //    - Monument Horizontal Gliding Specimen Track
+    let scroller = findScroller();
+    let targetY = 0, smoothY = 0, scrollRaf = 0, topShown = false;
+    let heroFacet = D.querySelector('.rc-hero-facet');
+    let heroVidFrame = D.querySelector('.rc-hero-video-frame');
+    let monGallery = D.querySelector('.rc-mon-gallery');
+    let monTrack = D.querySelector('.rc-mon-track');
+    let monTop = 900, monSpan = 900;
+
+    function measureOffsets() {
+      scroller = findScroller();
+      const sy = (scroller === D.documentElement || scroller === D.body) ? (P.scrollY || scroller.scrollTop || 0) : (scroller ? scroller.scrollTop : 0);
+      heroFacet = D.querySelector('.rc-hero-facet');
+      heroVidFrame = D.querySelector('.rc-hero-video-frame');
+      monGallery = D.querySelector('.rc-mon-gallery');
+      monTrack = D.querySelector('.rc-mon-track');
+      if (monGallery) {
+        const r = monGallery.getBoundingClientRect();
+        const vh = P.innerHeight || 820;
+        monTop = r.top + sy - vh;
+        monSpan = Math.max(360, vh + r.height);
       }
-      const show = sTop > 320;
+    }
+
+    function stepScroll() {
+      smoothY += (targetY - smoothY) * 0.16;
+      if (Math.abs(targetY - smoothY) < 0.35) smoothY = targetY;
+
+      const maxS = scroller ? Math.max(1, scroller.scrollHeight - scroller.clientHeight) : 1;
+      if (barFill) {
+        barFill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, smoothY / maxS)).toFixed(4) + ')';
+      }
+
+      const show = smoothY > 300;
       if (show !== topShown) {
         topShown = show;
         topBtn.classList.toggle('show', show);
       }
+
+      if (!reduceMotion && P.innerWidth > 1000 && heroFacet) {
+        const hp = Math.max(0, Math.min(1, smoothY / 540));
+        const slantTop = (9 - hp * 6.5).toFixed(2);
+        heroFacet.style.clipPath = `polygon(${slantTop}% 0%, 100% 0%, 100% 100%, 0% 100%)`;
+        if (heroVidFrame) {
+          heroVidFrame.style.transform = `translate3d(0, ${(hp * 22).toFixed(1)}px, 0) scale(${(1 - hp * 0.025).toFixed(3)})`;
+        }
+      }
+
+      if (!reduceMotion && monTrack && monGallery) {
+        const gp = Math.max(0, Math.min(1, (smoothY - monTop) / monSpan));
+        const maxShift = Math.max(0, monTrack.scrollWidth - (monGallery.clientWidth * 0.65));
+        const tx = -gp * Math.min(460, maxShift);
+        monTrack.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+      }
+
+      if (Math.abs(targetY - smoothY) >= 0.35) {
+        scrollRaf = P.requestAnimationFrame(stepScroll);
+      } else {
+        scrollRaf = 0;
+      }
     }
 
-    D.addEventListener('scroll', function () {
-      if (!raf) raf = P.requestAnimationFrame(updateScroll);
+    D.addEventListener('scroll', function (e) {
+      const t = e.target;
+      if (t && t !== D && t.scrollHeight > t.clientHeight + 20) scroller = t;
+      targetY = (scroller === D.documentElement || scroller === D.body)
+        ? (P.scrollY || scroller.scrollTop || 0)
+        : (scroller ? scroller.scrollTop : 0);
+      if (!scrollRaf) scrollRaf = P.requestAnimationFrame(stepScroll);
     }, sigCapture);
-    P.addEventListener('resize', function () {
-      if (!raf) raf = P.requestAnimationFrame(updateScroll);
-    }, sigPassive);
 
-    function triggerSpecimenCard(card) {
-      const idx = card.getAttribute('data-spec-idx');
-      if (idx === null) return;
-      const byKey = D.querySelector('.st-key-spec_btn_' + idx + ' button');
-      const col = card.closest('[data-testid="stColumn"]');
-      const btn = byKey || (col && col.querySelector('button'));
+    P.addEventListener('resize', measureOffsets, sigPassive);
+
+    // 4. Gold Front Zero-Latency Hover & Click Split Showcase + Bridge to Streamlit Studio
+    const showcase = D.querySelector('.rc-gf-showcase');
+    if (showcase) {
+      const rows = Array.from(showcase.querySelectorAll('.rc-gf-row[data-gf-idx]'));
+      const panels = Array.from(showcase.querySelectorAll('.rc-gf-panel[data-gf-panel]'));
+      const descEl = showcase.querySelector('[data-gf-desc]');
+      const ctaEl = showcase.querySelector('[data-gf-cta]');
+      const ctaTxt = showcase.querySelector('[data-gf-cta-text]');
+
+      function activateMode(idx) {
+        rows.forEach(function (r) {
+          r.classList.toggle('active', r.getAttribute('data-gf-idx') === String(idx));
+        });
+        panels.forEach(function (p) {
+          p.classList.toggle('active', p.getAttribute('data-gf-panel') === String(idx));
+        });
+        const activeRow = rows.find(function (r) { return r.getAttribute('data-gf-idx') === String(idx); });
+        if (activeRow) {
+          if (descEl) descEl.textContent = activeRow.getAttribute('data-desc') || '';
+          if (ctaTxt) ctaTxt.textContent = activeRow.getAttribute('data-cta-label') || 'Uji di Studio →';
+          if (ctaEl) ctaEl.setAttribute('data-bridge', activeRow.getAttribute('data-bridge') || 'gf_bridge_0');
+        }
+      }
+
+      rows.forEach(function (r) {
+        const idx = r.getAttribute('data-gf-idx');
+        r.addEventListener('mouseenter', function () { activateMode(idx); }, sigPassive);
+        r.addEventListener('focus', function () { activateMode(idx); }, sigPassive);
+        r.addEventListener('click', function () { activateMode(idx); }, sigPassive);
+      });
+
+      if (ctaEl) {
+        ctaEl.addEventListener('click', function () {
+          const bKey = ctaEl.getAttribute('data-bridge') || 'gf_bridge_0';
+          const btn = D.querySelector('.st-key-' + bKey + ' button');
+          if (btn) btn.click();
+        }, ac ? { signal: ac.signal } : false);
+      }
+    }
+
+    // 5. Click Bridge for Specimen Cards (Monument Gallery, Panel 3 Mini-8, & Studio Picker)
+    function clickBridgeKey(key) {
+      const btn = D.querySelector('.st-key-' + key + ' button');
       if (btn) btn.click();
     }
 
     D.addEventListener('click', function (e) {
-      const card = e.target && e.target.closest && e.target.closest('.rc-spec-card[data-spec-idx]');
-      if (card) triggerSpecimenCard(card);
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const specCard = t.closest('.rc-spec-card[data-spec-idx]');
+      if (specCard) {
+        clickBridgeKey('spec_btn_' + specCard.getAttribute('data-spec-idx'));
+        return;
+      }
+      const jumpCard = t.closest('[data-jump-spec]');
+      if (jumpCard) {
+        clickBridgeKey('gf_spec_jump_' + jumpCard.getAttribute('data-jump-spec'));
+      }
     }, ac ? { signal: ac.signal } : false);
 
-    D.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const card = e.target && e.target.closest && e.target.closest('.rc-spec-card[data-spec-idx]');
-      if (card) { e.preventDefault(); triggerSpecimenCard(card); }
-    }, ac ? { signal: ac.signal } : false);
+    // 6. Gold Front Contextual Custom Cursor & Subtle Hero Video Tilt
+    const oldDot = D.getElementById('rc-cursor-dot');
+    const oldRing = D.getElementById('rc-cursor-ring');
+    if (oldDot) oldDot.remove();
+    if (oldRing) oldRing.remove();
+    D.body.classList.remove('rc-cur-on', 'rc-cur-hover', 'rc-cur-pill');
 
-    updateScroll();
+    if (!reduceMotion && !isCoarse) {
+      const dot = D.createElement('div');
+      dot.id = 'rc-cursor-dot';
+      dot.innerHTML = '<i></i>';
+      D.body.appendChild(dot);
 
-    P.__rcV7Cleanup = function () {
-      if (raf) P.cancelAnimationFrame(raf);
+      const ring = D.createElement('div');
+      ring.id = 'rc-cursor-ring';
+      ring.innerHTML = '<span class="rc-ring-box"><span class="rc-ring-txt"></span></span>';
+      D.body.appendChild(ring);
+      const ringTxt = ring.querySelector('.rc-ring-txt');
+
+      let mx = -100, my = -100, rx = -100, ry = -100, cRaf = 0;
+      function stepCur() {
+        rx += (mx - rx) * 0.24;
+        ry += (my - ry) * 0.24;
+        ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+        if (Math.abs(mx - rx) + Math.abs(my - ry) > 0.35) {
+          cRaf = P.requestAnimationFrame(stepCur);
+        } else {
+          cRaf = 0;
+        }
+      }
+
+      function hideCur() {
+        D.body.classList.remove('rc-cur-on', 'rc-cur-hover', 'rc-cur-pill');
+      }
+
+      D.addEventListener('pointermove', function (e) {
+        mx = e.clientX;
+        my = e.clientY;
+        if (rx < -50) { rx = mx; ry = my; }
+        const t = e.target;
+        if (!t || !t.closest || t.closest('input') || t.closest('textarea')) {
+          hideCur();
+          return;
+        }
+        dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+        D.body.classList.add('rc-cur-on');
+
+        if (t.closest('[data-jump-spec]')) {
+          ringTxt.textContent = 'UJI SAMPEL';
+          D.body.classList.add('rc-cur-pill');
+          D.body.classList.remove('rc-cur-hover');
+        } else if (t.closest('.rc-hero-facet-wrap') || t.closest('.rc-gf-stage') || t.closest('.rc-viewer')) {
+          ringTxt.textContent = 'INSPEKSI';
+          D.body.classList.add('rc-cur-pill');
+          D.body.classList.remove('rc-cur-hover');
+        } else if (t.closest('button') || t.closest('label') || t.closest('.rc-gf-row') || t.closest('.rc-spec-card')) {
+          D.body.classList.add('rc-cur-hover');
+          D.body.classList.remove('rc-cur-pill');
+        } else {
+          D.body.classList.remove('rc-cur-hover', 'rc-cur-pill');
+        }
+
+        if (!cRaf) cRaf = P.requestAnimationFrame(stepCur);
+      }, sigPassive);
+
+      P.addEventListener('blur', hideCur, sigPassive);
+      D.addEventListener('mouseleave', hideCur, sigPassive);
+    }
+
+    measureOffsets();
+    P.setTimeout(measureOffsets, 280);
+
+    P.__rcV8Cleanup = function () {
+      if (scrollRaf) P.cancelAnimationFrame(scrollRaf);
+      if (io) io.disconnect();
       if (ac) ac.abort();
     };
   } catch (_) {}
